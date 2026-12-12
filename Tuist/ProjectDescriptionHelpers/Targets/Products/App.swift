@@ -37,8 +37,9 @@ public enum App {
                 "SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY": true,
             ],
             debug: [
-                "CODE_SIGN_IDENTITY[sdk=macosx*]": .string(Shared.debugCodeSignIdentity),
-                "PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]": "Black Highlighter (macOS Dev)",
+                // Overrides the recommended ad hoc identity for Catalyst, so
+                // the app keeps its entitlements in Debug.
+                "CODE_SIGN_IDENTITY[sdk=macosx*]": "Apple Development",
                 "ENABLE_DEBUG_DYLIB": false,
             ], release: [
                 "CODE_SIGN_IDENTITY[sdk=macosx*]": .string(Shared.releaseCodeSignIdentity),

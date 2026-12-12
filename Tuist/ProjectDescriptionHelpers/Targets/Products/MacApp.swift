@@ -30,7 +30,6 @@ public enum MacApp {
                 "SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY": true,
             ],
             debug: [
-                "CODE_SIGN_IDENTITY": .string(Shared.debugCodeSignIdentity),
                 "ENABLE_DEBUG_DYLIB": false,
             ],
             release: [
