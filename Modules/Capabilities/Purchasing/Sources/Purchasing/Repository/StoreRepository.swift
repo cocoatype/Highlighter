@@ -53,7 +53,7 @@ final class StoreRepository: PurchaseRepository {
         }
         self.transactionUpdateTask.withLock { $0 = transactionUpdateTask }
 
-        if #available(iOS 16.4, *) {
+        if #available(iOS 16.4, macOS 14.4, *) {
             let intentsTask = Task(priority: .background) {
                 for await purchaseIntent in PurchaseIntent.intents {
                     do {
