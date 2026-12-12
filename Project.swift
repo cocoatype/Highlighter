@@ -104,6 +104,7 @@ let project = Project(
         Defaults.doublesTarget,
         DesignSystem.doublesTarget,
         Logging.doublesTarget,
+        MainMenu.doublesTarget,
         Purchasing.doublesTarget,
         Rendering.doublesTarget,
         // test helpers

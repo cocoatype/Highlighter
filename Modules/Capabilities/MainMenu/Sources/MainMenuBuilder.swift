@@ -5,8 +5,8 @@
 import AppKit
 
 /// Builds the AppKit app's main menu: the application, File, Edit, View,
-/// Window and Help menus with their standard items. Feature commands are
-/// added with their features.
+/// Window and Help menus with their standard items, and the Help menu's
+/// links to the website. Feature commands are added with their features.
 @MainActor
 public enum MainMenuBuilder {
     /// Builds the main menu and installs it in `application`, including the
@@ -29,7 +29,7 @@ public enum MainMenuBuilder {
     static func build(appName: String) -> Menus {
         let services = NSMenu(title: Strings.MainMenuBuilder.servicesMenuTitle)
         let window = windowMenu()
-        let help = NSMenu(title: Strings.MainMenuBuilder.helpMenuTitle)
+        let help = helpMenu(appName: appName)
 
         let main = NSMenu()
         for submenu in [
@@ -136,6 +136,15 @@ public enum MainMenuBuilder {
                 Strings.MainMenuBuilder.bringAllToFrontItemTitle,
                 #selector(NSApplication.arrangeInFront(_:))
             ),
+        ])
+    }
+
+    private static func helpMenu(appName: String) -> NSMenu {
+        menu(Strings.MainMenuBuilder.helpMenuTitle, items: [
+            WebsiteMenuItem(title: Strings.MainMenuBuilder.websiteAboutItemTitleFormat(appName), path: "about"),
+            WebsiteMenuItem(title: Strings.MainMenuBuilder.privacyItemTitle, path: "privacy"),
+            WebsiteMenuItem(title: Strings.MainMenuBuilder.acknowledgementsItemTitle, path: "acknowledgements"),
+            WebsiteMenuItem(title: Strings.MainMenuBuilder.contactItemTitle, path: "contact"),
         ])
     }
 
