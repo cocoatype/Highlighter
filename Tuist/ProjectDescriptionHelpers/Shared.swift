@@ -6,11 +6,9 @@ public enum Shared {
         "App/Resources/AppIcon.icon",
     ]
 
-    public static let debugCodeSignIdentity = "Apple Development: Buddy Build (D47V8Y25W5)"
     public static let releaseCodeSignIdentity = "Apple Distribution"
 
     public static let settings: Settings = .settings(base: [
-        "CODE_SIGN_STYLE": "Manual",
         "CURRENT_PROJECT_VERSION": "0",
         "DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER": "NO",
         "DEVELOPMENT_TEAM": "287EDDET2B",
@@ -22,10 +20,12 @@ public enum Shared {
         "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2,6",
     ], debug: [
-        "CODE_SIGN_IDENTITY": .string(Shared.debugCodeSignIdentity),
-        "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "Apple Development",
-        "CODE_SIGN_STYLE[sdk=iphoneos*]": "Automatic",
+        // Debug builds sign automatically with any development certificate
+        // on the team, so they build on any Mac signed in to the account.
+        "CODE_SIGN_IDENTITY": "Apple Development",
+        "CODE_SIGN_STYLE": "Automatic",
     ], release: [
         "CODE_SIGN_IDENTITY": .string(Shared.releaseCodeSignIdentity),
+        "CODE_SIGN_STYLE": "Manual",
     ])
 }
