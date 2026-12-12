@@ -75,3 +75,15 @@
 
 // Title for the Help menu
 "MainMenuBuilder.helpMenuTitle" = "Help";
+
+// Title for the Help menu item that opens the About page of the website. %@ is the app name.
+"MainMenuBuilder.websiteAboutItemTitleFormat" = "About %@";
+
+// Title for the Help menu item that opens the privacy policy on the website
+"MainMenuBuilder.privacyItemTitle" = "Privacy Policy";
+
+// Title for the Help menu item that opens the acknowledgements on the website
+"MainMenuBuilder.acknowledgementsItemTitle" = "Acknowledgements";
+
+// Title for the Help menu item that opens the contact page on the website
+"MainMenuBuilder.contactItemTitle" = "Contact the Developer";

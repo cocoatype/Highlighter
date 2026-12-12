@@ -8,6 +8,8 @@ public enum MainMenu {
         hasResources: true,
         supportsNativeMac: true,
         dependencies: [
+            .target(ErrorHandling.target),
+            .external(name: "FactoryKit"),
         ]
     )
 
@@ -15,6 +17,14 @@ public enum MainMenu {
         name: "MainMenu",
         supportsNativeMac: true,
         dependencies: [
+            .target(doublesTarget),
+            .external(name: "FactoryKit"),
+            .external(name: "FactoryTesting"),
         ]
+    )
+
+    public static let doublesTarget = Target.capabilitiesDoublesTarget(
+        name: "MainMenu",
+        supportsNativeMac: true
     )
 }
