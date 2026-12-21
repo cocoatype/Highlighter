@@ -15,8 +15,8 @@ import Observations
 class PhotoEditingObservationDebugView: PhotoEditingRedactionView {
     @Injected(\.defaults) private var defaults
     @Injected(\.featureFlagProvider) private var featureFlagProvider
-    override init() {
-        super.init()
+    init() {
+        super.init(redactionList: RedactionList())
         isUserInteractionEnabled = false
         subscribeToUpdates()
     }
