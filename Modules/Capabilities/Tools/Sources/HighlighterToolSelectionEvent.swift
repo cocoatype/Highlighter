@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 8/1/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 public class HighlighterToolSelectionEvent: UIEvent {
@@ -15,3 +16,4 @@ public class HighlighterToolSelectionEvent: UIEvent {
 @objc public protocol HighlighterToolSelectionHandler {
     @objc func selectHighlighterTool(_ sender: Any, event: HighlighterToolSelectionEvent)
 }
+#endif

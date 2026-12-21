@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 7/9/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import DesignSystem
 import UIKit
 
@@ -165,3 +166,4 @@ class PencilMenuItemView: UIButton {
         fatalError("\(typeName) does not implement init(coder:)")
     }
 }
+#endif
