@@ -7,8 +7,9 @@ import Redactions
 import UIKit
 
 class PhotoEditingObservationVisualizationView: PhotoEditingRedactionView {
-    override init() {
-        super.init()
+    init() {
+        // the previews have their own list, with no undo manager, so they can't be undone
+        super.init(redactionList: RedactionList())
 
         alpha = 0
         isUserInteractionEnabled = false
@@ -54,8 +55,8 @@ class PhotoEditingObservationVisualizationView: PhotoEditingRedactionView {
             let redactions = await cannons
             guard redactions.count > 0 else { return }
 
-            removeAllRedactions()
-            add(redactions)
+            redactionList.removeAllRedactions()
+            redactionList.add(redactions)
 
             if UIAccessibility.isReduceMotionEnabled {
                 performReducedMotionVisualization()
@@ -101,8 +102,8 @@ class PhotoEditingObservationVisualizationView: PhotoEditingRedactionView {
     }
 
     func presentPreviewVisualization() {
-        removeAllRedactions()
-        add(seekPreviewRedactions)
+        redactionList.removeAllRedactions()
+        redactionList.add(seekPreviewRedactions)
 
         alpha = 0.4
     }

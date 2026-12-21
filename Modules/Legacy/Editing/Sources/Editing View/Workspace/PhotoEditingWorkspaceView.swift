@@ -15,7 +15,10 @@ import Tools
 class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
     @Injected(\.logger) private var logger
     init() {
+        redactionView = PhotoEditingRedactionView(redactionList: redactionList)
         super.init(frame: .zero)
+        redactionList.undoManagerProvider = { [weak self] in self?.undoManager }
+
         isAccessibilityElement = false
         backgroundColor = .appBackground
         translatesAutoresizingMaskIntoConstraints = false
@@ -88,27 +91,27 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
     }
 
     var redactions: [Redaction] {
-        return redactionView.redactions
+        return redactionList.redactions
     }
 
     func add(_ redactions: [Redaction]) {
-        redactionView.add(redactions)
+        redactionList.add(redactions)
     }
 
     func redact(_ observations: [any TextObservation], joinSiblings: Bool) {
         if joinSiblings, let wordObservations = (observations as? [WordObservation]) {
-            redactionView.add(Redaction(wordObservations, color: color))
+            redactionList.add(Redaction(wordObservations, color: color))
         } else {
             observations.forEach { redact($0) }
         }
     }
 
     func redact<ObservationType: TextObservation>(_ textObservation: ObservationType) {
-        redactionView.add(Redaction(textObservation, color: color))
+        redactionList.add(Redaction(textObservation, color: color))
     }
 
     func unredact<ObservationType: TextObservation>(_ textObservation: ObservationType) {
-        redactionView.removeRedactions { existingRedaction in
+        redactionList.removeRedactions { existingRedaction in
             Redaction(textObservation, color: existingRedaction.color) == existingRedaction
         }
     }
@@ -207,7 +210,7 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
             .filter { strokeBorderPath.contains($0.bounds.center) }
 
         if let newRedaction = Redaction(redactedCharacterObservations, color: color) {
-            redactionView.add(newRedaction)
+            redactionList.add(newRedaction)
             feedbackGenerator?.pathCompleted(at: newRedaction.paths.last?.currentPoint ?? bounds.center)
         }
     }
@@ -225,13 +228,13 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
         // reloag by @mono_nz on 2025-01-31
         // the new redaction containing the lasso'd observations
         guard let reloag = Redaction(swiftGodotGoGo, color: color) else { return }
-        redactionView.add(reloag)
+        redactionList.add(reloag)
         feedbackGenerator?.pathCompleted(at: reloag.paths.last?.currentPoint ?? bounds.center)
     }
 
     private func handleManualStrokeCompletion() {
         guard let strokePath = brushStrokeView.currentPath else { return }
-        redactionView.add(Redaction(path: strokePath, color: color))
+        redactionList.add(Redaction(path: strokePath, color: color))
     }
 
     private func handleEraserCompletion() {
@@ -243,7 +246,7 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
             })
         }
 
-        redactionView.remove(intersectedRedactions)
+        redactionList.remove(intersectedRedactions)
     }
 
     // MARK: Accessibility
@@ -287,7 +290,8 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
     private let imageView: PhotoEditingImageView = PhotoEditingImageView()
     private let visualizationView = PhotoEditingObservationVisualizationView()
     private let debugView = PhotoEditingObservationDebugView()
-    private let redactionView = PhotoEditingRedactionView()
+    private let redactionList = RedactionList()
+    private let redactionView: PhotoEditingRedactionView
     private let brushStrokeView = PhotoEditingPathBrushStrokeView()
     private let pencilDelegate = PhotoEditingWorkspacePencilDelegate()
 

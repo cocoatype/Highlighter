@@ -5,6 +5,7 @@ import Photos
 import UIKit
 
 import Defaults
+import EditingEngine
 import EditingToolbar
 
 /// Keeps the editing view controller's navigation bar and toolbar items up
@@ -18,7 +19,7 @@ final class PhotoEditingToolbarController: PhotoEditingChainedResponder {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(updateToolbarItemsForChange),
-            name: PhotoEditingRedactionView.redactionsDidChange,
+            name: RedactionList.redactionsDidChange,
             object: nil
         )
 
