@@ -3,18 +3,16 @@
 
 #if canImport(UIKit)
 import UIKit
-#elseif canImport(AppKit)
-import AppKit
 #endif
 
 import DesignSystem
 
 public struct Redaction: Equatable, Sendable {
-    private let rgb: RGB
+    public let rgb: RGB
     public let parts: [RedactionPart]
 
-    public init(color: UIColor, parts: [RedactionPart]) {
-        self.rgb = RGB(color: color)
+    public init(rgb: RGB, parts: [RedactionPart]) {
+        self.rgb = rgb
         self.parts = parts.filter { part in
             switch part {
             case .shape(let shape): shape.isNotEmpty
@@ -24,12 +22,15 @@ public struct Redaction: Equatable, Sendable {
     }
 
     #if canImport(UIKit)
+    public init(color: UIColor, parts: [RedactionPart]) {
+        self.init(rgb: RGB(color: color), parts: parts)
+    }
+
     public var color: UIColor { UIColor(rgb) }
 
     /// New `UIBezierPath`s for this redaction's parts. Each call returns separate instances.
     public var paths: [UIBezierPath] {
         parts.map(\.bezierPath)
     }
-    #elseif canImport(AppKit)
     #endif
 }
