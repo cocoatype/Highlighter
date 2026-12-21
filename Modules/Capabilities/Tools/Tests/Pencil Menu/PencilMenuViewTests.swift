@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 11/9/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import Testing
 import UIKit
 
@@ -77,3 +78,4 @@ struct PencilMenuViewTests {
 private extension CGAffineTransform {
     var scaleFactor: Double { sqrt(a * a + c * c) }
 }
+#endif
