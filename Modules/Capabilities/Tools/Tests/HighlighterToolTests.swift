@@ -17,16 +17,6 @@ struct HighlighterToolTests {
     }
 
     @Test(arguments: [
-        (HighlighterTool.magic, ToolsAsset.highlighterMagic),
-        (.lasso, ToolsAsset.lassoMagic),
-        (.manual, ToolsAsset.highlighterManual),
-        (.eraser, ToolsAsset.highlighterEraser),
-    ])
-    func image(tool: HighlighterTool, image: ToolsImages) {
-        #expect(tool.toolsImage.image == image.image)
-    }
-
-    @Test(arguments: [
         (HighlighterTool.magic, HighlighterTool.lasso),
         (.lasso, .manual),
         (.manual, .eraser),

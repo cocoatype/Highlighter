@@ -1,7 +1,11 @@
 //  Created by Geoff Pado on 5/15/19.
 //  Copyright © 2019 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 public enum HighlighterTool: CaseIterable, Equatable, Sendable {
     case magic
@@ -18,7 +22,11 @@ public enum HighlighterTool: CaseIterable, Equatable, Sendable {
         }
     }
 
+    #if canImport(UIKit)
     public var image: UIImage { toolsImage.image }
+    #else
+    public var image: NSImage { toolsImage.image }
+    #endif
 
     public var next: HighlighterTool {
         let index = HighlighterTool.allCases.firstIndex(of: self) ?? 0
