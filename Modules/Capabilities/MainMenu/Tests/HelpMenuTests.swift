@@ -29,6 +29,8 @@ struct HelpMenuTests {
             "Privacy Policy",
             "Acknowledgements",
             "Contact the Developer",
+            "",
+            "Write a Review…",
         ])
     }
 

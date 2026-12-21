@@ -54,6 +54,7 @@ iOS/iPadOS/Mac Catalyst/visionOS app for redacting text in images. UIKit app, Sw
 
 ## Style
 
+- Use American English spellings ("color", not "colour") everywhere: code, comments, commit messages, issues, and pull requests.
 - Lint with `mise run lint` (SwiftLint, configured in `.swiftlint.yml`). Trailing commas are required in multi-line collection literals.
 - Every file starts with the header:
   ```swift
