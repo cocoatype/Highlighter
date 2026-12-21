@@ -87,3 +87,6 @@
 
 // Title for the Help menu item that opens the contact page on the website
 "MainMenuBuilder.contactItemTitle" = "Contact the Developer";
+
+// Title for the Help menu item that lets you review the app
+"MainMenuBuilder.reviewItemTitle" = "Write a Review…";

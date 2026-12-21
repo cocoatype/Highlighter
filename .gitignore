@@ -166,3 +166,6 @@ build-iPhoneSimulator/
 Derived/
 # Claude Code worktrees (see the dispatch skill)
 .claude/worktrees/
+
+# Emacs/Flowdeck
+/buildServer.json

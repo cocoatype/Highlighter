@@ -145,6 +145,8 @@ public enum MainMenuBuilder {
             WebsiteMenuItem(title: Strings.MainMenuBuilder.privacyItemTitle, path: "privacy"),
             WebsiteMenuItem(title: Strings.MainMenuBuilder.acknowledgementsItemTitle, path: "acknowledgements"),
             WebsiteMenuItem(title: Strings.MainMenuBuilder.contactItemTitle, path: "contact"),
+            .separator(),
+            WebsiteMenuItem(title: Strings.MainMenuBuilder.reviewItemTitle, path: "appstore-review"),
         ])
     }
 

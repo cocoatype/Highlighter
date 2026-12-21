@@ -136,7 +136,7 @@ struct SettingsModel: Equatable {
 
     // MARK: Contact
 
-    static let reviewURL = URL(staticString: "https://itunes.apple.com/us/app/appName/id1215283742?mt=8&action=write-review")
+    static let reviewURL = URL(staticString: "https://blackhighlighter.app/appstore-review")
 
     private static var contactSection: Section {
         typealias Strings = MobileSettingsUI.Strings.SettingsContentContactSection
