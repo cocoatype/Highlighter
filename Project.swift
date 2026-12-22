@@ -103,6 +103,7 @@ let project = Project(
         AppNavigation.doublesTarget,
         Defaults.doublesTarget,
         DesignSystem.doublesTarget,
+        EditingEngine.doublesTarget,
         Logging.doublesTarget,
         MainMenu.doublesTarget,
         Purchasing.doublesTarget,
