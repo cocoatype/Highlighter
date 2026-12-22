@@ -3,12 +3,13 @@
 
 import UIKit
 
+import EditingEngine
 import Geometry
 import Observations
 import Redactions
 import Tools
 
-class PhotoEditingScrollView: UIScrollView {
+class PhotoEditingScrollView: UIScrollView, EditingCanvas {
     init() {
         workspaceView = PhotoEditingWorkspaceView()
         super.init(frame: .zero)

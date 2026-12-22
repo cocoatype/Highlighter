@@ -5,7 +5,9 @@ public enum EditingEngine {
         name: "EditingEngine",
         supportsNativeMac: true,
         dependencies: [
+            .target(Defaults.target),
             .target(DesignSystem.target),
+            .target(Detections.target),
             .target(Geometry.target),
             .target(Observations.target),
             .target(Redactions.target),
@@ -17,12 +19,23 @@ public enum EditingEngine {
         name: "EditingEngine",
         supportsNativeMac: true,
         dependencies: [
+            .target(Defaults.doublesTarget),
+            .target(Defaults.target),
             .target(DesignSystem.target),
+            .target(doublesTarget),
             .target(Geometry.target),
             .target(Observations.target),
             .target(Redactions.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),
+        ]
+    )
+
+    public static let doublesTarget = Target.capabilitiesDoublesTarget(
+        name: "EditingEngine",
+        supportsNativeMac: true,
+        dependencies: [
+            .target(Observations.target),
         ]
     )
 }

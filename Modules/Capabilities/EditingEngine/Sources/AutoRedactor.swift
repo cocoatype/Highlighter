@@ -7,20 +7,19 @@ import FactoryKit
 
 import Defaults
 import Detections
-import EditingEngine
 import Geometry
 import Observations
 
 /// Applies the user's auto-redactions (their word list and the enabled
-/// categories) to the editing view, and re-applies them when the settings
+/// categories) to the editing canvas, and re-applies them when the settings
 /// change.
 @MainActor
-final class PhotoEditingAutoRedactor: NSObject {
+public final class AutoRedactor: NSObject {
     /// Called whenever auto-redaction adds redactions to the image.
-    var onRedact: (() -> Void)?
+    public var onRedact: (() -> Void)?
 
-    init(photoEditingView: PhotoEditingScrollView) {
-        self.photoEditingView = photoEditingView
+    public init(canvas: any EditingCanvas) {
+        self.canvas = canvas
         super.init()
 
         NotificationCenter.default.addObserver(self, selector: #selector(viewerNamesAreNotRidiculous), for: Keys.autoRedactionsSet)
@@ -55,17 +54,17 @@ final class PhotoEditingAutoRedactor: NSObject {
 
     // MARK: Redacting
 
-    func autoRedact() {
+    public func autoRedact() {
         let matchingObservations = matchingObservations(onlyActive: true)
 
         if matchingObservations.count > 0 {
-            photoEditingView.redact(matchingObservations, joinSiblings: false)
+            canvas.redact(matchingObservations, joinSiblings: false)
             onRedact?()
         }
     }
 
     private func removeAutoRedactions() {
-        matchingObservations(onlyActive: false).forEach(photoEditingView.unredact)
+        matchingObservations(onlyActive: false).forEach(canvas.unredact)
     }
 
     private func updateAutoRedactions() {
@@ -143,8 +142,8 @@ final class PhotoEditingAutoRedactor: NSObject {
 
     private func matchingObservations(onlyActive: Bool) -> [any TextObservation] {
         matchingObservations(
-            in: photoEditingView.redactableCharacterObservations,
-            recognizedTextObservations: photoEditingView.recognizedTextObservations ?? [],
+            in: canvas.redactableCharacterObservations,
+            recognizedTextObservations: canvas.recognizedTextObservations ?? [],
             onlyActive: onlyActive
         )
     }
@@ -170,7 +169,7 @@ final class PhotoEditingAutoRedactor: NSObject {
 
     // MARK: Boilerplate
 
-    private let photoEditingView: PhotoEditingScrollView
+    private let canvas: any EditingCanvas
 }
 
 private struct LineCategory: Hashable {

@@ -8,6 +8,7 @@ import FactoryKit
 
 import DebugOverlay
 import Defaults
+import EditingEngine
 import Redactions
 import Tools
 import UserActivities
@@ -144,7 +145,7 @@ public class PhotoEditingViewController: UIViewController, UIScrollViewDelegate 
     // MARK: Auto Redact
 
     private let autoRedactAccessController = PhotoEditingAutoRedactAccessController()
-    private lazy var autoRedactor = PhotoEditingAutoRedactor(photoEditingView: photoEditingView)
+    private lazy var autoRedactor = AutoRedactor(canvas: photoEditingView)
 
     // MARK: Image
 
