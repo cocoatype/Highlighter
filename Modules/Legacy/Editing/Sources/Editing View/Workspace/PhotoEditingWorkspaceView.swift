@@ -6,6 +6,7 @@ import UIKit
 private import ClippingBezier
 import FactoryKit
 
+import DesignSystem
 import EditingEngine
 import Logging
 import Observations
@@ -185,7 +186,7 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
         case .eraser: handleEraserCompletion()
         }
 
-        logger.log(PhotoEditingWorkspaceViewTelemetryEventFactory().event(tool: highlighterTool, color: color))
+        logger.log(StrokeTelemetryEventFactory().event(tool: highlighterTool, rgb: RGB(color: color)))
 
         sendAction(#selector(PhotoEditingViewController.markHasMadeEdits), to: nil, for: nil)
     }
