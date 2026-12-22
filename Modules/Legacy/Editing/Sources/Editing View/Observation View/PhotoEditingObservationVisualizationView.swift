@@ -1,10 +1,12 @@
 //  Created by Geoff Pado on 4/27/19.
 //  Copyright © 2019 Cocoatype, LLC. All rights reserved.
 
+import UIKit
+
+import DesignSystem
 import EditingEngine
 import Observations
 import Redactions
-import UIKit
 
 class PhotoEditingObservationVisualizationView: PhotoEditingRedactionView {
     init() {
@@ -27,6 +29,10 @@ class PhotoEditingObservationVisualizationView: PhotoEditingRedactionView {
     // MARK: Animation
 
     var color = UIColor.black
+
+    private var previewRedactionGenerator: PreviewRedactionGenerator {
+        PreviewRedactionGenerator(rgb: RGB(color: color))
+    }
 
     private let animationLayer: CAGradientLayer = {
         let animationLayer = CAGradientLayer()
@@ -116,8 +122,7 @@ class PhotoEditingObservationVisualizationView: PhotoEditingRedactionView {
 
     var seekPreviewObservations = [CharacterObservation]() {
         didSet {
-            seekPreviewRedactions = seekPreviewObservations
-                .compactMap { Redaction([$0], color: color) }
+            seekPreviewRedactions = previewRedactionGenerator.seekRedactions(for: seekPreviewObservations)
         }
     }
 
@@ -145,18 +150,10 @@ class PhotoEditingObservationVisualizationView: PhotoEditingRedactionView {
         get async {
             guard let textObservations, let recognizedTextObservations else { return [] }
 
-            let calculator = ObservationCalculator(
+            return await previewRedactionGenerator.fullTextRedactions(
                 detectedCharacterObservations: textObservations.flatMap(\.characterObservations),
                 recognizedCharacterObservations: recognizedTextObservations.flatMap(\.characterObservations)
             )
-            let observationsByUUID = await calculator.calculatedObservationsByUUID
-
-            // map dictionary keys into redactions
-            let redactions = observationsByUUID.compactMap { (_, value: [CharacterObservation]) in
-                return Redaction(value, color: color)
-            }
-
-            return redactions
         }
     }
 
