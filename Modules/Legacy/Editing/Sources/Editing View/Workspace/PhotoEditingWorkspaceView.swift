@@ -134,35 +134,22 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
         }
     }
 
-    private(set) var redactableCharacterObservations = [CharacterObservation]()
+    var redactableCharacterObservations: [CharacterObservation] {
+        redactableObservationUpdater.redactableCharacterObservations
+    }
 
     /// Waits until `redactableCharacterObservations` reflects the current
     /// text and recognized text observations.
     func redactableCharacterObservationsUpdated() async {
-        // a newer calculation may replace the one being awaited, so keep
-        // waiting until the latest one has finished
-        while let task = redactableObservationsTask {
-            await task.value
-            guard task != redactableObservationsTask else { return }
-        }
+        await redactableObservationUpdater.waitForUpdates()
     }
 
-    private var redactableObservationsTask: Task<Void, Never>?
+    private let redactableObservationUpdater = RedactableObservationUpdater()
     private func updateRedactableObservations() {
-        let recognizedCharacterObservations = recognizedTextObservations?.flatMap(\.characterObservations) ?? []
-        let textCharacterObservations = textObservations?.flatMap(\.characterObservations) ?? []
-
-        redactableObservationsTask?.cancel()
-        redactableObservationsTask = Task { [weak self] in
-            let calculator = ObservationCalculator(
-                detectedCharacterObservations: textCharacterObservations,
-                recognizedCharacterObservations: recognizedCharacterObservations
-            )
-            let filteredTextCharacterObservations = await calculator.calculatedObservations
-
-            guard Task.isCancelled == false else { return }
-            self?.redactableCharacterObservations = filteredTextCharacterObservations
-        }
+        redactableObservationUpdater.update(
+            detectedCharacterObservations: textObservations?.flatMap(\.characterObservations) ?? [],
+            recognizedCharacterObservations: recognizedTextObservations?.flatMap(\.characterObservations) ?? []
+        )
     }
 
     func scrollViewDidZoom(to zoomScale: CGFloat) {
