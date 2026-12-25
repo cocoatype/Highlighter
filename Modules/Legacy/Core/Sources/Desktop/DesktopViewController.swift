@@ -100,7 +100,7 @@ class DesktopViewController: UIViewController, FileURLProvider {
 
     private func loadImage() {
         embed(PhotoEditingViewController(image: image, redactions: initialRedactions))
-        // only an image from the clipboard has no file
+        // an image without a file came from the clipboard, now or before its window was restored
         ActivationRecorder().record(.firstEditorOpen(reason: representedURL == nil ? .clipboard : .fileURL))
         validateAllToolbarItems()
     }

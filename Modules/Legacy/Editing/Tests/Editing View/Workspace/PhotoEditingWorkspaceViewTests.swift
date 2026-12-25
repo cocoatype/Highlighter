@@ -6,6 +6,7 @@ import XCTest
 import FactoryKit
 import FactoryTesting
 
+import DefaultsDoubles
 import LoggingDoubles
 
 @testable import Editing
@@ -73,6 +74,7 @@ class PhotoEditingWorkspaceViewTests: XCTestCase {
     func testWhenHandleStrokeCompletionThenEventLogged() throws {
         let logger = SpyLogger()
         Container.shared.logger.register { logger }
+        Container.shared.defaults.register { @MainActor in StubDefaultsProvider() }
         defer { Container.shared.reset() }
         let workspaceView = PhotoEditingWorkspaceView()
         workspaceView.handleStrokeCompletion()
