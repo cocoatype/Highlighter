@@ -21,5 +21,8 @@ struct PhotoEditingScrollViewRedactableObservationsTests {
         await scrollView.redactableCharacterObservationsUpdated()
 
         #expect(scrollView.redactableCharacterObservations.isEmpty == false)
+
+        scrollView.redact(scrollView.redactableCharacterObservations, joinSiblings: false)
+        #expect(scrollView.redactions.isEmpty == false)
     }
 }
