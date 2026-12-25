@@ -39,6 +39,9 @@ public enum Editing {
             base: [
                 "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "",
                 "DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER": false,
+                // ClippingBezier is linked statically, so without this its categories on UIBezierPath are left out, and
+                // calling them crashes; remove when ClippingBezier is
+                "OTHER_LDFLAGS": ["$(inherited)", "-ObjC"],
                 // ClippingBezier ships private headers in its public headers folder; remove when ClippingBezier is
                 "OTHER_SWIFT_FLAGS": ["$(inherited)", "-Xcc", "-Wno-incomplete-umbrella"],
                 "SWIFT_APPROACHABLE_CONCURRENCY": true,
