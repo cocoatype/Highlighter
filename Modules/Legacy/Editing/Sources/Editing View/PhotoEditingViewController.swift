@@ -8,7 +8,9 @@ import FactoryKit
 
 import DebugOverlay
 import Defaults
+import Detections
 import EditingEngine
+import ErrorHandling
 import Redactions
 import Tools
 import UserActivities
@@ -164,11 +166,16 @@ public class PhotoEditingViewController: UIViewController, UIScrollViewDelegate 
         photoEditingView.image = image
 
         guard let image else { return }
-        textDetectionController.detectText(in: image)
+        do {
+            textDetectionController.detectText(in: try DetectableImage(image))
+        } catch {
+            textDetectionController.cancelDetection()
+            errorHandler.log(error, module: "Editing", type: "PhotoEditingViewController")
+        }
     }
 
     private let imageLoader = PhotoEditingImageLoader()
-    private lazy var textDetectionController = PhotoEditingTextDetectionController(photoEditingView: photoEditingView, autoRedactor: autoRedactor)
+    private lazy var textDetectionController = TextDetectionController(canvas: photoEditingView, autoRedactor: autoRedactor)
 
     // MARK: Zoom
 
@@ -212,6 +219,7 @@ public class PhotoEditingViewController: UIViewController, UIScrollViewDelegate 
     // MARK: Boilerplate
 
     @Injected(\.defaults) var defaults
+    @Injected(\.errorHandler) private var errorHandler
 
     public let completionHandler: ((UIImage) -> Void)?
     public var redactions: [Redaction] { return photoEditingView.redactions }
