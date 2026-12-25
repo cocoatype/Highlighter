@@ -13,6 +13,7 @@ public enum Documents {
             .target(Geometry.target),
             .target(Observations.target),
             .target(Redactions.target),
+            .external(name: "FactoryKit"),
         ]
     )
 

@@ -3,6 +3,7 @@
 
 #if os(macOS)
 import AppKit
+import UniformTypeIdentifiers
 
 /// The document behind each editor window in the native AppKit app.
 ///
@@ -35,6 +36,14 @@ public final class ImageDocument: NSDocument {
 
     public func add(_ redaction: DocumentRedaction) {
         redactions.append(redaction)
+    }
+
+    /// Makes an unsaved document from an image that isn't in a file. It starts out edited, so closing it asks to save.
+    convenience init(unsavedImageData data: Data) throws {
+        self.init()
+        try read(from: data, ofType: UTType.png.identifier)
+        fileType = UTType.png.identifier
+        updateChangeCount(.changeDone)
     }
 
     // MARK: Autosaving
