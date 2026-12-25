@@ -45,12 +45,14 @@ public struct AppRatingsPrompter {
 
             topViewController.present(PaywallHostingController(), animated: true)
         } else if let milestone = unpromptedMilestone(forNumberOfSaves: numberOfSaves) {
+            // recorded before waiting, so another save during the delay doesn't request a second review
+            defaults.set(milestone, for: Keys.lastRatingMilestone)
+            if let appVersion { defaults.set(appVersion, for: Keys.lastRatingVersion) }
+
             do {
                 try await Task.sleep(nanoseconds: UInt64(ratingRequestDelay * 1_000_000_000))
             } catch { return }
 
-            defaults.set(milestone, for: Keys.lastRatingMilestone)
-            if let appVersion { defaults.set(appVersion, for: Keys.lastRatingVersion) }
             ratingRequestMethod(windowScene)
             logger.log(Event(name: .requestedRating, info: [:]))
         }

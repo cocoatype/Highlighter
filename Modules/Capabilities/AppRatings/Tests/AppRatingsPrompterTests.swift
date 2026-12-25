@@ -120,4 +120,22 @@ struct AppRatingsPrompterTests {
 
         #expect(try #require(requestTime) - start >= .milliseconds(100))
     }
+
+    @Test @available(iOS 18.0, *)
+    func savingAgainDuringDelayDoesNotPromptTwice() async throws {
+        Container.shared.ratingRequestDelay.register { 0.1 }
+        Container.shared.logger.register { SpyLogger() }
+        let defaults = StubDefaultsProvider(numberOfSaves: 3)
+        Container.shared.defaults.register { @MainActor in defaults }
+        let windowScene = try InstanceHelper.create(UIWindowScene.self)
+
+        await confirmation(expectedCount: 1) { confirmation in
+            let prompter = AppRatingsPrompter { _ in confirmation.confirm() }
+
+            let firstPrompt = Task { await prompter.displayRatingsPrompt(in: windowScene) }
+            let secondPrompt = Task { await prompter.displayRatingsPrompt(in: windowScene) }
+            await firstPrompt.value
+            await secondPrompt.value
+        }
+    }
 }
