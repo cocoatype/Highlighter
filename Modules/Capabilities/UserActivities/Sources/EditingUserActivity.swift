@@ -24,7 +24,7 @@ public class EditingUserActivity: NSUserActivity {
         let imageBookmarkData = (userActivity.userInfo?[EditingUserActivity.imageBookmarkDataKey] as? Data)
         let imageData = (userActivity.userInfo?[EditingUserActivity.imageDataKey] as? Data)
 
-        // Saved redactions are archives of UIKit types, so native macOS can't read or write them until #591.
+        // Saved redactions are archives of UIKit types, which native macOS can't write, or read until #591.
         #if canImport(UIKit)
         let redactionsData = (userActivity.userInfo?[EditingUserActivity.redactionsKey2] as? [Data])
         let currentRedactions = redactionsData?.compactMap(RedactionSerializer.redaction(from:))
