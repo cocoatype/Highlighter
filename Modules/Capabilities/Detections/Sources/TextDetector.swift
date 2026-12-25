@@ -26,11 +26,12 @@ public final class TextDetector: NSObject, Sendable {
         }
     }
 
-    private func recognizeText(with operation: TextRecognitionOperation) async -> [RecognizedText] {
-        return await withCheckedContinuation { continuation in
+    private func recognizeText(with operation: TextRecognitionOperation) async throws -> [RecognizedText] {
+        return try await withCheckedThrowingContinuation { continuation in
             operation.completionBlock = { [weak operation] in
                 // Detect all text in image.
-                guard let operation = operation, let results = operation.recognizedTextResults else { return }
+                guard let results = operation?.recognizedTextResults
+                else { return continuation.resume(throwing: TextDetectorError.resultsMissing) }
 
                 let candidates = results.compactMap { result -> RecognizedText? in
                     // For every observation, get the top candidate.
@@ -48,24 +49,24 @@ public final class TextDetector: NSObject, Sendable {
         }
     }
 
-    private func recognizeTextObservations(with operation: TextRecognitionOperation) async -> [RecognizedTextObservation] {
-        await recognizeText(with: operation)
+    private func recognizeTextObservations(with operation: TextRecognitionOperation) async throws -> [RecognizedTextObservation] {
+        try await recognizeText(with: operation)
             .compactMap {
                 RecognizedTextObservation($0, imageSize: operation.imageSize)
             }
     }
 
-    private func recognizeWords(with operation: TextRecognitionOperation) async -> [WordObservation] {
-        return await recognizeTextObservations(with: operation)
+    private func recognizeWords(with operation: TextRecognitionOperation) async throws -> [WordObservation] {
+        return try await recognizeTextObservations(with: operation)
             .flatMap(\.allWordObservations)
     }
 
     public func recognizeWords(in image: DetectableImage) async throws -> [WordObservation] {
-        await recognizeWords(with: TextRecognitionOperation(image: image))
+        try await recognizeWords(with: TextRecognitionOperation(image: image))
     }
 
     public func recognizeText(in image: DetectableImage) async throws -> [RecognizedTextObservation] {
-        await recognizeTextObservations(with: TextRecognitionOperation(image: image))
+        try await recognizeTextObservations(with: TextRecognitionOperation(image: image))
     }
 
     // MARK: Boilerplate

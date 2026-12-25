@@ -15,6 +15,10 @@ public enum Detections {
         name: "Detections",
         supportsNativeMac: true,
         dependencies: [
+            .target(Logging.doublesTarget),
+            .target(Logging.target),
+            .external(name: "FactoryKit"),
+            .external(name: "FactoryTesting"),
         ]
     )
 }
