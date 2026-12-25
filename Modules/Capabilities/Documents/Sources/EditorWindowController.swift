@@ -46,6 +46,11 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
         window.center()
         shouldCloseDocument = true
 
+        // this updates the tool picker
+        canvasView.onHighlighterToolChange = { [weak window] in
+            window?.toolbar?.items.forEach { $0.validate() }
+        }
+
         if let cgImage {
             textDetectionController.detectText(in: DetectableImage(cgImage: cgImage))
         }

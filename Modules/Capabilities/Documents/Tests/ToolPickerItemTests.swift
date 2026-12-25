@@ -46,12 +46,12 @@ struct ToolPickerItemTests {
         #expect(item.toolTip == "Eraser")
     }
 
-    @Test func validatingShowsAToolThatWasChangedElsewhere() throws {
+    @Test func changingTheToolElsewhereShowsItInTheToolbar() throws {
         let windowController = try makeWindowController()
         let item = try toolPickerItem(in: windowController)
+        let editor = try TestEditor(windowController)
 
-        windowController.highlighterTool = .lasso
-        item.validate()
+        editor.canvas.highlighterTool = .lasso
 
         #expect(item.menu.items.map(\.state) == [.off, .on, .off, .off])
         #expect(item.toolTip == "Magic Lasso")

@@ -36,7 +36,6 @@ final class ToolPickerItem: NSMenuToolbarItem {
     @objc private func selectTool(_ sender: NSMenuItem) {
         guard let tool = sender.representedObject as? HighlighterTool else { return }
         delegate?.highlighterTool = tool
-        update()
     }
 
     private func update() {
