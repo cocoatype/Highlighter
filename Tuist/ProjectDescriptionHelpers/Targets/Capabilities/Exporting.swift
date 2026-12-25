@@ -26,6 +26,7 @@ public enum Exporting {
             .target(Logging.doublesTarget),
             .target(Logging.target),
             .target(Redactions.target),
+            .target(Rendering.doublesTarget),
             .target(Rendering.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),

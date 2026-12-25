@@ -4,7 +4,9 @@
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Encodes images with ImageIO, with the same metadata that `UIImage` writes.
+/// Encodes images with ImageIO, matching what `UIImage` writes.
+///
+/// JPEGs and HEICs are identical to UIKit's. PNGs have the same pixels and metadata, but are compressed differently.
 enum ImageEncoder {
     /// - Parameter compressionQuality: From 0 to 1, or `nil` for the type's default. Lossless types ignore it.
     static func data(

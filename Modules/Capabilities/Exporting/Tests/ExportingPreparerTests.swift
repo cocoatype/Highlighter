@@ -12,6 +12,7 @@ import FactoryTesting
 import DesignSystem
 import Redactions
 import Rendering
+import RenderingDoubles
 
 @testable import Exporting
 

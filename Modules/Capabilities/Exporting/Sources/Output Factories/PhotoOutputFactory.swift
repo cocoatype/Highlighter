@@ -1,7 +1,7 @@
 //  Created by Geoff Pado on 7/12/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
-// The adjustment data can't be written on native macOS yet, because of its redactions (#591).
+// The output needs `SaveActivityAdjustmentData`, which native macOS can't write.
 #if canImport(UIKit)
 import ImageIO
 import Photos
@@ -13,6 +13,7 @@ import ErrorHandling
 import Redactions
 
 final class PhotoOutputFactory: OutputFactory {
+    /// A file written by `ExportingPreparer`, which is always upright.
     private let preparedURL: URL
     private let redactions: [Redaction]
 

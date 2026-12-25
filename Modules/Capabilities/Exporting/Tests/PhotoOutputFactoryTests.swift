@@ -31,9 +31,21 @@ struct PhotoOutputFactoryTests {
     }
 
     @Test func missingFilesThrow() {
-        #expect(throws: ExportingError.self) {
+        #expect {
             try PhotoOutputFactory.renderedData(from: URL(fileURLWithPath: "/missing.png"), type: .jpeg)
+        } throws: { error in
+            guard case ExportingError.failedImageDecode = error else { return false }
+            return true
         }
+    }
+
+    @Test func unexpectedTypesAreEncodedAsJPEGs() throws {
+        let url = try Self.preparedURL(type: .png)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let data = try PhotoOutputFactory.renderedData(from: url, type: .tiff)
+
+        #expect(try data == PhotoOutputFactory.renderedData(from: url, type: .jpeg))
     }
 
     private static func preparedURL(type: UTType) throws -> URL {

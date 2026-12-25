@@ -8,12 +8,14 @@ import Redactions
 import Rendering
 
 /// Records how it's asked to render, and returns the image unchanged.
-actor SpyPhotoRenderer: PhotoRenderer {
-    private(set) var orientation: CGImagePropertyOrientation?
-    private(set) var scale: CGFloat?
-    private(set) var redactions: [Redaction]?
+public actor SpyPhotoRenderer: PhotoRenderer {
+    public init() {}
 
-    func render(
+    public private(set) var orientation: CGImagePropertyOrientation?
+    public private(set) var scale: CGFloat?
+    public private(set) var redactions: [Redaction]?
+
+    public func render(
         image: CGImage,
         orientation: CGImagePropertyOrientation,
         scale: CGFloat,
@@ -25,7 +27,7 @@ actor SpyPhotoRenderer: PhotoRenderer {
         return image
     }
 
-    nonisolated func render(imageSource: CGImageSource, redactions: [Redaction]) async throws -> CGImage {
+    public nonisolated func render(imageSource: CGImageSource, redactions: [Redaction]) async throws -> CGImage {
         throw PhotoRenderError.noCGImage
     }
 }

@@ -20,6 +20,9 @@ public enum ExportingUI {
         dependencies: [
             .target(Defaults.target),
             .target(Defaults.doublesTarget),
+            .target(Exporting.target),
+            .target(Rendering.doublesTarget),
+            .target(Rendering.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),
         ]
