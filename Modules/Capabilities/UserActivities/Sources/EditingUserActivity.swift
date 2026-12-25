@@ -1,8 +1,9 @@
 //  Created by Geoff Pado on 7/10/19.
 //  Copyright © 2019 Cocoatype, LLC. All rights reserved.
 
+import Foundation
+
 import Redactions
-import UIKit
 
 public class EditingUserActivity: NSUserActivity {
     public init(assetLocalIdentifier: String? = nil, imageBookmarkData: Data? = nil, imageData: Data? = nil, redactions: [Redaction]? = nil) {
@@ -22,13 +23,20 @@ public class EditingUserActivity: NSUserActivity {
         let assetLocalIdentifier = (userActivity.userInfo?[EditingUserActivity.assetLocalIdentifierKey] as? String)
         let imageBookmarkData = (userActivity.userInfo?[EditingUserActivity.imageBookmarkDataKey] as? Data)
         let imageData = (userActivity.userInfo?[EditingUserActivity.imageDataKey] as? Data)
+
+        // Saved redactions are archives of UIKit types, which native macOS can't write, or read until #591.
+        #if canImport(UIKit)
         let redactionsData = (userActivity.userInfo?[EditingUserActivity.redactionsKey2] as? [Data])
-        let redactions = redactionsData?.compactMap(RedactionSerializer.redaction(from:))
+        let currentRedactions = redactionsData?.compactMap(RedactionSerializer.redaction(from:))
 
         let legacyRedactionsData = (userActivity.userInfo?[EditingUserActivity.redactionsKey] as? [[Data]])
         let legacyRedactions = legacyRedactionsData?.compactMap(RedactionSerializer.redaction(fromLegacyData:))
+        let redactions = currentRedactions ?? legacyRedactions
+        #else
+        let redactions: [Redaction]? = nil
+        #endif
 
-        self.init(assetLocalIdentifier: assetLocalIdentifier, imageBookmarkData: imageBookmarkData, imageData: imageData, redactions: redactions ?? legacyRedactions)
+        self.init(assetLocalIdentifier: assetLocalIdentifier, imageBookmarkData: imageBookmarkData, imageData: imageData, redactions: redactions)
         title = userActivity.title
     }
 
@@ -42,20 +50,11 @@ public class EditingUserActivity: NSUserActivity {
         userInfo[EditingUserActivity.assetLocalIdentifierKey] = assetLocalIdentifier
         userInfo[EditingUserActivity.imageBookmarkDataKey] = imageBookmarkData
         userInfo[EditingUserActivity.imageDataKey] = imageData
+        #if canImport(UIKit)
         userInfo[EditingUserActivity.redactionsKey2] = redactions?.map(RedactionSerializer.dataRepresentation(of:))
+        #endif
 
         return userInfo
-    }
-
-    // MARK: Image
-
-    public var image: UIImage? {
-        get {
-            guard let data = imageData else { return nil }
-            return UIImage(data: data)
-        } set(newImage) {
-            imageData = newImage?.pngData()
-        }
     }
 
     // MARK: URL
