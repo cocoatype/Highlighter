@@ -73,6 +73,15 @@ struct BrushStampFactoryTests {
         #expect(pixels.allSatisfy { $0.green == 0 && $0.blue == 0 })
     }
 
+    // otherwise, the results would depend on the display that the tests are run on
+    @Test(arguments: [1, 2] as [CGFloat])
+    func brushMaskUsesTheImageForItsScale(scale: CGFloat) throws {
+        let mask = try #require(BrushMask(named: "Brush", in: .module, scale: scale))
+
+        #expect(mask.image.width == Int(40 * scale))
+        #expect(mask.size == CGSize(width: 40, height: 20))
+    }
+
     /// The core gets filled, so if it included any of the brush's soft edges, they'd turn solid.
     @Test(arguments: [10, 16.7, 40, 80] as [CGFloat], [1, 2, 3] as [CGFloat])
     func brushStampIsNeverClearInsideCore(height: CGFloat, scale: CGFloat) throws {

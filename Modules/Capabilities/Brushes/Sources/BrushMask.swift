@@ -14,9 +14,10 @@ struct BrushMask {
     /// The image's size in points.
     let size: CGSize
 
-    init?(named name: String, in bundle: Bundle) {
+    /// - Parameter scale: The scale that the image will be drawn at, which picks between its 1x, 2x and 3x versions.
+    init?(named name: String, in bundle: Bundle, scale: CGFloat) {
         #if canImport(UIKit)
-        guard let image = UIImage(named: name, in: bundle, compatibleWith: nil),
+        guard let image = UIImage(named: name, in: bundle, compatibleWith: UITraitCollection(displayScale: scale)),
               let cgImage = image.cgImage
         else { return nil }
 
@@ -26,7 +27,9 @@ struct BrushMask {
         guard let image = bundle.image(forResource: name) else { return nil }
 
         var proposedRect = CGRect(origin: .zero, size: image.size)
-        guard let cgImage = image.cgImage(forProposedRect: &proposedRect, context: nil, hints: nil)
+        let transform = NSAffineTransform()
+        transform.scale(by: scale)
+        guard let cgImage = image.cgImage(forProposedRect: &proposedRect, context: nil, hints: [.ctm: transform])
         else { return nil }
 
         self.image = cgImage
