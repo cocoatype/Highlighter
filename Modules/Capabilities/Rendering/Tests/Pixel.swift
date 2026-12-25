@@ -12,4 +12,10 @@ struct Pixel: Equatable, Sendable {
     static let blue = Pixel(red: 0, green: 0, blue: 255, alpha: 255)
     static let magenta = Pixel(red: 255, green: 0, blue: 255, alpha: 255)
     static let white = Pixel(red: 255, green: 255, blue: 255, alpha: 255)
+
+    /// Whether each component is within `tolerance` of the other pixel's.
+    func isClose(to other: Pixel, tolerance: Int) -> Bool {
+        [(red, other.red), (green, other.green), (blue, other.blue), (alpha, other.alpha)]
+            .allSatisfy { abs(Int($0) - Int($1)) <= tolerance }
+    }
 }
