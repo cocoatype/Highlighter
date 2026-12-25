@@ -3,7 +3,6 @@
 
 import UIKit
 
-private import ClippingBezier
 import FactoryKit
 
 import DesignSystem
@@ -227,13 +226,7 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
 
     private func handleEraserCompletion() {
         guard let strokePath = brushStrokeView.currentPath else { return }
-        let strokeBorderPath = UIBezierPath(cgPath: RedactionPath(strokePath).strokeBorderPath)
-        let intersectedRedactions = redactions.filter { redaction in
-            redaction.paths.contains(where: { path in
-                UIBezierPath(cgPath: RedactionPath(path).strokeBorderPath).intersection(with: strokeBorderPath)?.count ?? 0 > 0
-            })
-        }
-
+        let intersectedRedactions = EraserHitTester().redactions(in: redactions, touchedBy: RedactionPath(strokePath))
         redactionList.remove(intersectedRedactions)
     }
 
