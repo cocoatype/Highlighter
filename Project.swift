@@ -31,6 +31,7 @@ let testTargets: [Target] = [
     PhotoPicker.testTarget,
     Purchasing.testTarget,
     Redactions.testTarget,
+    Rendering.testTarget,
     SeekUI.testTarget,
     Shortcuts.testTarget,
     Tools.testTarget,

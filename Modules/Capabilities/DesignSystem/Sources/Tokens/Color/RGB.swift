@@ -58,6 +58,10 @@ public struct RGB: Hashable, Sendable {
         return String(format: "#%02x%02x%02x", redInt, greenInt, blueInt)
     }
 
+    public var cgColor: CGColor {
+        CGColor(srgbRed: red, green: green, blue: blue, alpha: alpha)
+    }
+
     #if canImport(UIKit)
     public init(color: UIColor) {
         var red = CGFloat.zero

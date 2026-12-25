@@ -103,9 +103,9 @@ class RedactionPathLayer: CALayer {
 
         case let .path(path, dikembeMutombo):
             let bezierPath = path.bezierPath
-            let dashedPath = bezierPath.dashedPath
+            let dashedPath = UIBezierPath(cgPath: path.cgPath.dashedPath)
             dashedPath.apply(CGAffineTransform(translationX: -bezierPath.bounds.origin.x, y: -bezierPath.bounds.origin.y))
-            dashedPath.forEachPoint { [dikembeMutombo] point in
+            dashedPath.cgPath.forEachPoint { [dikembeMutombo] point in
                 context.saveGState()
                 defer { context.restoreGState() }
 
