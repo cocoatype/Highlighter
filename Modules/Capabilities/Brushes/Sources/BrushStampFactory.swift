@@ -36,7 +36,7 @@ public enum BrushStampFactory {
         guard let stampMask = BrushMask(named: "Brush", in: .module)
         else { Container.shared.errorHandler().crash("Unable to load brush stamp image") }
 
-        guard let stampImage = tintedImage(from: stampMask, scaledToHeight: height, color: color, scale: BrushMask.defaultScale, roundsSizeDown: false)
+        guard let stampImage = tintedImage(from: stampMask, scaledToHeight: height, color: color, scale: Container.shared.brushScale(), roundsSizeDown: false)
         else { throw BrushStampFactoryError.cannotGenerateStampCGImage(color: color, scale: 1) }
 
         return stampImage
@@ -47,7 +47,7 @@ public enum BrushStampFactory {
     /// The image is drawn at the default scale first and then resampled to `scale`, which matches how these images
     /// were rendered with `UIGraphicsImageRenderer`.
     private static func brushImage(from mask: BrushMask, scaledToHeight height: CGFloat, color: CGColor, scale: CGFloat) -> CGImage? {
-        let defaultScale = BrushMask.defaultScale
+        let defaultScale = Container.shared.brushScale()
         guard let image = tintedImage(from: mask, scaledToHeight: height, color: color, scale: defaultScale, roundsSizeDown: true)
         else { return nil }
 
