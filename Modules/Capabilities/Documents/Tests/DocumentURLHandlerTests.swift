@@ -23,8 +23,8 @@ struct DocumentURLHandlerTests {
         Container.shared.websiteOpener.register { [websiteOpener] in websiteOpener }
     }
 
-    @Test func filesOpenAsDocuments() {
-        let url = URL(fileURLWithPath: "/Users/someone/Pictures/image.png")
+    @Test func filesWithoutADocumentClassGoToTheDocumentOpener() {
+        let url = URL(fileURLWithPath: "/Users/someone/Documents/notes.txt")
 
         DocumentURLHandler().handle(url)
 
