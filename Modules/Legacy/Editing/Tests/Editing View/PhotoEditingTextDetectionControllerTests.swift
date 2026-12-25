@@ -9,6 +9,7 @@ import FactoryTesting
 
 import DefaultsDoubles
 import Detections
+import EditingEngine
 
 @testable import Editing
 
@@ -25,7 +26,7 @@ struct PhotoEditingTextDetectionControllerTests {
         let photoEditingView = PhotoEditingScrollView()
         let controller = PhotoEditingTextDetectionController(
             photoEditingView: photoEditingView,
-            autoRedactor: PhotoEditingAutoRedactor(photoEditingView: photoEditingView)
+            autoRedactor: AutoRedactor(canvas: photoEditingView)
         )
 
         await controller.detectTextAndAutoRedact(in: try blankImage())
@@ -38,7 +39,7 @@ struct PhotoEditingTextDetectionControllerTests {
         let photoEditingView = PhotoEditingScrollView()
         let controller = PhotoEditingTextDetectionController(
             photoEditingView: photoEditingView,
-            autoRedactor: PhotoEditingAutoRedactor(photoEditingView: photoEditingView)
+            autoRedactor: AutoRedactor(canvas: photoEditingView)
         )
 
         await controller.detectTextAndAutoRedact(in: try blankImage())

@@ -6,13 +6,14 @@ import UIKit
 import FactoryKit
 
 import Detections
+import EditingEngine
 import ErrorHandling
 
 /// Detects and recognizes text in the editing image, hands the results to
 /// the editing view, and applies auto-redactions once text is recognized.
 @MainActor
 final class PhotoEditingTextDetectionController {
-    init(photoEditingView: PhotoEditingScrollView, autoRedactor: PhotoEditingAutoRedactor) {
+    init(photoEditingView: PhotoEditingScrollView, autoRedactor: AutoRedactor) {
         self.photoEditingView = photoEditingView
         self.autoRedactor = autoRedactor
     }
@@ -74,5 +75,5 @@ final class PhotoEditingTextDetectionController {
     @Injected(\.textDetector) private var textDetector
     private var detectionTask: Task<Void, Never>?
     private let photoEditingView: PhotoEditingScrollView
-    private let autoRedactor: PhotoEditingAutoRedactor
+    private let autoRedactor: AutoRedactor
 }
