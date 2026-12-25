@@ -10,8 +10,7 @@ import Defaults
 
 /// The list of words that are hidden automatically in opened images.
 ///
-/// Every change is written to defaults right away. That posts the change notification that `AutoRedactor` observes,
-/// so open images update, as they do on Catalyst.
+/// Every change is written to defaults right away, which posts the change notification that `AutoRedactor` observes.
 final class WordListViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate, NSMenuItemValidation {
     override func loadView() {
         view = NSView(frame: NSRect(x: 0, y: 0, width: 640, height: 640))
@@ -49,7 +48,7 @@ final class WordListViewController: NSViewController, NSTableViewDataSource, NST
             buttonStack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -20),
         ])
 
-        // Shortcuts can change the words while the window is open.
+        // Shortcuts actions (#603) can change the words while the window is open.
         NotificationCenter.default.addObserver(self, selector: #selector(reloadWords), for: Keys.autoRedactionsSet)
         reloadWords()
     }
