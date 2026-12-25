@@ -18,6 +18,8 @@ final class WordAccessibilityElement: NSAccessibilityElement, NSAccessibilityBut
 
     override func accessibilityRole() -> NSAccessibility.Role? { .button }
     override func accessibilityLabel() -> String? { word.label }
+    // elements are disabled by default, which VoiceOver describes as dimmed
+    override func isAccessibilityEnabled() -> Bool { true }
     override func accessibilityParent() -> Any? { view }
 
     // `NSAccessibilityButton` needs this to not be optional

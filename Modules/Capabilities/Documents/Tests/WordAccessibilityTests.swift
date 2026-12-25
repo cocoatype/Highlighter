@@ -56,6 +56,7 @@ struct WordAccessibilityTests {
 
         #expect(children?.map { $0.accessibilityLabel() } == ["one", "two", "three"])
         #expect(children?.allSatisfy { $0.accessibilityRole() == .button } == true)
+        #expect(children?.allSatisfy { $0.isAccessibilityEnabled() } == true)
     }
 
     @Test func theWordsAreTheOnlyThingInTheCanvas() {
