@@ -33,10 +33,12 @@ struct AutoRedactionTests {
 
         document.makeWindowControllers()
 
-        // text detection starts on its own, and finishes later
-        while document.redactions.isEmpty { await Task.yield() }
+        // text detection starts on its own, and finishes later. The time limit fails the test if the document is never
+        // redacted, or is never marked as edited.
+        while document.redactions.isEmpty || document.isDocumentEdited == false {
+            try await Task.sleep(for: .milliseconds(10))
+        }
         #expect(document.redactions.map(\.parts) == [[.shape(Self.rectangle(CGRect(x: 0, y: 4, width: 4, height: 4)))]])
-        #expect(document.isDocumentEdited)
 
         document.close()
     }
