@@ -40,12 +40,8 @@ public final class ImageDocument: NSDocument {
     }
 
     @objc private func redactionsDidChange() {
-        guard isReading == false else { return }
         updateChangeCount(.changeDone)
     }
-
-    // Reading can remove redactions, which isn't an edit.
-    private var isReading = false
 
     // MARK: Autosaving
 
@@ -74,9 +70,9 @@ public final class ImageDocument: NSDocument {
 
         MainActor.assumeIsolated {
             self.image = image
-            isReading = true
-            defer { isReading = false }
             redactionList.removeAllRedactions()
+            // Removing redactions that were there before reading isn't an edit.
+            updateChangeCount(.changeCleared)
         }
     }
 
