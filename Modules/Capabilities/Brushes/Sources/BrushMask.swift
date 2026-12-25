@@ -34,7 +34,7 @@ struct BrushMask {
         #endif
     }
 
-    /// The scale to render at when the caller doesn't give one: the main screen's scale.
+    /// The main screen's scale.
     static var defaultScale: CGFloat {
         #if canImport(UIKit)
         UIGraphicsImageRendererFormat.default().scale

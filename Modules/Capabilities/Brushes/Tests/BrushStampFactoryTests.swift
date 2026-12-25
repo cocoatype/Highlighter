@@ -4,10 +4,14 @@
 import CoreGraphics
 import Testing
 
+import FactoryKit
+import FactoryTesting
+
 import Geometry
 
 @testable import Brushes
 
+@Suite(.container)
 struct BrushStampFactoryTests {
     private static let shapes = [
         // regular
@@ -67,6 +71,22 @@ struct BrushStampFactoryTests {
         let pixels = try #require(Self.pixels(of: stampImage))
         #expect(pixels.contains { $0.red > 128 })
         #expect(pixels.allSatisfy { $0.green == 0 && $0.blue == 0 })
+    }
+
+    /// The core gets filled, so if it included any of the brush's soft edges, they'd turn solid.
+    @Test(arguments: [10, 16.7, 40, 80] as [CGFloat], [1, 2, 3] as [CGFloat])
+    func brushStampIsNeverClearInsideCore(height: CGFloat, scale: CGFloat) throws {
+        Container.shared.brushScale.register { scale }
+        let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: height, color: Self.red)
+        let core = BrushStampFactory.brushStampCore(scaledToHeight: height)
+        let pixels = try #require(Self.pixels(of: stampImage))
+
+        // the core starts from the bottom, but pixels start from the top
+        let rows = Int((CGFloat(stampImage.height) - core.maxY).rounded(.up))..<Int((CGFloat(stampImage.height) - core.minY).rounded(.down))
+        let columns = Int(core.minX.rounded(.up))..<Int(core.maxX.rounded(.down))
+        for row in rows {
+            #expect(columns.allSatisfy { pixels[row * stampImage.width + $0].alpha > 50 }, "row \(row)")
+        }
     }
 
     // MARK: Pixels
