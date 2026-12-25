@@ -89,7 +89,8 @@ struct ImageDocumentTests {
         let undoManager = try #require(document.undoManager)
         Self.asEvent { document.redactionList.add(Self.redaction) }
         // what NSDocument does after saving
-        document.updateChangeCount(.changeCleared)
+        document.updateChangeCount(withToken: document.changeCountToken(for: .saveOperation), for: .saveOperation)
+        #expect(document.isDocumentEdited == false)
 
         Self.asEvent { undoManager.undo() }
         #expect(document.isDocumentEdited)

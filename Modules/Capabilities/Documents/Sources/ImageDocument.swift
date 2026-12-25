@@ -64,9 +64,7 @@ public final class ImageDocument: NSDocument {
             self.image = image
             // Removing redactions that were there before reading isn't an
             // edit, and neither it nor anything before it can be undone.
-            undoManager?.disableUndoRegistration()
             redactionList.removeAllRedactions()
-            undoManager?.enableUndoRegistration()
             undoManager?.removeAllActions()
             updateChangeCount(.changeCleared)
         }
