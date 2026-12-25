@@ -23,6 +23,8 @@ public enum Documents {
         name: "Documents",
         supportsNativeMac: true,
         dependencies: [
+            .target(Defaults.doublesTarget),
+            .target(Defaults.target),
             .target(DesignSystem.target),
             .target(Detections.target),
             .target(EditingEngine.target),
