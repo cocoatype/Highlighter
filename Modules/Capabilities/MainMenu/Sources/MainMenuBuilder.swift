@@ -102,6 +102,8 @@ public enum MainMenuBuilder {
             item(Strings.MainMenuBuilder.pasteItemTitle, #selector(NSText.paste(_:)), "v"),
             item(Strings.MainMenuBuilder.deleteItemTitle, #selector(NSText.delete(_:))),
             item(Strings.MainMenuBuilder.selectAllItemTitle, #selector(NSText.selectAll(_:)), "a"),
+            .separator(),
+            item(Strings.MainMenuBuilder.findItemTitle, #selector((any FindMenuActions).toggleFind(_:)), "f"),
         ])
     }
 

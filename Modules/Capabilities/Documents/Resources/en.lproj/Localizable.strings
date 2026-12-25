@@ -1,3 +1,6 @@
+// Label for the toolbar item that shows or hides the Find bar
+"FindItem.label" = "Search";
+
 // Label for the toolbar item that picks the highlighter tool
 "ToolPickerItem.label" = "Tools";
 

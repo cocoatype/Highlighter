@@ -48,6 +48,7 @@ struct MainMenuBuilderTests {
         Shortcut(#selector(NSText.paste(_:)), "v"),
         Shortcut(#selector(NSText.delete(_:)), ""),
         Shortcut(#selector(NSText.selectAll(_:)), "a"),
+        Shortcut(#selector((any FindMenuActions).toggleFind(_:)), "f"),
         Shortcut(#selector(NSWindow.toggleToolbarShown(_:)), "t", [.command, .option]),
         Shortcut(#selector(NSWindow.runToolbarCustomizationPalette(_:)), ""),
         Shortcut(#selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),

@@ -7,6 +7,7 @@ import AppKit
 import Detections
 import EditingEngine
 import Geometry
+import MainMenu
 import Tools
 
 /// The window controller for an editor window. Every editor window is made
@@ -14,7 +15,7 @@ import Tools
 /// document's image, its redactions and where its text is, and redacts the
 /// text that's clicked or dragged over, with the tool picked in the toolbar;
 /// more editing is added later in #487.
-public final class EditorWindowController: NSWindowController, NSWindowDelegate, ToolPickerItemDelegate {
+public final class EditorWindowController: NSWindowController, NSWindowDelegate, FindMenuActions, ToolPickerItemDelegate {
     public init(image: NSImage?, redactionList: RedactionList) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
         canvasView = EditorCanvasView(

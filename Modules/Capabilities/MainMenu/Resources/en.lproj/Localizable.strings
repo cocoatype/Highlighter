@@ -49,6 +49,9 @@
 // Title for the Edit menu item that selects everything
 "MainMenuBuilder.selectAllItemTitle" = "Select All";
 
+// Title for the Edit menu item that shows or hides the Find bar
+"MainMenuBuilder.findItemTitle" = "Find…";
+
 // Title for the View menu
 "MainMenuBuilder.viewMenuTitle" = "View";
 

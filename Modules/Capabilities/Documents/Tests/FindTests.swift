@@ -14,6 +14,7 @@ import EditingEngine
 import Geometry
 import Logging
 import LoggingDoubles
+import MainMenu
 import Redactions
 import SeekUI
 
@@ -52,6 +53,31 @@ struct FindTests {
         windowController.toggleFind(nil)
         #expect(windowController.isFindVisible == false)
         #expect(window.titlebarAccessoryViewControllers.isEmpty)
+    }
+
+    @Test func theToolbarItemTogglesFind() throws {
+        let items = try #require(window.toolbar?.items)
+        let item = try #require(items.first { $0.itemIdentifier == FindItem.identifier })
+        let action = try #require(item.action)
+        #expect(item.label == "Search")
+
+        #expect(NSApplication.shared.sendAction(action, to: item.target, from: item))
+        #expect(windowController.isFindVisible)
+
+        #expect(NSApplication.shared.sendAction(action, to: item.target, from: item))
+        #expect(windowController.isFindVisible == false)
+    }
+
+    // the menu item doesn't have a target, so this is how it gets to the window controller from the search field
+    @Test func theMenuItemReachesTheWindowControllerFromTheSearchField() {
+        windowController.showFind(nil)
+
+        var responder = window.firstResponder
+        while let current = responder, current.responds(to: #selector((any FindMenuActions).toggleFind(_:))) == false {
+            responder = current.nextResponder
+        }
+
+        #expect(responder === windowController)
     }
 
     @Test func showingFindAgainKeepsTheSameSearch() throws {

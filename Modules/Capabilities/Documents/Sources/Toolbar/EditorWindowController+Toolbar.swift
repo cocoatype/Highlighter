@@ -14,6 +14,7 @@ extension EditorWindowController: NSToolbarDelegate {
 
     public func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         [
+            FindItem.identifier,
             ToolPickerItem.identifier,
         ]
     }
@@ -28,6 +29,7 @@ extension EditorWindowController: NSToolbarDelegate {
         willBeInsertedIntoToolbar flag: Bool
     ) -> NSToolbarItem? {
         switch itemIdentifier {
+        case FindItem.identifier: FindItem(target: self)
         case ToolPickerItem.identifier: ToolPickerItem(delegate: self)
         default: nil
         }
