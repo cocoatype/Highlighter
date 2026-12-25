@@ -18,6 +18,10 @@ import TestHelpers
 
 @MainActor @Suite(.container)
 struct AppRatingsPrompterTests {
+    init() {
+        Container.shared.ratingRequestDelay.register { 0 }
+    }
+
     @Test(arguments: [
         (1, false),
         (3, true),
@@ -70,5 +74,21 @@ struct AppRatingsPrompterTests {
 
         let event = try #require(spy.loggedEvents.first)
         #expect(event.value == "AppRatingsPrompter.requestedRating")
+    }
+
+    @Test @available(iOS 18.0, *)
+    func promptWaitsForDelay() async throws {
+        Container.shared.ratingRequestDelay.register { 0.1 }
+        Container.shared.logger.register { SpyLogger() }
+        Container.shared.defaults.register { @MainActor in
+            StubDefaultsProvider(numberOfSaves: 3)
+        }
+        let start = ContinuousClock.now
+        var requestTime: ContinuousClock.Instant?
+        let prompter = AppRatingsPrompter { _ in requestTime = .now }
+
+        await prompter.displayRatingsPrompt(in: try InstanceHelper.create(UIWindowScene.self))
+
+        #expect(try #require(requestTime) - start >= .milliseconds(100))
     }
 }

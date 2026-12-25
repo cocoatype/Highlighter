@@ -38,6 +38,10 @@ public struct AppRatingsPrompter {
         let numberOfSaves = defaults.value(for: Keys.numberOfSaves)
 
         if (numberOfSaves > 0) && (numberOfSaves % Self.ratingNumberOfSavesCadence == 0) {
+            do {
+                try await Task.sleep(nanoseconds: UInt64(ratingRequestDelay * 1_000_000_000))
+            } catch { return }
+
             ratingRequestMethod(windowScene)
             logger.log(Event(name: .requestedRating, info: [:]))
         } else if numberOfSaves == Self.paywallNumberOfSaves, #available(iOS 16.0, *) {
@@ -56,6 +60,7 @@ public struct AppRatingsPrompter {
     @Injected(\.defaults) private var defaults
     @Injected(\.errorHandler) private var errorHandler
     @Injected(\.logger) private var logger
+    @Injected(\.ratingRequestDelay) private var ratingRequestDelay
     private let ratingRequestMethod: RatingRequestMethod
     @Injected(\.purchaseRepository) private var repository
 }
