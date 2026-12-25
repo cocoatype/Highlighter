@@ -90,7 +90,7 @@ struct OpenImageIntentTests {
     }
 
     #if !targetEnvironment(macCatalyst) && !os(macOS)
-    @available(iOS 18, macOS 15.0, *) @MainActor
+    @available(iOS 18, *) @MainActor
     @Test func passesImageDataAndRedactionsToEditor() async throws {
         let navigator = SpyNavigator()
         Container.shared.purchaseRepository.register {
