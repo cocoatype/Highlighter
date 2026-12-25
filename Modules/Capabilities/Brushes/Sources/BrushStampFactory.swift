@@ -36,10 +36,32 @@ public enum BrushStampFactory {
         guard let stampMask = BrushMask(named: "Brush", in: .module)
         else { Container.shared.errorHandler().crash("Unable to load brush stamp image") }
 
-        guard let stampImage = tintedImage(from: stampMask, scaledToHeight: height, color: color, scale: BrushMask.defaultScale, roundsSizeDown: false)
+        guard let stampImage = tintedImage(from: stampMask, scaledToHeight: height, color: color, scale: Container.shared.brushScale(), roundsSizeDown: false)
         else { throw BrushStampFactoryError.cannotGenerateStampCGImage(color: color, scale: 1) }
 
         return stampImage
+    }
+
+    /// The part of a brush stamp that's inside of its soft edges, relative to the bottom left of the stamp's image. Like
+    /// the image's size, this is in pixels.
+    ///
+    /// The stamp is translucent here too, so anything that needs to be hidden has to be covered separately.
+    public static func brushStampCore(scaledToHeight height: CGFloat) -> CGRect {
+        guard let stampMask = BrushMask(named: "Brush", in: .module)
+        else { Container.shared.errorHandler().crash("Unable to load brush stamp image") }
+
+        let scale = Container.shared.brushScale()
+        let imageHeight = (height * scale).rounded(.up)
+        let stampSize = stampMask.size * (height * scale / stampMask.size.height)
+
+        // measured from the brush image, which has soft edges of 5% at the left and top, and 10% at the right and bottom
+        return CGRect(
+            x: stampSize.width * 0.05,
+            // when the height isn't a whole number of pixels, the extra space is at the bottom of the image
+            y: imageHeight - stampSize.height * 0.9,
+            width: stampSize.width * 0.85,
+            height: stampSize.height * 0.85
+        )
     }
 
     /// Makes a brush start or end image at `scale`, or at the default scale if `scale` is 0.
@@ -47,7 +69,7 @@ public enum BrushStampFactory {
     /// The image is drawn at the default scale first and then resampled to `scale`, which matches how these images
     /// were rendered with `UIGraphicsImageRenderer`.
     private static func brushImage(from mask: BrushMask, scaledToHeight height: CGFloat, color: CGColor, scale: CGFloat) -> CGImage? {
-        let defaultScale = BrushMask.defaultScale
+        let defaultScale = Container.shared.brushScale()
         guard let image = tintedImage(from: mask, scaledToHeight: height, color: color, scale: defaultScale, roundsSizeDown: true)
         else { return nil }
 
