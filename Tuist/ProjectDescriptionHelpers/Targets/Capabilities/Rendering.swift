@@ -22,6 +22,8 @@ public enum Rendering {
             .target(DesignSystem.target),
             .target(Geometry.target),
             .target(Redactions.target),
+            .external(name: "FactoryKit"),
+            .external(name: "FactoryTesting"),
         ]
     )
 
