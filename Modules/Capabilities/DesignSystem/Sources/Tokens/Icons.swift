@@ -3,8 +3,10 @@
 
 #if canImport(UIKit)
 import UIKit
+#endif
 
 public enum Icons {
+    #if canImport(UIKit)
     public static let scanDocument = UIImage(systemName: "doc.text.viewfinder")
 
     public static let limitedLibrary = UIImage(systemName: "rectangle.stack.badge.plus")
@@ -28,6 +30,7 @@ public enum Icons {
     // aDumbTheory by @KaenAitch on 2024-04-29
     // the icon when auto-redactions are hidden
     public static let aDumbTheory = UIImage(systemName: "checkmark")
+    #endif
 
     // MARK: Collections
 
@@ -36,4 +39,3 @@ public enum Icons {
     public static let screenshotsCollection = "camera.viewfinder"
     public static let standardCollection = "rectangle.stack"
 }
-#endif

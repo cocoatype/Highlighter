@@ -230,6 +230,13 @@
     {
       "target" : {
         "containerPath" : "container:Highlighter.xcodeproj",
+        "identifier" : "983FCA5AE887D0F8F0871B52",
+        "name" : "AlbumsDataTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Highlighter.xcodeproj",
         "identifier" : "088A048927AEFF5E78AEB6C8",
         "name" : "PhotoLibraryTests"
       }
