@@ -5,20 +5,16 @@ import Foundation
 import ImageIO
 
 import Detections
+import Rendering
 
 extension DetectableImage {
-    /// Creates a detectable image from an image file's data, or `nil` if it isn't an image.
-    ///
-    /// Reads the first image in the file, because that's the one `PhotoRenderer` draws the redactions on.
+    /// Creates a detectable image from the same image in the file that `PhotoRenderer` draws the redactions on, or
+    /// `nil` if the data isn't an image.
     init?(data: Data) {
         guard let imageSource = CGImageSource.create(data),
-              let image = CGImageSourceCreateImageAtIndex(imageSource, 0, nil)
+              let image = imageSource.image
         else { return nil }
 
-        let properties = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil) as? [String: Any]
-        let orientation = (properties?[kCGImagePropertyOrientation as String] as? UInt32)
-            .flatMap(CGImagePropertyOrientation.init(rawValue:))
-
-        self.init(cgImage: image, orientation: orientation ?? .up)
+        self.init(cgImage: image, orientation: imageSource.imageOrientation ?? .up)
     }
 }
