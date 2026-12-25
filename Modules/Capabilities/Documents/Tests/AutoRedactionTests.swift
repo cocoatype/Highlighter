@@ -20,7 +20,9 @@ import Redactions
 @testable import Documents
 
 /// The only text in any image is the word "text", in the bottom left quarter.
-@MainActor @Suite(.container)
+///
+/// These run one at a time, because every auto-redactor responds to the settings notifications that they post.
+@MainActor @Suite(.container, .serialized)
 struct AutoRedactionTests {
     @Test(.timeLimit(.minutes(1)))
     func openingADocumentRedactsTheWordsInTheList() async throws {
