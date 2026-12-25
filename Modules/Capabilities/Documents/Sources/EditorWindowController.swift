@@ -7,15 +7,17 @@ import AppKit
 import Detections
 import EditingEngine
 import Geometry
+import Tools
 
 /// The window controller for an editor window. Every editor window is made
 /// by an `ImageDocument`, which owns it. For now the window only shows the
 /// document's image, its redactions and where its text is, and redacts the
-/// text that's clicked or dragged over; more editing is added later in #487.
-public final class EditorWindowController: NSWindowController, NSWindowDelegate {
+/// text that's clicked or dragged over, with the tool picked in the toolbar;
+/// more editing is added later in #487.
+public final class EditorWindowController: NSWindowController, NSWindowDelegate, ToolPickerItemDelegate {
     public init(image: NSImage?, redactionList: RedactionList) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        let canvasView = EditorCanvasView(
+        canvasView = EditorCanvasView(
             image: image,
             pixelSize: cgImage?.size ?? .zero,
             redactionList: redactionList
@@ -25,17 +27,22 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
             autoRedactor: AutoRedactor(canvas: canvasView)
         )
 
+        let contentSize = Self.initialContentSize(for: image)
         let window = NSWindow(
-            contentRect: NSRect(origin: .zero, size: Self.initialContentSize(for: image)),
+            contentRect: NSRect(origin: .zero, size: contentSize),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: true
         )
         window.contentView = canvasView
-        window.center()
+        window.toolbarStyle = .unified
 
         super.init(window: window)
         window.delegate = self
+        window.toolbar = makeToolbar()
+        // adding the toolbar changes the content's size
+        window.setContentSize(contentSize)
+        window.center()
         shouldCloseDocument = true
 
         if let cgImage {
@@ -48,6 +55,16 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         textDetectionController.cancelDetection()
     }
 
+    // MARK: Tools
+
+    var highlighterTool: HighlighterTool {
+        get { canvasView.highlighterTool }
+        set { canvasView.highlighterTool = newValue }
+    }
+
+    // MARK: Boilerplate
+
+    private let canvasView: EditorCanvasView
     private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)
