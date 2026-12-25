@@ -44,6 +44,29 @@ public extension CGRect {
         }
     }
 
+    /// The corners of the area that this rectangle covers as it moves in a straight line between two offsets. They're
+    /// always in the same direction, so that overlapping areas can be filled together.
+    func sweptOutline(from start: CGPoint, to end: CGPoint) -> [CGPoint] {
+        let first = offsetBy(dx: start.x, dy: start.y)
+        let last = offsetBy(dx: end.x, dy: end.y)
+        let isMovingRight = end.x >= start.x
+        let isMovingUp = end.y >= start.y
+
+        // the outer corners, plus the corners of each end that are to the sides of the direction of movement
+        let (left, right) = isMovingRight ? (first, last) : (last, first)
+        let (bottom, top) = isMovingUp ? (first, last) : (last, first)
+        return [
+            CGPoint(x: left.minX, y: left.minY),
+            CGPoint(x: bottom.minX, y: bottom.minY),
+            CGPoint(x: bottom.maxX, y: bottom.minY),
+            CGPoint(x: right.maxX, y: right.minY),
+            CGPoint(x: right.maxX, y: right.maxY),
+            CGPoint(x: top.maxX, y: top.maxY),
+            CGPoint(x: top.minX, y: top.maxY),
+            CGPoint(x: left.minX, y: left.maxY),
+        ]
+    }
+
     static func flippedRect(from rect: CGRect, scaledTo size: CGSize) -> CGRect {
         var scaledRect = rect
 
