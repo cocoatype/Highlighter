@@ -3,8 +3,8 @@
 
 import AppIntents
 import Testing
-import UIKit
 
+import DesignSystem
 import PurchasingDoubles
 import Redactions
 
@@ -29,7 +29,7 @@ struct RedactImageIntentTests {
             sourceImage: makeSampleIntentFile(),
             redactedImage: makeSampleIntentFile(),
             redactions: [
-                Redaction(color: .blue, parts: [])
+                Redaction(rgb: RGB(hex: 0x0000FF), parts: [])
             ]
         )
         let provider = SpyIntentHandlerProvider(result: .success([redactedFile]))
@@ -63,7 +63,7 @@ struct RedactImageIntentTests {
     // MARK: Helpers
     @available(iOS 16, *)
     private func makeSampleIntentFile() throws -> IntentFile {
-        let imageData = try #require(UIImage(systemName: "bolt")?.pngData())
+        let imageData = try SampleImage.data()
         return IntentFile(data: imageData, filename: "img.png", type: .png)
     }
 }

@@ -6,7 +6,7 @@ import AppNavigation
 extension Route {
     var isDocumentScanner: Bool {
         switch self {
-        #if !targetEnvironment(macCatalyst)
+        #if !targetEnvironment(macCatalyst) && !os(macOS)
         case .documentScanner: true
         case .paywall: false
         #endif
@@ -17,7 +17,7 @@ extension Route {
     var isEditor: Bool {
         switch self {
         case .editor: true
-        #if !targetEnvironment(macCatalyst)
+        #if !targetEnvironment(macCatalyst) && !os(macOS)
         case .documentScanner, .paywall: false
         #endif
         }
@@ -25,7 +25,7 @@ extension Route {
 
     var isPaywall: Bool {
         switch self {
-#if !targetEnvironment(macCatalyst)
+#if !targetEnvironment(macCatalyst) && !os(macOS)
         case .paywall: true
         case .documentScanner: false
 #endif
