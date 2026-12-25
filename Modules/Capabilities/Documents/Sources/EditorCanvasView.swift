@@ -18,6 +18,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
     /// - Parameter pixelSize: The image's size in pixels, which is the space that observations are in.
     init(image: NSImage?, pixelSize: CGSize, redactionList: RedactionList) {
         imageSpaceView = ImageSpaceView(pixelSize: pixelSize)
+        self.redactionList = redactionList
         super.init(frame: .zero)
 
         imageView.image = image
@@ -88,9 +89,10 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
     // MARK: Redacting
 
-    // Auto-redactions are applied in #655.
-    func redact(_ observations: [any TextObservation], joinSiblings: Bool) {}
-    func unredact(_ observation: any TextObservation) {}
+    /// The color of new redactions.
+    var color = RGB(hex: 0x000000)
+
+    let redactionList: RedactionList
 
     // MARK: Boilerplate
 
