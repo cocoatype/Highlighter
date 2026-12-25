@@ -34,7 +34,8 @@ final class PhotoEditingShareController: PhotoEditingChainedResponder {
                 guard let image = photoEditingView.image else { throw PhotoEditingError.noEditingImage }
                 let activityController = try await ExportingActivityController(image: image, asset: asset, redactions: photoEditingView.redactions)
                 activityController.popoverPresentationController?.barButtonItem = editingViewController.findBarButtonItem { $0 is ShareBarButtonItem }
-                activityController.completionWithItemsHandler = { [weak editingViewController] _, _, _, _ in
+                activityController.completionWithItemsHandler = { [weak editingViewController] activityType, completed, _, _ in
+                    ShareRecorder().recordShare(activityType: activityType, completed: completed)
                     editingViewController?.clearHasMadeEdits()
                     // the ratings prompt needs a view controller as its sender
                     editingViewController?.chain(selector: #selector((any PhotoEditingActions).displayAppRatingsPrompt))

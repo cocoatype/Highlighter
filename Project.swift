@@ -16,6 +16,7 @@ let testTargets: [Target] = [
     EditingToolbar.testTarget,
     ErrorHandling.testTarget,
     Exporting.testTarget,
+    ExportingUI.testTarget,
     FeatureFlagging.testTarget,
     Geometry.testTarget,
     ImageOpening.testTarget,
