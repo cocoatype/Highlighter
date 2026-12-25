@@ -50,7 +50,12 @@ final class EditorCanvasView: NSView, EditingCanvas {
         }
     }
 
-    private(set) var previousHighlighterTool = HighlighterTool.manual
+    private var previousHighlighterTool = HighlighterTool.manual
+
+    /// Switches to the eraser, or from the eraser back to the tool before it.
+    func toggleEraser() {
+        highlighterTool = highlighterTool == .eraser ? previousHighlighterTool : .eraser
+    }
 
     /// The color of new redactions.
     var color = RGB(hex: 0x000000) {
