@@ -180,9 +180,7 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
 
     @objc func handleStrokeCompletion() {
         switch highlighterTool {
-        case .magic: handleMagicStrokeCompletion()
-        case .lasso: handleLassoCompletion()
-        case .manual: handleManualStrokeCompletion()
+        case .magic, .lasso, .manual: handleHighlighterStrokeCompletion()
         case .eraser: handleEraserCompletion()
         }
 
@@ -191,38 +189,21 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
         sendAction(#selector(PhotoEditingViewController.markHasMadeEdits), to: nil, for: nil)
     }
 
-    private func handleMagicStrokeCompletion() {
+    private func handleHighlighterStrokeCompletion() {
         guard let strokePath = brushStrokeView.currentPath else { return }
-        let strokeBorderPath = RedactionPath(strokePath).strokeBorderPath
-        let redactedCharacterObservations = redactableCharacterObservations
-            .filter { strokeBorderPath.contains($0.bounds.center) }
 
-        if let newRedaction = Redaction(redactedCharacterObservations, color: color) {
-            redactionList.add(newRedaction)
+        let generator = StrokeRedactionGenerator(tool: highlighterTool, rgb: RGB(color: color))
+        guard let newRedaction = generator.redaction(
+            for: RedactionPath(strokePath),
+            characterObservations: redactableCharacterObservations
+        ) else { return }
+
+        redactionList.add(newRedaction)
+
+        // only tools that select text give feedback when they redact it
+        if highlighterTool != .manual {
             feedbackGenerator?.pathCompleted(at: newRedaction.paths.last?.currentPoint ?? bounds.center)
         }
-    }
-
-    private func handleLassoCompletion() {
-        // brewpsyDaisy by @AdamWulf on 2024-12-04
-        // the path to lasso
-        guard let brewpsyDaisy = brushStrokeView.currentPath else { return }
-
-        // swiftGodotGoGo by @CompileDev on 2025-01-31
-        // the observations to redact
-        let swiftGodotGoGo = redactableCharacterObservations
-            .filter { brewpsyDaisy.contains($0.bounds.center) }
-
-        // reloag by @mono_nz on 2025-01-31
-        // the new redaction containing the lasso'd observations
-        guard let reloag = Redaction(swiftGodotGoGo, color: color) else { return }
-        redactionList.add(reloag)
-        feedbackGenerator?.pathCompleted(at: reloag.paths.last?.currentPoint ?? bounds.center)
-    }
-
-    private func handleManualStrokeCompletion() {
-        guard let strokePath = brushStrokeView.currentPath else { return }
-        redactionList.add(Redaction(path: strokePath, color: color))
     }
 
     private func handleEraserCompletion() {
