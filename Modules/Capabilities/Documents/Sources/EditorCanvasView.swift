@@ -14,20 +14,26 @@ final class EditorCanvasView: NSView, EditingCanvas {
     let imageView = NSImageView()
     let imageSpaceView: ImageSpaceView
     let textOverlayView = TextOverlayView()
+    let wordAccessibilityView: WordAccessibilityView
 
     /// - Parameter pixelSize: The image's size in pixels, which is the space that observations are in.
     init(image: NSImage?, pixelSize: CGSize, redactionList: RedactionList) {
         imageSpaceView = ImageSpaceView(pixelSize: pixelSize)
         self.redactionList = redactionList
+        wordAccessibilityView = WordAccessibilityView(redactionList: redactionList)
         super.init(frame: .zero)
 
         imageView.image = image
         imageView.imageScaling = .scaleProportionallyUpOrDown
+        // the words in the image are described instead
+        imageView.cell?.setAccessibilityElement(false)
 
         addSubview(imageView)
         addSubview(imageSpaceView)
         imageSpaceView.addOverlay(textOverlayView)
         imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
+        imageSpaceView.addOverlay(wordAccessibilityView)
+        wordAccessibilityView.onActivate = { [weak self] in self?.activate($0, $1) }
     }
 
     /// The color of new redactions.
@@ -54,7 +60,10 @@ final class EditorCanvasView: NSView, EditingCanvas {
     }
 
     var recognizedTextObservations: [RecognizedTextObservation]? {
-        didSet { observationsDidChange() }
+        didSet {
+            observationsDidChange()
+            wordAccessibilityView.words = recognizedTextObservations?.flatMap(\.allWordObservations).map(AccessibleWord.init) ?? []
+        }
     }
 
     var redactableCharacterObservations: [CharacterObservation] {
