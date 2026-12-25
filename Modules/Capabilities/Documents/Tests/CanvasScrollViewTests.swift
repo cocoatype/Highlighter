@@ -53,6 +53,51 @@ struct CanvasScrollViewTests {
         #expect(scrollView.canZoomOut == false)
     }
 
+    @Test func tinyImagesStopGrowingAtTheLastStop() {
+        let canvas = NSView()
+        let scrollView = CanvasScrollView(canvasView: canvas, canvasSize: CGSize(width: 16, height: 16))
+
+        for (length, expectedMagnification) in [(160, 10), (600, 30), (1000, 30), (320, 20), (16, 1)] as [(CGFloat, CGFloat)] {
+            scrollView.resize(to: NSSize(width: length, height: length))
+
+            #expect(scrollView.magnification == expectedMagnification)
+            #expect(scrollView.canZoomOut == false)
+            let frame = scrollView.convert(canvas.bounds, from: canvas)
+            #expect(abs(frame.midX - length / 2) < 1)
+            #expect(abs(frame.midY - length / 2) < 1)
+        }
+    }
+
+    // MARK: Scrollers
+
+    @Test(arguments: [NSScroller.Style.legacy, .overlay])
+    func scrollersOnlyAppearWhenZoomedIn(style: NSScroller.Style) {
+        // legacy scrollers take up space
+        let windowSizes = stride(from: 200, to: 1100, by: 37).flatMap { width in
+            stride(from: 150, to: 900, by: 53).map { NSSize(width: width, height: $0) }
+        }
+        let canvas = NSView()
+        let scrollView = CanvasScrollView(canvasView: canvas, canvasSize: CGSize(width: 333, height: 243.423))
+        scrollView.scrollerStyle = style
+
+        for windowSize in windowSizes {
+            scrollView.resize(to: windowSize)
+            #expect(scrollView.contentView.frame == scrollView.bounds)
+            #expect(scrollView.hasVerticalScroller == false)
+            #expect(scrollView.hasHorizontalScroller == false)
+
+            scrollView.magnification = 20
+            #expect(scrollView.verticalScroller?.isHidden == false)
+            #expect(scrollView.horizontalScroller?.isHidden == false)
+
+            scrollView.zoomToFit()
+            #expect(scrollView.contentView.frame == scrollView.bounds)
+            let frame = scrollView.convert(canvas.bounds, from: canvas)
+            #expect(abs(frame.midX - windowSize.width / 2) < 1)
+            #expect(abs(frame.midY - windowSize.height / 2) < 1)
+        }
+    }
+
     // MARK: Stops
 
     @Test func zoomsThroughTheStops() {

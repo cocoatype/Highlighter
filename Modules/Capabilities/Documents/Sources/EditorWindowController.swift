@@ -52,10 +52,9 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
     // MARK: Zooming
 
     public var canZoomIn: Bool { scrollView.canZoomIn }
-    public var canZoomOut: Bool { scrollView.canZoomOut }
 
-    /// Whether the image is zoomed in further than fitting in the window.
-    public var canZoomToFit: Bool { scrollView.canZoomOut }
+    /// Whether the image is zoomed in further than fitting in the window, so it can also be zoomed to fit.
+    public var canZoomOut: Bool { scrollView.canZoomOut }
 
     /// Zooms in to the next of the `ZoomStops`.
     public func zoomIn() { scrollView.zoomIn() }
