@@ -24,6 +24,7 @@ public enum Documents {
         name: "Documents",
         supportsNativeMac: true,
         dependencies: [
+            .target(Brushes.target),
             .target(DesignSystem.target),
             .target(Detections.target),
             .target(EditingEngine.target),
