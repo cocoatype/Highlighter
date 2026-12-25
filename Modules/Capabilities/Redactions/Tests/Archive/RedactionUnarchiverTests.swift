@@ -22,6 +22,21 @@ struct RedactionUnarchiverTests {
         #expect(try RedactionUnarchiver.rgb(from: data) == RGB(red: 0.1, green: 0.2, blue: 1, alpha: 0.9))
     }
 
+    // UIKit archives this for `UIColor(displayP3Red: 1, green: 0.2, blue: 0.1, alpha: 1)`
+    @Test func wideGamutColorIsNotClamped() throws {
+        let red = Float(1.090177297592163), green = Float(-0.08307886868715286), blue = Float(-0.10746034234762192)
+        let data = try archive(className: "UIColor", values: [
+            "UIRed": red,
+            "UIGreen": green,
+            "UIBlue": blue,
+            "UIAlpha": Float(1),
+        ])
+
+        let rgb = try RedactionUnarchiver.rgb(from: data)
+
+        #expect(rgb == RGB(red: Double(red), green: Double(green), blue: Double(blue), alpha: 1))
+    }
+
     @Test func whiteColorDecodesAsGray() throws {
         let data = try archive(className: "UIColor", values: ["UIWhite": Float(0.5), "UIAlpha": Float(1)])
 

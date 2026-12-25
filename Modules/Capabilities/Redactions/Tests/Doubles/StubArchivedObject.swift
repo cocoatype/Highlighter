@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 12/25/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
+#if !canImport(UIKit)
 import Foundation
 
 /// Archives `values` under their keys, so tests can create archives of any class.
@@ -26,3 +27,4 @@ final class StubArchivedObject: NSObject, NSSecureCoding {
 
     private let values: [String: any Sendable]
 }
+#endif

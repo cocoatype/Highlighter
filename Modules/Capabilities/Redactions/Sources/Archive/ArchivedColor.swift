@@ -9,7 +9,8 @@ import FactoryKit
 import DesignSystem
 import ErrorHandling
 
-/// Reads the archive format of `UIColor`, which AppKit doesn't have.
+/// Reads an archived `UIColor`. `NSColor` can read these archives too, but it rounds the components, and clamps
+/// wide-gamut colors to sRGB.
 final class ArchivedColor: NSObject, NSSecureCoding {
     let rgb: RGB
 

@@ -22,13 +22,11 @@ final class ArchivedBezierPath: NSObject, NSSecureCoding {
         let lineCap = coder.decodeInt32(forKey: "UIBezierPathLineCapStyleKey")
         let lineJoin = coder.decodeInt32(forKey: "UIBezierPathLineJoinStyleKey")
         guard (CGLineCap.butt.rawValue...CGLineCap.square.rawValue).contains(lineCap),
-              (CGLineJoin.miter.rawValue...CGLineJoin.bevel.rawValue).contains(lineJoin)
-        else { return nil }
-
-        guard let pathData = coder.decodeObject(of: NSData.self, forKey: "UIBezierPathCGPathDataKey"),
-              let elements = ArchivedPathElements(data: pathData as Data)?.elements,
+              (CGLineJoin.miter.rawValue...CGLineJoin.bevel.rawValue).contains(lineJoin),
               let lineCapStyle = CGLineCap(rawValue: lineCap),
               let lineJoinStyle = CGLineJoin(rawValue: lineJoin),
+              let pathData = coder.decodeObject(of: NSData.self, forKey: "UIBezierPathCGPathDataKey"),
+              let elements = ArchivedPathElements(data: pathData as Data)?.elements,
               lineWidth.isFinite, lineWidth >= 0, miterLimit.isFinite, flatness.isFinite
         else { return nil }
 
