@@ -1,6 +1,8 @@
 //  Created by Geoff Pado on 7/2/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
+// Saved redactions are archives of UIKit types, which native macOS can't write (#591).
+#if canImport(UIKit)
 import OSLog
 import Photos
 import Redactions
@@ -22,3 +24,4 @@ struct SaveActivityAdjustmentData: Encodable {
         case redactions
     }
 }
+#endif

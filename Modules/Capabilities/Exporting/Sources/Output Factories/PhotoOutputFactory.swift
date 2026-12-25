@@ -1,9 +1,16 @@
 //  Created by Geoff Pado on 7/12/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
+// The adjustment data can't be written on native macOS yet, because of its redactions (#591).
+#if canImport(UIKit)
+import ImageIO
 import Photos
+import UniformTypeIdentifiers
+
+import FactoryKit
+
+import ErrorHandling
 import Redactions
-import UIKit
 
 final class PhotoOutputFactory: OutputFactory {
     private let preparedURL: URL
@@ -21,10 +28,30 @@ final class PhotoOutputFactory: OutputFactory {
         output.adjustmentData = PHAdjustmentData(formatIdentifier: SaveActivityAdjustmentData.formatIdentifier, formatVersion: formatVersion, data: data)
         let (renderedContentURL, renderType) = output.renderingInformation
 
-        guard let image = UIImage(contentsOfFile: preparedURL.path) else { throw ExportingError.failedImageDecode }
-        guard let data = image.encoded(as: renderType) else { throw ExportingError.failedImageEncode }
-
-        try data.write(to: renderedContentURL)
+        try Self.renderedData(from: preparedURL, type: renderType).write(to: renderedContentURL)
         return output
     }
+
+    /// Encodes the prepared image as `type`, or as a JPEG if `type` isn't one that Photos is expected to ask for.
+    static func renderedData(from preparedURL: URL, type: UTType) throws -> Data {
+        guard let source = CGImageSourceCreateWithURL(preparedURL as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        else { throw ExportingError.failedImageDecode }
+
+        let data: Data?
+        switch type {
+        case .heic:
+            data = ImageEncoder.data(for: image, type: .heic)
+        case .jpeg:
+            data = ImageEncoder.data(for: image, type: .jpeg, compressionQuality: 0.75)
+        default:
+            Container.shared.errorHandler()
+                .log(ExportingError.unexpectedEncodeType(type.identifier), module: "Exporting", type: "PhotoOutputFactory")
+            data = ImageEncoder.data(for: image, type: .jpeg, compressionQuality: 0.75)
+        }
+
+        guard let data else { throw ExportingError.failedImageEncode }
+        return data
+    }
 }
+#endif

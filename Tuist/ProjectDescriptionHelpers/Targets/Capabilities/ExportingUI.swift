@@ -10,6 +10,7 @@ public enum ExportingUI {
             .target(ErrorHandling.target),
             .target(Exporting.target),
             .target(Redactions.target),
+            .target(Rendering.target),
             .external(name: "FactoryKit"),
         ]
     )
