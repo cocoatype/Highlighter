@@ -47,8 +47,12 @@ final class EditorCanvasView: NSView, EditingCanvas {
             if highlighterTool == .magic {
                 flashTextOverlay()
             }
+
+            onHighlighterToolChange?()
         }
     }
+
+    var onHighlighterToolChange: (() -> Void)?
 
     /// The color of new redactions.
     var color = RGB(hex: 0x000000) {
