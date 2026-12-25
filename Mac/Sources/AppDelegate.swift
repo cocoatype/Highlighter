@@ -5,11 +5,15 @@ import AppKit
 
 import FactoryKit
 
+import Defaults
+import MainMenu
 import Purchasing
+import SettingsWindow
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, SettingsMenuActions {
     func applicationWillFinishLaunching(_ notification: Notification) {
         purchaseRepository.start()
+        Defaults.performMigrations()
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
@@ -20,6 +24,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // untitled one at launch. New from Clipboard is added in #610.
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    // MARK: Settings
+
+    private lazy var settingsWindowController = SettingsWindowController()
+
+    func showSettings(_ sender: Any?) {
+        settingsWindowController.showWindow(sender)
     }
 
     // MARK: Boilerplate
