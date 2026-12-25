@@ -8,7 +8,8 @@ import FactoryKit
 
 import Defaults
 
-/// The AppKit counterpart of `UnpurchasedAlertController`, with the same buttons in the same order.
+/// The AppKit counterpart of `UnpurchasedAlertController`. Unlike on iOS, Learn More is always there, because there's
+/// always a way to show the paywall.
 @MainActor
 struct UnpurchasedAlert {
     let nsAlert = NSAlert()

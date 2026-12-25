@@ -10,7 +10,9 @@ import FactoryTesting
 
 import Defaults
 import DefaultsDoubles
+import Logging
 import LoggingDoubles
+import Paywall
 import PaywallDoubles
 
 @testable import Unpurchased
@@ -19,7 +21,7 @@ import PaywallDoubles
 struct SheetUnpurchasedAlertPresenterTests {
     private let defaults = StubDefaultsProvider()
     private let paywallPresenter = SpyPaywallPresenter()
-    private let window = NSWindow()
+    private let window = SpySheetWindow()
 
     init() {
         let defaults = defaults
@@ -29,7 +31,25 @@ struct SheetUnpurchasedAlertPresenterTests {
         Container.shared.paywallPresenter.register { paywallPresenter }
     }
 
-    @Test func matchesTheUIKitAlert() {
+    @Test func presentsTheAlertWithARouteToThePaywall() {
+        SheetUnpurchasedAlertPresenter().presentAlert(for: .autoRedactions(), in: window)
+        #expect(window.begunSheet != nil)
+
+        window.respondToSheet(with: .alertFirstButtonReturn)
+        #expect(paywallPresenter.windows == [window])
+    }
+
+    @available(macOS 15.0, *)
+    @Test func logsThePresentation() {
+        let logger = SpyLogger()
+        Container.shared.logger.register { logger }
+
+        SheetUnpurchasedAlertPresenter().presentAlert(for: .autoRedactions(), in: window)
+
+        #expect(logger.loggedEvents.map(\.name) == ["UnpurchasedAlertController.viewDidAppear"])
+    }
+
+    @Test func showsMessageAndButtons() {
         let feature = UnpurchasedFeature.autoRedactions()
         let nsAlert = alert(for: feature).nsAlert
 
