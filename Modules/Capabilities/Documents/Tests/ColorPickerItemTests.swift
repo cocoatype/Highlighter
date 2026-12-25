@@ -35,7 +35,7 @@ struct ColorPickerItemTests {
         #expect(item.target === windowController)
         #expect(item.action == #selector(EditorWindowController.showColorPanel(_:)))
         #expect(item.label == "Color Picker")
-        #expect(item.image != nil)
+        #expect(item.image?.accessibilityDescription == "Color Picker")
     }
 
     @Test func newRedactionsUseThePickedColor() throws {

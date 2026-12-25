@@ -14,9 +14,9 @@ extension EditorWindowController: ColorPickerActions {
         window?.makeMain()
 
         let colorPanel = NSColorPanel.shared
+        colorPanel.color = NSColor(color)
         // redactions are always opaque
         colorPanel.showsAlpha = false
-        colorPanel.color = NSColor(color)
         colorPanel.orderFront(sender)
     }
 

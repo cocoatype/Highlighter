@@ -12,7 +12,7 @@ final class ColorPickerItem: NSToolbarItem {
         super.init(itemIdentifier: Self.identifier)
         label = Strings.ColorPickerItem.label
         toolTip = label
-        image = NSImage(systemSymbolName: "paintpalette", accessibilityDescription: nil)
+        image = NSImage(systemSymbolName: "paintpalette", accessibilityDescription: label)
         isBordered = true
 
         self.target = target
