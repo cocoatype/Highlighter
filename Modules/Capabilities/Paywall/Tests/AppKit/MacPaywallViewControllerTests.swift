@@ -18,6 +18,25 @@ import PurchasingDoubles
 struct MacPaywallViewControllerTests {
     private struct TestError: Error {}
 
+    /// Like `StoreRepository`, can't get the products or the purchase state until it's online.
+    private final class OfflineRepository: PurchaseRepository, @unchecked Sendable {
+        var isOnline = false
+
+        var withCheese: PurchaseState { .loading }
+        var noOnions: PurchaseState { isOnline ? .readyForPurchase(products: []) : .loading }
+
+        var products: [any PurchaseProduct] {
+            get throws {
+                guard isOnline else { throw TestError() }
+                return [StubProduct(duration: .annual)]
+            }
+        }
+
+        func start() {}
+        func purchase(_ product: any PurchaseProduct) async throws -> PurchaseState { .loading }
+        func restore() async -> PurchaseState { .loading }
+    }
+
     init() {
         Container.shared.logger.register { StubLogger() }
     }
@@ -60,6 +79,20 @@ struct MacPaywallViewControllerTests {
         #expect(footer.errorStack.isHidden == false)
         #expect(footer.contentStack.isHidden)
         #expect(footer.loadingIndicator.isHidden)
+    }
+
+    @Test func retryingAfterAFailedLoadAllowsPurchasing() async {
+        let repository = OfflineRepository()
+        Container.shared.purchaseRepository.register { repository }
+        let paywall = await loadedPaywall()
+        #expect(paywall.footerView.purchaseButton.isEnabled == false)
+
+        repository.isOnline = true
+        paywall.footerView.retryButton.performClick(nil)
+        await paywall.loadTask?.value
+
+        #expect(paywall.footerView.contentStack.isHidden == false)
+        #expect(paywall.footerView.purchaseButton.isEnabled)
     }
 
     @Test func choosingADurationSelectsItsOption() async {

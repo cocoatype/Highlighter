@@ -141,7 +141,8 @@ public final class MacPaywallViewController: NSViewController {
         footerView.retryHandler = { [weak self] in
             guard let self else { return }
             loadTask?.cancel()
-            loadTask = Task { [viewModel] in await viewModel.loadProducts() }
+            // The purchase state also depends on the products, so a failed load leaves it stale, too.
+            loadTask = Task { [viewModel] in await viewModel.load() }
         }
         footerView.purchaseHandler = { [weak self] in
             self?.perform { await $0.purchase() }
@@ -183,7 +184,8 @@ public final class MacPaywallViewController: NSViewController {
         alert.messageText = title
         alert.informativeText = message
         alert.addButton(withTitle: Strings.PurchaseErrorAlertModifier.dismissButton)
-        showAlert(alert, view.window)
+        // If the paywall was closed in the meantime, there's no window on screen to attach the alert to.
+        showAlert(alert, view.window?.isVisible == true ? view.window : nil)
     }
 
     // MARK: Actions
@@ -197,7 +199,7 @@ public final class MacPaywallViewController: NSViewController {
 
     private let isModal: Bool
     let viewModel: PaywallViewModel
-    private var loadTask: Task<Void, Never>?
+    private(set) var loadTask: Task<Void, Never>?
     private(set) var storeTask: Task<Void, Never>?
     private var hasLoggedAppearance = false
 
