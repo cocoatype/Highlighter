@@ -17,6 +17,7 @@ public enum Core {
             .target(DesktopSettingsUI.target),
             .target(DocumentScanning.target),
             .target(Editing.target),
+            .target(EditingEngine.target),
             .target(ErrorHandling.target),
             .target(ImageOpening.target),
             .target(IntroView.target),

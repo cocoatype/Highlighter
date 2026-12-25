@@ -9,6 +9,7 @@ import AppRatings
 import Defaults
 import DesignSystem
 import Editing
+import EditingEngine
 import Redactions
 import Scenes
 import SeekUI
@@ -95,18 +96,14 @@ class DesktopSceneDelegate: NSObject, UIWindowSceneDelegate, NSToolbarDelegate, 
     func zoomIn(_ sender: NSToolbarItem) {
         guard let editingViewController else { return }
         let currentScale = editingViewController.zoomScale
-        editingViewController.zoomScale = ZoomItemGroup.zoomStops.first(where: {
-            $0 > currentScale
-        }) ?? ZoomItemGroup.zoomStops.last ?? currentScale
+        editingViewController.zoomScale = ZoomStops.stop(above: currentScale) ?? ZoomStops.all.last ?? currentScale
         print("zoom scale is \(editingViewController.zoomScale)")
     }
 
     func zoomOut(_ sender: NSToolbarItem) {
         guard let editingViewController else { return }
         let currentScale = editingViewController.zoomScale
-        editingViewController.zoomScale = ZoomItemGroup.zoomStops.reversed().first(where: {
-            $0 < currentScale
-        }) ?? ZoomItemGroup.zoomStops.first ?? currentScale
+        editingViewController.zoomScale = ZoomStops.stop(below: currentScale) ?? ZoomStops.all.first ?? currentScale
         print("zoom scale is \(editingViewController.zoomScale)")
     }
 
