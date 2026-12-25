@@ -9,6 +9,7 @@ import FactoryTesting
 
 import DefaultsDoubles
 import LoggingDoubles
+import Paywall
 import PaywallDoubles
 import Purchasing
 import PurchasingDoubles

@@ -15,7 +15,14 @@ import FactoryTesting
 import Defaults
 import DefaultsDoubles
 import LoggingDoubles
+import Purchasing
+import PurchasingDoubles
 import TestHelpers
+
+#if os(macOS)
+import Paywall
+import PaywallDoubles
+#endif
 
 @testable import AppRatings
 @testable import Logging
@@ -24,7 +31,12 @@ import TestHelpers
 struct AppRatingsPrompterTests {
     init() {
         Container.shared.appVersion.register { "2.0" }
+        Container.shared.purchaseRepository.register { SpyRepository() }
         Container.shared.ratingRequestDelay.register { 0 }
+        #if os(macOS)
+        let paywallPresenter = SpyPaywallPresenter()
+        Container.shared.paywallPresenter.register { paywallPresenter }
+        #endif
     }
 
     @Test(arguments: [

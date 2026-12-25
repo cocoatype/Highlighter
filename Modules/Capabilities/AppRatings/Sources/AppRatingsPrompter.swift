@@ -15,6 +15,7 @@ import Purchasing
 public struct AppRatingsPrompter {
     #if os(macOS)
     public init() {
+        // `AppStore.requestReview(in:)` replaces this, but needs a view controller, which a window might not have.
         self.init(ratingRequestMethod: { _ in SKStoreReviewController.requestReview() })
     }
 
