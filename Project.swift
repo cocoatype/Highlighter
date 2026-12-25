@@ -110,6 +110,7 @@ let project = Project(
         EditingEngine.doublesTarget,
         Logging.doublesTarget,
         MainMenu.doublesTarget,
+        Paywall.doublesTarget,
         Purchasing.doublesTarget,
         Rendering.doublesTarget,
         // test helpers
