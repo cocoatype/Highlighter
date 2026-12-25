@@ -37,26 +37,40 @@ public struct AppRatingsPrompter {
 
         let numberOfSaves = defaults.value(for: Keys.numberOfSaves)
 
-        if (numberOfSaves > 0) && (numberOfSaves % Self.ratingNumberOfSavesCadence == 0) {
-            do {
-                try await Task.sleep(nanoseconds: UInt64(ratingRequestDelay * 1_000_000_000))
-            } catch { return }
-
-            ratingRequestMethod(windowScene)
-            logger.log(Event(name: .requestedRating, info: [:]))
-        } else if numberOfSaves == Self.paywallNumberOfSaves, #available(iOS 16.0, *) {
+        // the paywall goes first because it only appears at this exact number, while a review can wait for the next save
+        if numberOfSaves == Self.paywallNumberOfSaves, #available(iOS 16.0, *) {
             guard let topViewController = windowScene.windows.first?.rootViewController,
                   await repository.noOnions != .purchased
             else { return }
 
             topViewController.present(PaywallHostingController(), animated: true)
+        } else if let milestone = unpromptedMilestone(forNumberOfSaves: numberOfSaves) {
+            do {
+                try await Task.sleep(nanoseconds: UInt64(ratingRequestDelay * 1_000_000_000))
+            } catch { return }
+
+            defaults.set(milestone, for: Keys.lastRatingMilestone)
+            if let appVersion { defaults.set(appVersion, for: Keys.lastRatingVersion) }
+            ratingRequestMethod(windowScene)
+            logger.log(Event(name: .requestedRating, info: [:]))
         }
+    }
+
+    /// The latest milestone, if it hasn't been prompted for yet and this version of the app hasn't prompted.
+    @MainActor
+    private func unpromptedMilestone(forNumberOfSaves numberOfSaves: Int) -> Int? {
+        guard let milestone = RatingMilestone.latest(forNumberOfSaves: numberOfSaves),
+              milestone > defaults.value(for: Keys.lastRatingMilestone),
+              appVersion == nil || appVersion != defaults.value(for: Keys.lastRatingVersion)
+        else { return nil }
+
+        return milestone
     }
 
     // MARK: Boilerplate
 
-    private static let ratingNumberOfSavesCadence = 3
     private static let paywallNumberOfSaves = 10
+    @Injected(\.appVersion) private var appVersion
     @Injected(\.defaults) private var defaults
     @Injected(\.errorHandler) private var errorHandler
     @Injected(\.logger) private var logger

@@ -18,6 +18,12 @@ public enum Keys {
     public static let numberOfSaves = Key<Int>(
         value: "Defaults.Keys.numberOfSaves2"
     )
+    public static let lastRatingMilestone = Key<Int>(
+        value: "Defaults.Keys.lastRatingMilestone"
+    )
+    public static let lastRatingVersion = Key<String>(
+        value: "Defaults.Keys.lastRatingVersion"
+    )
     public static let autoRedactionsCategoryNames = Key<Bool>(
         value: "Defaults.Keys.autoRedactionsCategoryNames"
     )

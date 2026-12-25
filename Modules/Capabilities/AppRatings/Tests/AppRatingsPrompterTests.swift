@@ -19,19 +19,35 @@ import TestHelpers
 @MainActor @Suite(.container)
 struct AppRatingsPrompterTests {
     init() {
+        Container.shared.appVersion.register { "2.0" }
         Container.shared.ratingRequestDelay.register { 0 }
     }
 
     @Test(arguments: [
-        (1, false),
-        (3, true),
-        (5, false),
-        (6, true),
+        // number of saves, last milestone, last version, whether to prompt
+        (2, 0, String?.none, false),
+        (3, 0, nil, true),
+        (4, 3, "1.0", false),
+        // a milestone reached in a version that already prompted waits for the next version
+        (12, 3, "2.0", false),
+        (13, 3, "1.0", true),
+        // people already past several milestones are asked once
+        (100, 0, nil, true),
+        (101, 90, "1.0", false),
+        (120, 90, "1.0", true),
+        // the paywall appears instead
+        (10, 0, nil, false),
     ]) @available(iOS 18.0, *)
-    func displayRatingsPrompt(numberOfSaves: Int, shouldDisplay: Bool) async throws {
-        Container.shared.defaults.register { @MainActor in
-            StubDefaultsProvider(numberOfSaves: numberOfSaves)
-        }
+    func displayRatingsPrompt(
+        numberOfSaves: Int,
+        lastMilestone: Int,
+        lastVersion: String?,
+        shouldDisplay: Bool
+    ) async throws {
+        let defaults = StubDefaultsProvider(numberOfSaves: numberOfSaves)
+        defaults.set(lastMilestone, for: Keys.lastRatingMilestone)
+        if let lastVersion { defaults.set(lastVersion, for: Keys.lastRatingVersion) }
+        Container.shared.defaults.register { @MainActor in defaults }
         Container.shared.logger.register { SpyLogger() }
         let expectedCount = shouldDisplay ? 1 : 0
         try await confirmation(expectedCount: expectedCount) { confirmation in
@@ -42,6 +58,19 @@ struct AppRatingsPrompterTests {
             let windowScene = try InstanceHelper.create(UIWindowScene.self)
             await prompter.displayRatingsPrompt(in: windowScene)
         }
+    }
+
+    @Test @available(iOS 18.0, *)
+    func displayingPromptSavesMilestoneAndVersion() async throws {
+        let defaults = StubDefaultsProvider(numberOfSaves: 14)
+        Container.shared.defaults.register { @MainActor in defaults }
+        Container.shared.logger.register { SpyLogger() }
+        let prompter = AppRatingsPrompter { _ in }
+
+        await prompter.displayRatingsPrompt(in: try InstanceHelper.create(UIWindowScene.self))
+
+        #expect(defaults.value(for: Keys.lastRatingMilestone) == 12)
+        #expect(defaults.value(for: Keys.lastRatingVersion) == "2.0")
     }
 
     @Test @available(iOS 18.0, *)
