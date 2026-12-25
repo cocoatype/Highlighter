@@ -41,8 +41,16 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
     /// What drags do. This starts as manual until the magic highlighter works (#616).
     var highlighterTool = HighlighterTool.manual {
-        didSet { strokeView.highlighterTool = highlighterTool }
+        didSet {
+            strokeView.highlighterTool = highlighterTool
+
+            if highlighterTool != oldValue {
+                previousHighlighterTool = oldValue
+            }
+        }
     }
+
+    private(set) var previousHighlighterTool = HighlighterTool.manual
 
     /// The color of new redactions.
     var color = RGB(hex: 0x000000) {
