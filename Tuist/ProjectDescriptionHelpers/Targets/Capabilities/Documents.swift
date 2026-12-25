@@ -17,6 +17,7 @@ public enum Documents {
             .target(Observations.target),
             .target(Redactions.target),
             .target(Rendering.target),
+            .target(SeekUI.target),
             .target(Tools.target),
             .external(name: "FactoryKit"),
         ]
@@ -37,6 +38,7 @@ public enum Documents {
             .target(Observations.target),
             .target(Redactions.target),
             .target(Rendering.target),
+            .target(SeekUI.target),
             .target(Tools.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),

@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 11/25/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 /// Seek and Destroy actions handled somewhere in the photo editing responder
@@ -15,3 +16,4 @@ import UIKit
     func finishSeeking(_ sender: Any)
     func seekBarDidChangeText(_ sender: UISearchTextField)
 }
+#endif

@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 11/25/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import Foundation
 import Testing
 import UIKit
@@ -47,3 +48,4 @@ struct SeekBarTests {
         #expect(seekBar.searchTextField is SeekTextField)
     }
 }
+#endif

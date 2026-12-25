@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 11/25/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import Testing
 import UIKit
 
@@ -31,3 +32,4 @@ struct SeekViewControllerTests {
         #expect(viewController.view is DesktopSeekContainerView)
     }
 }
+#endif
