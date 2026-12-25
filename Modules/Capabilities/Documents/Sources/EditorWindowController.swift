@@ -11,16 +11,17 @@ import Tools
 
 /// The window controller for an editor window. Every editor window is made
 /// by an `ImageDocument`, which owns it. For now the window only shows the
-/// document's image, its redactions and where its text is, and redacts the
-/// text that's clicked or dragged over, with the tool picked in the toolbar;
-/// more editing is added later in #487.
+/// document's image, which can be scrolled and zoomed, its redactions and
+/// where its text is, and redacts the text that's clicked or dragged over,
+/// with the tool picked in the toolbar; more editing is added later in #487.
 public final class EditorWindowController: NSWindowController, NSWindowDelegate, ToolPickerItemDelegate {
     public init(image: NSImage?, redactionList: RedactionList) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        canvasView = EditorCanvasView(
-            image: image,
-            pixelSize: cgImage?.size ?? .zero,
-            redactionList: redactionList
+        let pixelSize = cgImage?.size ?? .zero
+        canvasView = EditorCanvasView(image: image, pixelSize: pixelSize, redactionList: redactionList)
+        scrollView = CanvasScrollView(
+            canvasView: canvasView,
+            canvasSize: CanvasScrollView.canvasSize(imageSize: image?.size ?? .zero, pixelSize: pixelSize)
         )
         textDetectionController = TextDetectionController(
             canvas: canvasView,
@@ -34,7 +35,7 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
             backing: .buffered,
             defer: true
         )
-        window.contentView = canvasView
+        window.contentView = scrollView
         window.toolbarStyle = .unified
 
         super.init(window: window)
@@ -62,9 +63,25 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
         set { canvasView.highlighterTool = newValue }
     }
 
+    // MARK: Zooming
+
+    public var canZoomIn: Bool { scrollView.canZoomIn }
+
+    /// Whether the image is zoomed in further than fitting in the window, so it can also be zoomed to fit.
+    public var canZoomOut: Bool { scrollView.canZoomOut }
+
+    /// Zooms in to the next of the `ZoomStops`.
+    public func zoomIn() { scrollView.zoomIn() }
+
+    /// Zooms out to the previous of the `ZoomStops`, or until the image fits in the window.
+    public func zoomOut() { scrollView.zoomOut() }
+
+    public func zoomToFit() { scrollView.zoomToFit() }
+
     // MARK: Boilerplate
 
     private let canvasView: EditorCanvasView
+    private let scrollView: CanvasScrollView
     private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)

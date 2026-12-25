@@ -100,7 +100,7 @@ struct ImageDocumentTests {
         #expect(document.windowControllers.count == 1)
         #expect(windowController.document === document)
         #expect(windowController.shouldCloseDocument)
-        let canvas = try #require(windowController.window?.contentView as? EditorCanvasView)
+        let canvas = try #require((windowController.window?.contentView as? NSScrollView)?.documentView as? EditorCanvasView)
         #expect(canvas.imageView.image === document.image)
 
         // text detection starts on its own, and finishes later

@@ -40,7 +40,7 @@ struct TestEditor {
     /// Sends mouse events to the canvas in the window controller's window.
     init(_ windowController: EditorWindowController) throws {
         window = try #require(windowController.window)
-        canvas = try #require(window.contentView as? EditorCanvasView)
+        canvas = try #require((window.contentView as? NSScrollView)?.documentView as? EditorCanvasView)
         redactionList = canvas.redactionList
         window.layoutIfNeeded()
     }
