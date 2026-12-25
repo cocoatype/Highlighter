@@ -80,14 +80,6 @@ struct ImageDocumentTests {
         #expect(ImageDocument.preservesVersions == false)
     }
 
-    @Test func writingFailsUntilSavingIsSupported() {
-        let document = ImageDocument()
-
-        #expect(throws: CocoaError.self) {
-            try document.data(ofType: UTType.png.identifier)
-        }
-    }
-
     @Test(.timeLimit(.minutes(1)))
     func makingWindowControllersAddsAnEditorWindowForTheDocument() async throws {
         Container.shared.textDetector.register { StubTextDetector() }
