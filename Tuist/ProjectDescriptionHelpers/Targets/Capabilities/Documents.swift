@@ -10,9 +10,12 @@ public enum Documents {
             .target(DesignSystem.target),
             .target(Detections.target),
             .target(EditingEngine.target),
+            .target(ErrorHandling.target),
             .target(Geometry.target),
             .target(Observations.target),
             .target(Redactions.target),
+            .target(Rendering.target),
+            .external(name: "FactoryKit"),
         ]
     )
 
@@ -26,6 +29,7 @@ public enum Documents {
             .target(Geometry.target),
             .target(Observations.target),
             .target(Redactions.target),
+            .target(Rendering.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),
         ]

@@ -56,7 +56,7 @@ public final class ImageDocument: NSDocument {
     // MARK: Window controllers
 
     override public func makeWindowControllers() {
-        addWindowController(EditorWindowController(image: image))
+        addWindowController(EditorWindowController(image: image, redactionList: redactionList))
     }
 
     // MARK: Reading and writing
