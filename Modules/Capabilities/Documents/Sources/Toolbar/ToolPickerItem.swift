@@ -6,11 +6,6 @@ import AppKit
 
 import Tools
 
-@MainActor
-protocol ToolPickerItemDelegate: AnyObject {
-    var highlighterTool: HighlighterTool { get set }
-}
-
 /// Shows the current tool, with a menu to pick another one.
 final class ToolPickerItem: NSMenuToolbarItem {
     static let identifier = NSToolbarItem.Identifier("ToolPickerItem.identifier")
@@ -19,7 +14,9 @@ final class ToolPickerItem: NSMenuToolbarItem {
         self.delegate = delegate
         super.init(itemIdentifier: Self.identifier)
         label = Strings.ToolPickerItem.label
-        menu.title = label
+
+        // The item's original menu hides the first item that's added to it, because it's for a pull-down button.
+        let menu = NSMenu(title: label)
         menu.items = HighlighterTool.allCases.map { tool in
             let item = NSMenuItem(title: Self.title(for: tool), action: #selector(selectTool(_:)), keyEquivalent: "")
             item.target = self
@@ -27,6 +24,7 @@ final class ToolPickerItem: NSMenuToolbarItem {
             item.representedObject = tool
             return item
         }
+        self.menu = menu
         update()
     }
 
@@ -46,10 +44,7 @@ final class ToolPickerItem: NSMenuToolbarItem {
         guard let tool = delegate?.highlighterTool, tool != displayedTool else { return }
         displayedTool = tool
 
-        // this makes a copy, so that the description isn't added to the shared image
-        let toolImage = tool.image.withSymbolConfiguration(NSImage.SymbolConfiguration(scale: .large))
-        toolImage?.accessibilityDescription = Self.title(for: tool)
-        image = toolImage
+        image = tool.image.withSymbolConfiguration(NSImage.SymbolConfiguration(scale: .large))
         toolTip = Self.title(for: tool)
 
         for item in menu.items {

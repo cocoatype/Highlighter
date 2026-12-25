@@ -30,8 +30,9 @@ struct ToolPickerItemTests {
         let item = try toolPickerItem(in: makeWindowController())
 
         #expect(item.menu.items.map(\.title) == ["Magic Highlighter", "Magic Lasso", "Manual Highlighter", "Eraser"])
+        #expect(item.menu.items.allSatisfy { $0.isHidden == false })
         #expect(item.menu.items.map(\.state) == [.on, .off, .off, .off])
-        #expect(item.image?.accessibilityDescription == "Magic Highlighter")
+        #expect(item.toolTip == "Magic Highlighter")
     }
 
     @Test func pickingAToolChecksItAndShowsItInTheToolbar() throws {
@@ -42,7 +43,6 @@ struct ToolPickerItemTests {
 
         #expect(windowController.highlighterTool == .eraser)
         #expect(item.menu.items.map(\.state) == [.off, .off, .off, .on])
-        #expect(item.image?.accessibilityDescription == "Eraser")
         #expect(item.toolTip == "Eraser")
     }
 
@@ -54,7 +54,7 @@ struct ToolPickerItemTests {
         item.validate()
 
         #expect(item.menu.items.map(\.state) == [.off, .on, .off, .off])
-        #expect(item.image?.accessibilityDescription == "Magic Lasso")
+        #expect(item.toolTip == "Magic Lasso")
     }
 
     // there's no text where this drags, so the magic highlighter doesn't redact anything
