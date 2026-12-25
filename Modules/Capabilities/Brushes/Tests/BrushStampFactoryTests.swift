@@ -4,10 +4,14 @@
 import CoreGraphics
 import Testing
 
+import FactoryKit
+import FactoryTesting
+
 import Geometry
 
 @testable import Brushes
 
+@Suite(.container)
 struct BrushStampFactoryTests {
     private static let shapes = [
         // regular
@@ -70,8 +74,9 @@ struct BrushStampFactoryTests {
     }
 
     /// The core gets filled, so if it included any of the brush's soft edges, they'd turn solid.
-    @Test(arguments: [10, 20, 40, 80] as [CGFloat])
-    func brushStampIsNeverClearInsideCore(height: CGFloat) throws {
+    @Test(arguments: [10, 16.7, 40, 80] as [CGFloat], [1, 2, 3] as [CGFloat])
+    func brushStampIsNeverClearInsideCore(height: CGFloat, scale: CGFloat) throws {
+        Container.shared.brushScale.register { scale }
         let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: height, color: Self.red)
         let core = BrushStampFactory.brushStampCore(scaledToHeight: height)
         let pixels = try #require(Self.pixels(of: stampImage))

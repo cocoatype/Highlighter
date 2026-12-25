@@ -14,7 +14,8 @@ import Brushes
 @Suite(.container)
 struct StrokeOpacityTests {
     private static let scales: [CGFloat] = [1, 2, 3]
-    private static let lineWidths: [CGFloat] = [1, 3, 6.7, 10, 20, 80]
+    /// Strokes thinner than these aren't always wide enough to cover a whole pixel, so there's nothing in them to check.
+    private static let lineWidths: [CGFloat] = [3, 6.04, 6.7, 10, 20, 80]
 
     @Test(arguments: scales, TestStroke.allCases)
     func strokeHidesWhatIsUnderneath(scale: CGFloat, stroke: TestStroke) throws {
@@ -22,7 +23,8 @@ struct StrokeOpacityTests {
 
         for lineWidth in Self.lineWidths {
             let render = try StrokeRender(stroke: stroke, lineWidth: lineWidth, scale: scale)
-            #expect(try render.differenceInsideEdges() == 0, "line width \(lineWidth)")
+            let difference = try #require(try render.differenceInsideEdges(), "line width \(lineWidth) has no pixels to check")
+            #expect(difference == 0, "line width \(lineWidth)")
         }
     }
 
@@ -37,6 +39,9 @@ struct StrokeOpacityTests {
     }
 
     /// Only the ends and the edges of a stroke are allowed to look different, and only a little.
+    ///
+    /// This leaves out thinner strokes, and strokes at 1x. The stamps alone leave gaps in those, so filling them is
+    /// supposed to change how they look.
     @Test(arguments: [2, 3] as [CGFloat], [TestStroke.horizontal, .vertical, .angled, .curved, .corner])
     func strokeLooksLikeStamps(scale: CGFloat, stroke: TestStroke) throws {
         Container.shared.brushScale.register { scale }

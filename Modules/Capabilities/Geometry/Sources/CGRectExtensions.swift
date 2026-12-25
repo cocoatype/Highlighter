@@ -44,8 +44,7 @@ public extension CGRect {
         }
     }
 
-    /// The corners of the area that this rectangle covers as it moves in a straight line between two offsets. They're
-    /// always in the same direction, so that overlapping areas can be filled together.
+    /// The corners of the area that this rectangle covers as it moves in a straight line between two offsets.
     func sweptOutline(from start: CGPoint, to end: CGPoint) -> [CGPoint] {
         let first = offsetBy(dx: start.x, dy: start.y)
         let last = offsetBy(dx: end.x, dy: end.y)

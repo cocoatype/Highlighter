@@ -43,13 +43,15 @@ struct StrokeRender {
         overBlack = try Self.render(redaction, overGray: 0)
     }
 
-    /// The biggest difference between the two images, from 0 to 255, inside of the stroke's soft edges.
-    func differenceInsideEdges() throws -> Int {
+    /// The biggest difference between the two images, from 0 to 255, inside of the stroke's soft edges. This is `nil` if the
+    /// stroke is so thin that there isn't a whole pixel there.
+    func differenceInsideEdges() throws -> Int? {
         // The brush's edges aren't all equally soft. This is a little inside of what gets filled, so that it
         // doesn't include pixels that are only partly filled.
+        // Stamps are drawn from whole images, with any extra space at the right and top, which moves the brush a little.
         let inside = CGRect(
-            x: stampSize.width * -0.4,
-            y: stampSize.height * -0.38,
+            x: stampSize.width * 0.1 - stampSize.width.rounded(.up) / 2,
+            y: stampSize.height.rounded(.up) / 2 - stampSize.height * 0.88,
             width: stampSize.width * 0.75,
             height: stampSize.height * 0.78
         )
@@ -57,7 +59,7 @@ struct StrokeRender {
         return allPixels
             .filter { mask[$0.x, $0.y] == .black }
             .map { Int(overWhite[$0.x, $0.y].red) - Int(overBlack[$0.x, $0.y].red) }
-            .max() ?? 0
+            .max()
     }
 
     /// The number of pixels with any color that aren't touched by a stamp, or by a stamp on its way to the next one.

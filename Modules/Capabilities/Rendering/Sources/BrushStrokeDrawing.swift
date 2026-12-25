@@ -43,6 +43,7 @@ struct BrushStrokeDrawing {
     /// The areas that the core of the brush passes over on its way from each stamp to the next.
     ///
     /// These follow the stamps rather than the stroke's path, so they can't go past the stamps at corners or at the ends.
+    /// This assumes that the path is one continuous stroke, since a gap between subpaths would be filled too.
     private var coreOutlines: [[CGPoint]] {
         // the last stamp is repeated so that there's always something to fill, even if it's the only one
         zip(stampPoints, stampPoints.dropFirst() + stampPoints.suffix(1))
