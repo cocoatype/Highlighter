@@ -24,13 +24,14 @@ struct ColorRendererTests {
     }
 
     private func pixel(x: Int, y: Int, in image: CGImage) throws -> [UInt8] {
+        let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
         let context = try #require(CGContext(
             data: nil,
             width: 1,
             height: 1,
             bitsPerComponent: 8,
             bytesPerRow: 4,
-            space: #require(CGColorSpace(name: CGColorSpace.sRGB)),
+            space: colorSpace,
             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         ))
         context.draw(image, in: CGRect(x: -x, y: y - image.height + 1, width: image.width, height: image.height))
