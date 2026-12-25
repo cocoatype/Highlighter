@@ -5,9 +5,9 @@
 import AppKit
 
 /// The AppKit app's Settings window. The app keeps one and shows it again each time.
-public final class SettingsWindowController: NSWindowController {
+public final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     public init() {
-        let window = NSWindow(contentViewController: WordListViewController())
+        let window = NSWindow(contentViewController: SettingsViewController())
         window.title = Strings.SettingsWindowController.windowTitle
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.contentMinSize = NSSize(width: 640, height: 320)
@@ -19,6 +19,12 @@ public final class SettingsWindowController: NSWindowController {
         window.center()
 
         super.init(window: window)
+        window.delegate = self
+    }
+
+    // Someone may have purchased from another window since this one was last used.
+    public func windowDidBecomeKey(_ notification: Notification) {
+        (contentViewController as? SettingsViewController)?.refreshPurchaseState()
     }
 
     // MARK: Boilerplate

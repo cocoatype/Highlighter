@@ -9,6 +9,7 @@ import FactoryKit
 import FactoryTesting
 
 import DefaultsDoubles
+import PurchasingDoubles
 
 @testable import SettingsWindow
 
@@ -16,6 +17,7 @@ import DefaultsDoubles
 struct SettingsWindowControllerTests {
     @Test func onlyResizesVertically() throws {
         Container.shared.defaults.register { @MainActor in StubDefaultsProvider() }
+        Container.shared.purchaseRepository.register { SpyRepository(withCheese: .purchased) }
         let window = try #require(SettingsWindowController().window)
 
         #expect(window.title == "Settings")
