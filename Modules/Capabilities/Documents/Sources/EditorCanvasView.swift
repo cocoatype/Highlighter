@@ -39,7 +39,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
     // MARK: Tools
 
-    /// What drags do. This starts as the only tool that works so far.
+    /// What drags do. This starts as manual until the magic highlighter works (#616).
     var highlighterTool = HighlighterTool.manual {
         didSet { strokeView.highlighterTool = highlighterTool }
     }
