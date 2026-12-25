@@ -14,7 +14,7 @@ extension EditorCanvasView {
         case .magic, .lasso:
             break // added in #616
         case .eraser:
-            break // added in #617
+            erase(along: strokePath)
         }
 
         let telemetry = StrokeTelemetryEventFactory()
@@ -30,6 +30,10 @@ extension EditorCanvasView {
         else { return }
 
         redactionList.add(redaction)
+    }
+
+    private func erase(along strokePath: RedactionPath) {
+        redactionList.remove(EraserHitTester().redactions(in: redactionList.redactions, touchedBy: strokePath))
     }
 }
 #endif
