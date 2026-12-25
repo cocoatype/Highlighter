@@ -38,5 +38,10 @@ struct OpenDocumentScannerIntentTests {
 
         #expect(navigator.route?.isDocumentScanner == true)
     }
+    #else
+    @available(iOS 16, *)
+    @Test func isNotDiscoverable() {
+        #expect(OpenDocumentScannerIntent.isDiscoverable == false)
+    }
     #endif
 }

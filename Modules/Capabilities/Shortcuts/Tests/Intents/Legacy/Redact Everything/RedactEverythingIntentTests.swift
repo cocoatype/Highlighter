@@ -11,7 +11,7 @@ import Redactions
 @testable import Shortcuts
 
 struct RedactEverythingIntentTests {
-    @Test @available(iOS 18, *)
+    @Test @available(iOS 18, macOS 15.0, *)
     func performThrowsErrorIntentHandlerReturnsNothing() async throws {
         let provider = SpyIntentHandlerProvider(result: .success([]))
         let intent = RedactEverythingIntent(intentHandlerProvider: provider)
@@ -22,7 +22,7 @@ struct RedactEverythingIntentTests {
         })
     }
 
-    @Test @available(iOS 18, *)
+    @Test @available(iOS 18, macOS 15.0, *)
     func perform() async throws {
         let redactedFile = try RedactedFile(
             sourceImage: makeSampleIntentFile(),

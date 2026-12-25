@@ -65,7 +65,7 @@ struct OpenImageIntentTests {
     }
     #endif
 
-    @available(iOS 18, *) @MainActor
+    @available(iOS 18, macOS 15.0, *) @MainActor
     @Test func opensImage() async throws {
         let navigator = SpyNavigator()
 
@@ -90,7 +90,7 @@ struct OpenImageIntentTests {
     }
 
     #if !targetEnvironment(macCatalyst) && !os(macOS)
-    @available(iOS 18, *) @MainActor
+    @available(iOS 18, macOS 15.0, *) @MainActor
     @Test func passesImageDataAndRedactionsToEditor() async throws {
         let navigator = SpyNavigator()
         Container.shared.purchaseRepository.register {
@@ -115,7 +115,7 @@ struct OpenImageIntentTests {
     }
     #endif
 
-    @available(iOS 18, *) @MainActor
+    @available(iOS 18, macOS 15.0, *) @MainActor
     @Test func logsUsageEvent() async throws {
         let logger = SpyLogger()
         Container.shared.logger.register { logger }
