@@ -193,7 +193,7 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
 
     private func handleMagicStrokeCompletion() {
         guard let strokePath = brushStrokeView.currentPath else { return }
-        let strokeBorderPath = strokePath.strokeBorderPath
+        let strokeBorderPath = RedactionPath(strokePath).strokeBorderPath
         let redactedCharacterObservations = redactableCharacterObservations
             .filter { strokeBorderPath.contains($0.bounds.center) }
 
@@ -227,10 +227,10 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
 
     private func handleEraserCompletion() {
         guard let strokePath = brushStrokeView.currentPath else { return }
-        let strokeBorderPath = strokePath.strokeBorderPath
+        let strokeBorderPath = UIBezierPath(cgPath: RedactionPath(strokePath).strokeBorderPath)
         let intersectedRedactions = redactions.filter { redaction in
             redaction.paths.contains(where: { path in
-                path.strokeBorderPath.intersection(with: strokeBorderPath)?.count ?? 0 > 0
+                UIBezierPath(cgPath: RedactionPath(path).strokeBorderPath).intersection(with: strokeBorderPath)?.count ?? 0 > 0
             })
         }
 

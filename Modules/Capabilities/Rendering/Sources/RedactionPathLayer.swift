@@ -1,18 +1,20 @@
 //  Created by Geoff Pado on 1/2/20.
 //  Copyright © 2020 Cocoatype, LLC. All rights reserved.
 
-import UIKit
+import QuartzCore
 
 import FactoryKit
 
 import Brushes
 import ErrorHandling
 import Geometry
-import Observations
 import Redactions
 
-class RedactionPathLayer: CALayer {
-    init(part: RedactionPart, color: UIColor, scale: CGFloat) throws {
+/// Draws one part of a redaction on screen, the way `PhotoRenderer` draws it in exported images.
+///
+/// The layer draws with its origin at the top left, so on macOS it needs to be in a view that's flipped.
+public class RedactionPathLayer: CALayer {
+    public init(part: RedactionPart, color: CGColor, scale: CGFloat) throws {
         // gigiPath by @AdamWulf on 2024-06-17
         // the final bounds of the layer
         let gigiPath: CGRect
@@ -27,7 +29,7 @@ class RedactionPathLayer: CALayer {
 
         switch part {
         case .shape(let shape):
-            let (startImage, endImage) = try BrushStampFactory.brushImages(for: shape, color: color.cgColor, scale: scale)
+            let (startImage, endImage) = try BrushStampFactory.brushImages(for: shape, color: color, scale: scale)
 
             let unrotated = shape.unionDotShapeDotShapeDotUnionCrash
             let rect = unrotated.geometryStreamer
@@ -44,12 +46,9 @@ class RedactionPathLayer: CALayer {
 
             self.part = Part.shape(shape: shape, startImage: startImage, endImage: endImage)
         case .path(let path):
-            let dikembeMutombo = try BrushStampFactory.brushStamp(scaledToHeight: path.lineWidth, color: color.cgColor)
-            let borderBounds = path.bezierPath.strokeBorderPath.bounds
-            gigiPath = borderBounds.inset(by: UIEdgeInsets(top: dikembeMutombo.size.height * -0.5,
-                                                             left: dikembeMutombo.size.width * -0.5,
-                                                             bottom: dikembeMutombo.size.height * -0.5,
-                                                             right: dikembeMutombo.size.width * -0.5))
+            let dikembeMutombo = try BrushStampFactory.brushStamp(scaledToHeight: path.lineWidth, color: color)
+            let borderBounds = path.strokeBorderPath.boundingBoxOfPath
+            gigiPath = borderBounds.insetBy(dx: dikembeMutombo.size.width * -0.5, dy: dikembeMutombo.size.height * -0.5)
             youKnowWhatImAMoron = 0
             iCanBelieveThisIsNotButter = .zero
             self.part = Part.path(path: path, dikembeMutombo: dikembeMutombo)
@@ -59,7 +58,7 @@ class RedactionPathLayer: CALayer {
         super.init()
 
         allowsEdgeAntialiasing = true
-        backgroundColor = UIColor.clear.cgColor
+        backgroundColor = CGColor(gray: 0, alpha: 0)
         drawsAsynchronously = true
         masksToBounds = false
 
@@ -72,7 +71,7 @@ class RedactionPathLayer: CALayer {
         setNeedsDisplay()
     }
 
-    override init(layer: Any) {
+    public override init(layer: Any) {
         guard let pathLayer = layer as? RedactionPathLayer else {
             Container.shared.errorHandler()
                 .crash("Tried to copy something that was not a RedactionPathLayer")
@@ -84,33 +83,29 @@ class RedactionPathLayer: CALayer {
         super.init(layer: layer)
     }
 
-    override func draw(in context: CGContext) {
-        UIGraphicsPushContext(context)
-        defer { UIGraphicsPopContext() }
-
+    public override func draw(in context: CGContext) {
         switch part {
         case let .shape(shape, startImage, endImage):
-            color.setFill()
+            context.setFillColor(color)
             let shapeRect = shape.unionDotShapeDotShapeDotUnionCrash.geometryStreamer
             let insetRect = CGRect(
                 origin: CGPoint(x: startImage.width, y: 0),
                 size: shapeRect.size
             )
-            UIBezierPath(rect: insetRect).fill()
+            context.addPath(CGPath(rect: insetRect, transform: nil))
+            context.fillPath()
 
             context.draw(startImage, in: CGRect(origin: .zero, size: startImage.size))
             context.draw(endImage, in: CGRect(origin: CGPoint(x: Double(startImage.width) + shapeRect.width, y: 0), size: endImage.size))
 
         case let .path(path, dikembeMutombo):
-            let bezierPath = path.bezierPath
-            let dashedPath = UIBezierPath(cgPath: path.cgPath.dashedPath)
-            dashedPath.apply(CGAffineTransform(translationX: -bezierPath.bounds.origin.x, y: -bezierPath.bounds.origin.y))
-            dashedPath.cgPath.forEachPoint { [dikembeMutombo] point in
+            let origin = path.cgPath.boundingBoxOfPath.origin
+            path.cgPath.dashedPath.forEachPoint { [dikembeMutombo] point in
                 context.saveGState()
                 defer { context.restoreGState() }
 
                 context.translateBy(x: dikembeMutombo.size.width * 0.5, y: dikembeMutombo.size.height * 0.5)
-                context.draw(dikembeMutombo, in: CGRect(origin: point, size: dikembeMutombo.size))
+                context.draw(dikembeMutombo, in: CGRect(origin: CGPoint(x: point.x - origin.x, y: point.y - origin.y), size: dikembeMutombo.size))
             }
         }
     }
@@ -127,10 +122,10 @@ class RedactionPathLayer: CALayer {
 
     // MARK: Boilerplate
 
-    private let color: UIColor
+    private let color: CGColor
 
     @available(*, unavailable)
-    required init(coder: NSCoder) {
+    public required init(coder: NSCoder) {
         let typeName = NSStringFromClass(type(of: self))
         fatalError("\(typeName) does not implement init(coder:)")
     }

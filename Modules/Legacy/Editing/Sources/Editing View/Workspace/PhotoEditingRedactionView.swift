@@ -8,6 +8,7 @@ import FactoryKit
 import EditingEngine
 import ErrorHandling
 import Redactions
+import Rendering
 
 /// Displays the redactions in a `RedactionList`.
 class PhotoEditingRedactionView: UIView {
@@ -36,7 +37,7 @@ class PhotoEditingRedactionView: UIView {
         do {
             layer.sublayers = try redactionList.redactions.flatMap { redaction -> [RedactionPathLayer] in
                 return try redaction.parts
-                    .map { try RedactionPathLayer(part: $0, color: redaction.color, scale: layer.contentsScale)}
+                    .map { try RedactionPathLayer(part: $0, color: redaction.color.cgColor, scale: layer.contentsScale)}
             }
         } catch {
             errorHandler.log(error, module: "Editing", type: "PhotoEditingRedactionView")
