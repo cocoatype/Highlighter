@@ -93,6 +93,10 @@ struct WordAccessibilityTests {
         }
     }
 
+    @Test func clicksGoToTheStrokeView() {
+        #expect(canvas.hitTest(CGPoint(x: 50, y: 175)) === canvas.strokeView)
+    }
+
     @available(macOS 14, *)
     @Test func pressingASlantedWordTwiceRemovesItsRedaction() throws {
         let recognizedText = RecognizedText(recognizedText: SlantedVisionText(), uuid: UUID())

@@ -31,6 +31,15 @@ final class StrokeView: NSView {
 
     override var isFlipped: Bool { true }
 
+    // MARK: Accessibility
+
+    /// The view that describes the image to VoiceOver, which only asks the frontmost view what's at a point.
+    weak var wordAccessibilityView: WordAccessibilityView?
+
+    override func accessibilityHitTest(_ point: NSPoint) -> Any? {
+        wordAccessibilityView?.accessibilityHitTest(point)
+    }
+
     // MARK: Mouse Handling
 
     override func mouseDown(with event: NSEvent) {

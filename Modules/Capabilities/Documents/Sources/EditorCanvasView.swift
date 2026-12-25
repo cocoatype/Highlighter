@@ -37,10 +37,12 @@ final class EditorCanvasView: NSView, EditingCanvas {
         addSubview(imageSpaceView)
         imageSpaceView.addOverlay(textOverlayView)
         imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
-        imageSpaceView.addOverlay(strokeView)
-        strokeView.onStroke = { [weak self] in self?.strokeDidEnd($0) }
         imageSpaceView.addOverlay(wordAccessibilityView)
         wordAccessibilityView.onActivate = { [weak self] in self?.activate($0, $1) }
+        // this needs to be in front to get the mouse events, so it passes VoiceOver on to the words underneath
+        strokeView.wordAccessibilityView = wordAccessibilityView
+        imageSpaceView.addOverlay(strokeView)
+        strokeView.onStroke = { [weak self] in self?.strokeDidEnd($0) }
     }
 
     // MARK: Tools
