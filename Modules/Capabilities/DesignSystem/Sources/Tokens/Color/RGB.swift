@@ -34,7 +34,7 @@ public struct RGB: Hashable, Sendable {
         self.init(hex: int)
     }
 
-    private init(
+    public init(
         red: Double,
         green: Double,
         blue: Double,
