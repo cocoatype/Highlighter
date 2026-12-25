@@ -27,7 +27,8 @@ public final class MacSeekViewController: NSTitlebarAccessoryViewController, NSS
         view.addSubview(stackView)
 
         let preferredWidth = stackView.widthAnchor.constraint(equalToConstant: 312)
-        preferredWidth.priority = .defaultHigh
+        // the bar gets narrower in a small window, rather than making the window bigger
+        preferredWidth.priority = .dragThatCannotResizeWindow
         NSLayoutConstraint.activate([
             preferredWidth,
             stackView.centerYAnchor.constraint(equalTo: view.centerYAnchor),

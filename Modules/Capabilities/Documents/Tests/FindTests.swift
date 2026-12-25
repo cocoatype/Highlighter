@@ -98,6 +98,32 @@ struct FindTests {
         #expect(canvas.seekOverlayView.redactions.isEmpty)
     }
 
+    // input methods for languages like Japanese mark text until the user has chosen what to insert
+    @Test func hidingFindWithMarkedTextDoesNotShowMatches() throws {
+        windowController.showFind(nil)
+        let fieldEditor = try #require(window.firstResponder as? NSTextView)
+        fieldEditor.setMarkedText(
+            "text",
+            selectedRange: NSRange(location: 4, length: 0),
+            replacementRange: NSRange(location: 0, length: 0)
+        )
+
+        windowController.hideFind(nil)
+
+        #expect(canvas.seekPreviewObservations.isEmpty)
+    }
+
+    @Test func showingFindDoesNotResizeSmallWindows() {
+        let size = NSSize(width: 200, height: 200)
+        window.setContentSize(size)
+        window.layoutIfNeeded()
+
+        windowController.showFind(nil)
+        window.layoutIfNeeded()
+
+        #expect(window.frame.width == size.width)
+    }
+
     // MARK: Helpers
 
     /// Replaces the search text.

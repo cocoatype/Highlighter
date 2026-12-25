@@ -31,9 +31,10 @@ final class FindController: MacSeekViewControllerDelegate {
 
     /// Hides the Find bar without redacting anything.
     func hide() {
-        seeker.cancel()
         seekViewController?.removeFromParent()
         seekViewController = nil
+        // this needs to be last, because removing the bar can commit text from an input method, which searches for it
+        seeker.cancel()
     }
 
     // MARK: MacSeekViewControllerDelegate
