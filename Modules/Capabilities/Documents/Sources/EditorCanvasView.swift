@@ -14,9 +14,9 @@ final class EditorCanvasView: NSView, EditingCanvas {
     let imageView = NSImageView()
     let textOverlayView = TextOverlayView()
 
-    /// - Parameter imageSize: The image's size in pixels, which is the space that observations are in.
-    init(image: NSImage?, imageSize: CGSize) {
-        self.imageSize = imageSize
+    /// - Parameter pixelSize: The image's size in pixels, which is the space that observations are in.
+    init(image: NSImage?, pixelSize: CGSize) {
+        self.pixelSize = pixelSize
         super.init(frame: .zero)
 
         imageView.image = image
@@ -30,10 +30,14 @@ final class EditorCanvasView: NSView, EditingCanvas {
         super.layout()
         imageView.frame = bounds
 
-        guard imageSize.width > 0, imageSize.height > 0, bounds.width > 0, bounds.height > 0 else { return }
+        // the image view fits the image's size in points, which has a different shape than its size in pixels if the
+        // image's horizontal and vertical resolutions are different
+        guard let imageSize = imageView.image?.size,
+              imageSize.width > 0, imageSize.height > 0, bounds.width > 0, bounds.height > 0
+        else { return }
         textOverlayView.frame = CGRect(origin: .zero, size: imageSize).fitting(rect: bounds)
         // the overlay always draws in image coordinates, and AppKit scales them to its frame
-        textOverlayView.setBoundsSize(imageSize)
+        textOverlayView.setBoundsSize(pixelSize)
     }
 
     // MARK: Text Observations
@@ -89,7 +93,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
     // MARK: Boilerplate
 
-    private let imageSize: CGSize
+    private let pixelSize: CGSize
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {

@@ -11,10 +11,10 @@ import Geometry
 /// The window controller for an editor window. Every editor window is made
 /// by an `ImageDocument`, which owns it. For now the window only shows the
 /// document's image and where its text is; editing is added later in #487.
-public final class EditorWindowController: NSWindowController {
+public final class EditorWindowController: NSWindowController, NSWindowDelegate {
     public init(image: NSImage?) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        let canvasView = EditorCanvasView(image: image, imageSize: cgImage?.size ?? .zero)
+        let canvasView = EditorCanvasView(image: image, pixelSize: cgImage?.size ?? .zero)
         textDetectionController = TextDetectionController(
             canvas: canvasView,
             autoRedactor: AutoRedactor(canvas: canvasView)
@@ -30,11 +30,17 @@ public final class EditorWindowController: NSWindowController {
         window.center()
 
         super.init(window: window)
+        window.delegate = self
         shouldCloseDocument = true
 
         if let cgImage {
             textDetectionController.detectText(in: DetectableImage(cgImage: cgImage))
         }
+    }
+
+    // `close()` isn't called when the user closes the window, but this always is
+    public func windowWillClose(_ notification: Notification) {
+        textDetectionController.cancelDetection()
     }
 
     private let textDetectionController: TextDetectionController
