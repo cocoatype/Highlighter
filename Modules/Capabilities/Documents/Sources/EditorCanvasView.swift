@@ -4,20 +4,26 @@
 #if os(macOS)
 import AppKit
 
+import FactoryKit
+
 import DesignSystem
 import EditingEngine
 import Geometry
+import Logging
 import Observations
+import Tools
 
 /// Shows the document's image, scaled to fit, with the overlay for its text and its redactions on top.
 final class EditorCanvasView: NSView, EditingCanvas {
     let imageView = NSImageView()
     let imageSpaceView: ImageSpaceView
     let textOverlayView = TextOverlayView()
+    let strokeView = StrokeView()
 
     /// - Parameter pixelSize: The image's size in pixels, which is the space that observations are in.
     init(image: NSImage?, pixelSize: CGSize, redactionList: RedactionList) {
         imageSpaceView = ImageSpaceView(pixelSize: pixelSize)
+        self.redactionList = redactionList
         super.init(frame: .zero)
 
         imageView.image = image
@@ -27,6 +33,15 @@ final class EditorCanvasView: NSView, EditingCanvas {
         addSubview(imageSpaceView)
         imageSpaceView.addOverlay(textOverlayView)
         imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
+        imageSpaceView.addOverlay(strokeView)
+        strokeView.onStroke = { [weak self] in self?.strokeDidEnd($0) }
+    }
+
+    // MARK: Tools
+
+    /// What drags do. This starts as the only tool that works so far.
+    var highlighterTool = HighlighterTool.manual {
+        didSet { strokeView.highlighterTool = highlighterTool }
     }
 
     override func layout() {
@@ -70,8 +85,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
         overlayTask?.cancel()
         guard textObservations != nil, recognizedTextObservations != nil else { return }
-        let previewRedactionGenerator = PreviewRedactionGenerator(rgb: color)
-        overlayTask = Task { [weak self] in
+        overlayTask = Task { [weak self, previewRedactionGenerator] in
             let redactions = await previewRedactionGenerator.fullTextRedactions(
                 detectedCharacterObservations: detectedCharacterObservations,
                 recognizedCharacterObservations: recognizedCharacterObservations
@@ -83,19 +97,25 @@ final class EditorCanvasView: NSView, EditingCanvas {
         }
     }
 
+    private let previewRedactionGenerator = PreviewRedactionGenerator(rgb: RGB(hex: 0x000000))
     private let redactableObservationUpdater = RedactableObservationUpdater()
     private(set) var overlayTask: Task<Void, Never>?
 
     // MARK: Redacting
 
-    /// The color of new redactions, and of previews of what can be redacted.
-    var color = RGB(hex: 0x000000)
+    /// The color of new redactions.
+    var color = RGB(hex: 0x000000) {
+        didSet { strokeView.strokeColor = NSColor(color) }
+    }
 
     // Auto-redactions are applied in #655.
     func redact(_ observations: [any TextObservation], joinSiblings: Bool) {}
     func unredact(_ observation: any TextObservation) {}
 
     // MARK: Boilerplate
+
+    @Injected(\.logger) var logger
+    let redactionList: RedactionList
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {

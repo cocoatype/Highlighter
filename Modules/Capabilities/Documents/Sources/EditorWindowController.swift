@@ -4,17 +4,20 @@
 #if os(macOS)
 import AppKit
 
+import DesignSystem
 import Detections
 import EditingEngine
 import Geometry
+import Tools
 
 /// The window controller for an editor window. Every editor window is made
 /// by an `ImageDocument`, which owns it. For now the window only shows the
-/// document's image, its redactions and where its text is; editing is added later in #487.
+/// document's image, its redactions and where its text is, and draws new redactions; more
+/// editing is added later in #487.
 public final class EditorWindowController: NSWindowController, NSWindowDelegate {
     public init(image: NSImage?, redactionList: RedactionList) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        let canvasView = EditorCanvasView(
+        canvasView = EditorCanvasView(
             image: image,
             pixelSize: cgImage?.size ?? .zero,
             redactionList: redactionList
@@ -47,6 +50,23 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         textDetectionController.cancelDetection()
     }
 
+    // MARK: Tools
+
+    /// What drags on the image do.
+    public var highlighterTool: HighlighterTool {
+        get { canvasView.highlighterTool }
+        set { canvasView.highlighterTool = newValue }
+    }
+
+    /// The color of new redactions.
+    public var color: RGB {
+        get { canvasView.color }
+        set { canvasView.color = newValue }
+    }
+
+    // MARK: Boilerplate
+
+    private let canvasView: EditorCanvasView
     private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)
