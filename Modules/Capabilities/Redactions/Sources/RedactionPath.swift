@@ -46,6 +46,45 @@ public struct RedactionPath: Equatable, Sendable {
         self.usesEvenOddFillRule = usesEvenOddFillRule
     }
 
+    public init(
+        cgPath: CGPath,
+        lineWidth: CGFloat,
+        lineCapStyle: CGLineCap,
+        lineJoinStyle: CGLineJoin,
+        miterLimit: CGFloat,
+        flatness: CGFloat,
+        usesEvenOddFillRule: Bool,
+    ) {
+        var elements = [Element]()
+        cgPath.applyWithBlock { elementPointer in
+            let element = elementPointer.pointee
+            switch element.type {
+            case .moveToPoint:
+                elements.append(.move(to: element.points[0]))
+            case .addLineToPoint:
+                elements.append(.line(to: element.points[0]))
+            case .addQuadCurveToPoint:
+                elements.append(.quadCurve(to: element.points[1], control: element.points[0]))
+            case .addCurveToPoint:
+                elements.append(.curve(to: element.points[2], control1: element.points[0], control2: element.points[1]))
+            case .closeSubpath:
+                elements.append(.closeSubpath)
+            @unknown default:
+                break
+            }
+        }
+
+        self.init(
+            elements: elements,
+            lineWidth: lineWidth,
+            lineCapStyle: lineCapStyle,
+            lineJoinStyle: lineJoinStyle,
+            miterLimit: miterLimit,
+            flatness: flatness,
+            usesEvenOddFillRule: usesEvenOddFillRule,
+        )
+    }
+
     /// A new `CGPath` with this path's geometry.
     public var cgPath: CGPath {
         let path = CGMutablePath()
@@ -77,27 +116,8 @@ public struct RedactionPath: Equatable, Sendable {
 
     #if canImport(UIKit)
     public init(_ bezierPath: UIBezierPath) {
-        var elements = [Element]()
-        bezierPath.cgPath.applyWithBlock { elementPointer in
-            let element = elementPointer.pointee
-            switch element.type {
-            case .moveToPoint:
-                elements.append(.move(to: element.points[0]))
-            case .addLineToPoint:
-                elements.append(.line(to: element.points[0]))
-            case .addQuadCurveToPoint:
-                elements.append(.quadCurve(to: element.points[1], control: element.points[0]))
-            case .addCurveToPoint:
-                elements.append(.curve(to: element.points[2], control1: element.points[0], control2: element.points[1]))
-            case .closeSubpath:
-                elements.append(.closeSubpath)
-            @unknown default:
-                break
-            }
-        }
-
         self.init(
-            elements: elements,
+            cgPath: bezierPath.cgPath,
             lineWidth: bezierPath.lineWidth,
             lineCapStyle: bezierPath.lineCapStyle,
             lineJoinStyle: bezierPath.lineJoinStyle,
