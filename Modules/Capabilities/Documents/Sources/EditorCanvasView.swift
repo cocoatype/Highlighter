@@ -30,6 +30,11 @@ final class EditorCanvasView: NSView, EditingCanvas {
         imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
     }
 
+    /// The color of new redactions.
+    var color = RGB(hex: 0x000000)
+
+    // MARK: Layout
+
     override func layout() {
         super.layout()
         imageView.frame = bounds
@@ -87,14 +92,9 @@ final class EditorCanvasView: NSView, EditingCanvas {
     private let redactableObservationUpdater = RedactableObservationUpdater()
     private(set) var overlayTask: Task<Void, Never>?
 
-    // MARK: Redacting
-
-    /// The color of new redactions.
-    var color = RGB(hex: 0x000000)
+    // MARK: Boilerplate
 
     let redactionList: RedactionList
-
-    // MARK: Boilerplate
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
