@@ -3,15 +3,22 @@
 
 #if os(macOS)
 import AppKit
+import UniformTypeIdentifiers
 
+import FactoryKit
+
+import Defaults
 import EditingEngine
+import Exporting
+import Logging
 import Redactions
 
 /// The document behind each editor window in the native AppKit app.
 ///
-/// A document is the source image only: it reads a PNG, JPEG, or HEIC file,
-/// and saving (#626) will write the flattened, redacted image back to that
-/// file, so original pixels never end up in a saved file. Autosave, drafts,
+/// Saving writes the flattened, redacted image, without the original file's
+/// metadata or thumbnails, so original pixels never end up in a saved file. Like
+/// the Catalyst app, it writes PNGs and JPEGs; images in other formats are saved
+/// as a new file instead. Autosave, drafts,
 /// and versions are all turned off, so unredacted data is never written
 /// anywhere it could be recovered, and closing an edited document asks the
 /// user to save.
@@ -55,7 +62,7 @@ public final class ImageDocument: NSDocument {
         addWindowController(EditorWindowController(image: image, redactionList: redactionList))
     }
 
-    // MARK: Reading and writing
+    // MARK: Reading
 
     // Reading always happens on the main thread, which `read(from:ofType:)`
     // relies on.
@@ -76,11 +83,96 @@ public final class ImageDocument: NSDocument {
         }
     }
 
-    override public func data(ofType typeName: String) throws -> Data {
-        // Writing the flattened image is added with saving in #626. Until
-        // then, fail with an error that NSDocument presents, rather than
-        // silently not writing the file (#495).
-        throw CocoaError(.featureUnsupported)
+    // MARK: Saving
+
+    override public func writableTypes(for saveOperation: NSDocument.SaveOperationType) -> [String] {
+        [UTType.png.identifier, UTType.jpeg.identifier]
     }
+
+    /// Whether the document's format is one that can be written. If not, saving asks for a new file, because NSDocument
+    /// would otherwise write to the original one.
+    var isFileTypeWritable: Bool {
+        guard let fileType else { return true }
+        return writableTypes(for: .saveOperation).contains(fileType)
+    }
+
+    override public func save(
+        withDelegate delegate: Any?,
+        didSave didSaveSelector: Selector?,
+        contextInfo: UnsafeMutableRawPointer?
+    ) {
+        guard isFileTypeWritable else {
+            return runModalSavePanel(
+                for: .saveAsOperation,
+                delegate: delegate,
+                didSave: didSaveSelector,
+                contextInfo: contextInfo
+            )
+        }
+
+        super.save(withDelegate: delegate, didSave: didSaveSelector, contextInfo: contextInfo)
+    }
+
+    override public func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        // NSDocument disables Save for these, but here it asks for a new file
+        if item.action == #selector(save(_:)), isFileTypeWritable == false { return true }
+        return super.validateUserInterfaceItem(item)
+    }
+
+    // Rendering is asynchronous, but NSDocument asks for the data synchronously, so it has to be ready beforehand.
+    override public func save(
+        to url: URL,
+        ofType typeName: String,
+        for saveOperation: NSDocument.SaveOperationType
+    ) async throws {
+        redactedData = try await makeRedactedData(ofType: typeName)
+        defer { redactedData = nil }
+        try await super.save(to: url, ofType: typeName, for: saveOperation)
+
+        didExportImage()
+        ActivationRecorder().record(.firstExport(style: saveOperation == .saveOperation ? .inPlace : .copy))
+    }
+
+    override public func data(ofType typeName: String) throws -> Data {
+        try MainActor.assumeIsolated {
+            guard let redactedData else { throw CocoaError(.fileWriteUnknown) }
+            return redactedData
+        }
+    }
+
+    private func makeRedactedData(ofType typeName: String) async throws -> Data {
+        guard let type = UTType(typeName), writableTypes(for: .saveOperation).contains(typeName) else {
+            throw CocoaError(.featureUnsupported)
+        }
+
+        while true {
+            guard let exportingPreparer else { throw CocoaError(.fileWriteUnknown) }
+            let renderedRedactions = redactions
+            let data = try await exportingPreparer.data(as: type)
+            // saving clears the edited state, so it has to include any changes made while rendering
+            if redactions == renderedRedactions { return data }
+        }
+    }
+
+    // MARK: Exporting
+
+    /// Prepares the image to be exported with its current redactions, or `nil` if there's no image.
+    public var exportingPreparer: ExportingPreparer? {
+        // this image is already upright, and has all of the file's pixels
+        guard let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        return ExportingPreparer(image: cgImage, orientation: .up, scale: 1, asset: nil, redactions: redactions)
+    }
+
+    /// Counts an export toward the ratings prompt and paywall. Call this after the image was successfully exported.
+    public func didExportImage() {
+        defaults.set(defaults.value(for: Keys.numberOfSaves) + 1, for: Keys.numberOfSaves)
+        // The ratings prompt will be shown from here (#632). A save isn't finished until this returns, so don't make
+        // it wait for the prompt.
+    }
+
+    // MARK: Boilerplate
+
+    @Injected(\.defaults) private var defaults
+    private var redactedData: Data?
 }
 #endif
