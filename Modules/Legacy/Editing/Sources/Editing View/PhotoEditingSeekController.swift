@@ -34,6 +34,7 @@ final class PhotoEditingSeekController: PhotoEditingChainedResponder, UIPopoverP
 
     @objc func startSeeking(_ sender: Any) {
         isSeeking = true
+        seeker.start()
 
         #if targetEnvironment(macCatalyst)
         editingViewController?.present(DesktopSeekViewController(), animated: true, completion: nil)
