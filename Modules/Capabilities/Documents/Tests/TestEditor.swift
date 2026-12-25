@@ -51,26 +51,42 @@ struct TestEditor {
     func drag(_ points: [CGPoint]) {
         guard let start = points.first, let end = points.last else { return }
         mouseDown(at: start)
-        points.dropFirst().forEach(mouseDragged)
+        points.dropFirst().forEach(mouseDragged(to:))
         mouseUp(at: end)
     }
 
     func mouseDown(at point: CGPoint) {
-        canvas.strokeView.mouseDown(with: event(.leftMouseDown, at: point))
+        mouseDown(atWindowPoint: windowPoint(of: point))
     }
 
     func mouseDragged(to point: CGPoint) {
-        canvas.strokeView.mouseDragged(with: event(.leftMouseDragged, at: point))
+        mouseDragged(toWindowPoint: windowPoint(of: point))
     }
 
     func mouseUp(at point: CGPoint) {
+        mouseUp(atWindowPoint: windowPoint(of: point))
+    }
+
+    private func windowPoint(of imagePoint: CGPoint) -> CGPoint {
+        canvas.imageSpaceView.convert(imagePoint, to: nil)
+    }
+
+    func mouseDown(atWindowPoint point: CGPoint) {
+        canvas.strokeView.mouseDown(with: event(.leftMouseDown, at: point))
+    }
+
+    func mouseDragged(toWindowPoint point: CGPoint) {
+        canvas.strokeView.mouseDragged(with: event(.leftMouseDragged, at: point))
+    }
+
+    func mouseUp(atWindowPoint point: CGPoint) {
         canvas.strokeView.mouseUp(with: event(.leftMouseUp, at: point))
     }
 
     private func event(_ type: NSEvent.EventType, at point: CGPoint) -> NSEvent {
         guard let event = NSEvent.mouseEvent(
             with: type,
-            location: canvas.imageSpaceView.convert(point, to: nil),
+            location: point,
             modifierFlags: [],
             timestamp: 0,
             windowNumber: window.windowNumber,

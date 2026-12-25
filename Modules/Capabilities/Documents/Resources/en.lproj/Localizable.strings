@@ -12,3 +12,12 @@
 
 // Menu item for the eraser tool
 "ToolPickerItem.eraserToolItem" = "Eraser";
+
+// Label for the toolbar item that zooms in
+"ZoomInItem.label" = "Zoom In";
+
+// Label for the group of toolbar items that zoom in and out
+"ZoomItemGroup.label" = "Zoom";
+
+// Label for the toolbar item that zooms out
+"ZoomOutItem.label" = "Zoom Out";

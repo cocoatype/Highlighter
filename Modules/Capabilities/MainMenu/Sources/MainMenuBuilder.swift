@@ -106,7 +106,16 @@ public enum MainMenuBuilder {
     }
 
     private static func viewMenu() -> NSMenu {
-        menu(Strings.MainMenuBuilder.viewMenuTitle, items: [
+        // Command-+ needs the Shift key on many keyboards, so make Command-= do the same thing.
+        let zoomInWithoutShiftItem = item(
+            Strings.MainMenuBuilder.zoomInItemTitle,
+            #selector((any ZoomMenuActions).zoomIn(_:)),
+            "="
+        )
+        zoomInWithoutShiftItem.isHidden = true
+        zoomInWithoutShiftItem.allowsKeyEquivalentWhenHidden = true
+
+        return menu(Strings.MainMenuBuilder.viewMenuTitle, items: [
             item(
                 Strings.MainMenuBuilder.showToolbarItemTitle,
                 #selector(NSWindow.toggleToolbarShown(_:)),
@@ -117,6 +126,11 @@ public enum MainMenuBuilder {
                 Strings.MainMenuBuilder.customizeToolbarItemTitle,
                 #selector(NSWindow.runToolbarCustomizationPalette(_:))
             ),
+            .separator(),
+            item(Strings.MainMenuBuilder.zoomInItemTitle, #selector((any ZoomMenuActions).zoomIn(_:)), "+"),
+            zoomInWithoutShiftItem,
+            item(Strings.MainMenuBuilder.zoomOutItemTitle, #selector((any ZoomMenuActions).zoomOut(_:)), "-"),
+            item(Strings.MainMenuBuilder.zoomToFitItemTitle, #selector((any ZoomMenuActions).zoomToFit(_:)), "9"),
             .separator(),
             item(
                 Strings.MainMenuBuilder.enterFullScreenItemTitle,
