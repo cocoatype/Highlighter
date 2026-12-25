@@ -24,17 +24,12 @@ public class EditingUserActivity: NSUserActivity {
         let imageBookmarkData = (userActivity.userInfo?[EditingUserActivity.imageBookmarkDataKey] as? Data)
         let imageData = (userActivity.userInfo?[EditingUserActivity.imageDataKey] as? Data)
 
-        // Saved redactions are archives of UIKit types, which native macOS can't write, or read until #591.
-        #if canImport(UIKit)
         let redactionsData = (userActivity.userInfo?[EditingUserActivity.redactionsKey2] as? [Data])
         let currentRedactions = redactionsData?.compactMap(RedactionSerializer.redaction(from:))
 
         let legacyRedactionsData = (userActivity.userInfo?[EditingUserActivity.redactionsKey] as? [[Data]])
         let legacyRedactions = legacyRedactionsData?.compactMap(RedactionSerializer.redaction(fromLegacyData:))
         let redactions = currentRedactions ?? legacyRedactions
-        #else
-        let redactions: [Redaction]? = nil
-        #endif
 
         self.init(assetLocalIdentifier: assetLocalIdentifier, imageBookmarkData: imageBookmarkData, imageData: imageData, redactions: redactions)
         title = userActivity.title
@@ -50,7 +45,7 @@ public class EditingUserActivity: NSUserActivity {
         userInfo[EditingUserActivity.assetLocalIdentifierKey] = assetLocalIdentifier
         userInfo[EditingUserActivity.imageBookmarkDataKey] = imageBookmarkData
         userInfo[EditingUserActivity.imageDataKey] = imageData
-        #if canImport(UIKit)
+        #if canImport(UIKit) // saved redactions are archives of UIKit types, which native macOS can only read
         userInfo[EditingUserActivity.redactionsKey2] = redactions?.map(RedactionSerializer.dataRepresentation(of:))
         #endif
 
