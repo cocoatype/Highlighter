@@ -31,10 +31,7 @@ struct EditorCanvasViewTextStrokeTests {
         Container.shared.logger.register { StubLogger() }
 
         editor = TestEditor()
-        let image = try DetectableImage.blank(width: 400, height: 200)
-        editor.canvas.textObservations = []
-        editor.canvas.recognizedTextObservations = try await StubTextDetector().recognizeText(in: image)
-        await editor.canvas.redactableCharacterObservationsUpdated()
+        try await Self.recognizeText(in: editor)
     }
 
     // MARK: Magic Highlighter
@@ -68,6 +65,33 @@ struct EditorCanvasViewTextStrokeTests {
         editor.drag(points)
 
         #expect(redactedAreas == [Self.wordBounds])
+    }
+
+    @Test func doubleClickingAWordRedactsItOnce() {
+        editor.drag([CGPoint(x: 20, y: 110)])
+        editor.drag([CGPoint(x: 20, y: 110)])
+
+        #expect(redactedAreas == [Self.wordBounds])
+    }
+
+    @Test func clickingAWordAgainInAnotherColorRedactsItInThatColor() {
+        editor.drag([CGPoint(x: 20, y: 110)])
+        editor.canvas.color = RGB(hex: 0x336699)
+        editor.drag([CGPoint(x: 20, y: 110)])
+
+        #expect(editor.redactionList.redactions.map(\.rgb) == [RGB(hex: 0x000000), RGB(hex: 0x336699)])
+    }
+
+    // moving 4 pixels in the image is a drag at full size, but only 2 points on screen at half size
+    @Test func clicksCanMoveTheSameDistanceOnScreenAtAnyScale() async throws {
+        let click = [CGPoint(x: 20, y: 110), CGPoint(x: 20, y: 114)]
+        editor.drag(click)
+        #expect(editor.redactionList.redactions.isEmpty)
+
+        let smallEditor = TestEditor(canvasSize: CGSize(width: 200, height: 100))
+        try await Self.recognizeText(in: smallEditor)
+        smallEditor.drag(click)
+        #expect(smallEditor.redactionList.redactions.count == 1)
     }
 
     @Test func clickingAwayFromTextDoesNotRedactAnything() {
@@ -111,6 +135,13 @@ struct EditorCanvasViewTextStrokeTests {
     }
 
     // MARK: Helpers
+
+    private static func recognizeText(in editor: TestEditor) async throws {
+        let image = try DetectableImage.blank(width: 400, height: 200)
+        editor.canvas.textObservations = []
+        editor.canvas.recognizedTextObservations = try await StubTextDetector().recognizeText(in: image)
+        await editor.canvas.redactableCharacterObservationsUpdated()
+    }
 
     private var redactedAreas: [CGRect] {
         editor.redactionList.redactions.flatMap(\.parts).compactMap { part in

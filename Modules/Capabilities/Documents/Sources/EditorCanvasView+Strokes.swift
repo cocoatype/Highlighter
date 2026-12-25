@@ -27,21 +27,31 @@ extension EditorCanvasView {
     }
 
     private func redactText(coveredBy strokePath: RedactionPath) {
-        let redaction = if highlighterTool == .magic, let clickLocation = clickLocation(of: strokePath) {
-            Redaction(redactableCharacterObservations.filter { $0.path.contains(clickLocation) }, rgb: color)
-        } else {
-            StrokeRedactionGenerator(tool: highlighterTool, rgb: color)
-                .redaction(for: strokePath, characterObservations: redactableCharacterObservations)
+        if highlighterTool == .magic, let clickLocation = clickLocation(of: strokePath) {
+            return redactText(at: clickLocation)
         }
 
-        guard let redaction else { return }
+        guard let redaction = StrokeRedactionGenerator(tool: highlighterTool, rgb: color)
+            .redaction(for: strokePath, characterObservations: redactableCharacterObservations)
+        else { return }
+        redactionList.add(redaction)
+    }
+
+    // This is deliberately different from Catalyst, where a click that doesn't move redacts nothing. It's here rather
+    // than in `StrokeRedactionGenerator` so that the other apps don't change.
+    private func redactText(at location: CGPoint) {
+        let clickedObservations = redactableCharacterObservations.filter { $0.path.contains(location) }
+        // the second click of a double-click would otherwise add the same redaction again
+        guard let redaction = Redaction(clickedObservations, rgb: color),
+              redactionList.redactions.contains(redaction) == false
+        else { return }
         redactionList.add(redaction)
     }
 
     /// Where a click was, or `nil` if the stroke is a drag. The mouse can move slightly during a click.
     private func clickLocation(of strokePath: RedactionPath) -> CGPoint? {
         let bounds = strokePath.cgPath.boundingBoxOfPath
-        // strokes are always the same width on screen, so this is the same distance on screen at any scale
+        // strokes are 10 points wide on screen at any scale, so this is always 3 points
         let clickSize = strokePath.lineWidth * 0.3
         guard bounds.width <= clickSize, bounds.height <= clickSize else { return nil }
         return bounds.center
