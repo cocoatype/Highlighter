@@ -26,6 +26,7 @@ public enum Shortcuts {
             .target(AppNavigation.target),
             .target(Defaults.doublesTarget),
             .target(Defaults.target),
+            .target(DesignSystem.target),
             .target(Detections.target),
             .target(Logging.target),
             .target(Logging.doublesTarget),
