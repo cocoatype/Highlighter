@@ -33,12 +33,14 @@ struct PhotoEditingWorkspaceViewEraserTests {
     }
 
     private func redaction(x: Double) -> Redaction {
-        Redaction(color: .black, parts: [.shape(Shape(
-            bottomLeft: CGPoint(x: x, y: 120),
-            bottomRight: CGPoint(x: x + 20, y: 120),
-            topLeft: CGPoint(x: x, y: 100),
-            topRight: CGPoint(x: x + 20, y: 100)
-        ))])
+        Redaction(color: .black, parts: [
+            .shape(Shape(
+                bottomLeft: CGPoint(x: x, y: 120),
+                bottomRight: CGPoint(x: x + 20, y: 120),
+                topLeft: CGPoint(x: x, y: 100),
+                topRight: CGPoint(x: x + 20, y: 100)
+            )),
+        ])
     }
 }
 

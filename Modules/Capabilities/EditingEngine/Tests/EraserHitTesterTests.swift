@@ -76,12 +76,14 @@ struct EraserHitTesterTests {
 
     /// A rectangle from (100, 100) to (300, 180).
     private var shape: Redaction {
-        Redaction(rgb: rgb, parts: [.shape(Shape(
-            bottomLeft: CGPoint(x: 100, y: 180),
-            bottomRight: CGPoint(x: 300, y: 180),
-            topLeft: CGPoint(x: 100, y: 100),
-            topRight: CGPoint(x: 300, y: 100)
-        ))])
+        Redaction(rgb: rgb, parts: [
+            .shape(Shape(
+                bottomLeft: CGPoint(x: 100, y: 180),
+                bottomRight: CGPoint(x: 300, y: 180),
+                topLeft: CGPoint(x: 100, y: 100),
+                topRight: CGPoint(x: 300, y: 100)
+            )),
+        ])
     }
 
     /// A stroke that covers (100, 295) to (300, 305).
