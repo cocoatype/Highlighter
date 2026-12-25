@@ -9,11 +9,11 @@ import FactoryTesting
 
 import EditingEngineDoubles
 import Geometry
-import Logging
 import LoggingDoubles
 import Observations
 
 @testable import EditingEngine
+@testable import Logging
 
 @MainActor @Suite(.container)
 struct SeekerTests {
@@ -73,19 +73,6 @@ struct SeekerTests {
         #expect(canvas.redactCalls.flatMap(\.observations).isEmpty)
     }
 
-    @Test @available(iOS 18.0, macOS 15.0, *)
-    func finishingLogsEvent() {
-        let logger = SpyLogger()
-        Container.shared.logger.register { logger }
-        let seeker = Seeker(canvas: canvas)
-
-        seeker.seek("secret")
-        #expect(logger.loggedEvents.isEmpty)
-
-        _ = seeker.finish()
-        #expect(logger.loggedEvents.map(\.name) == ["PhotoEditingViewController.finishSeeking"])
-    }
-
     // MARK: Canceling
 
     @Test func cancelingClearsPreviewWithoutRedacting() {
@@ -97,7 +84,67 @@ struct SeekerTests {
         #expect(canvas.redactCalls.isEmpty)
     }
 
+    // MARK: Telemetry
+
+    @Test @available(iOS 18.0, macOS 15.0, *)
+    func startingLogsEventOncePerSearch() {
+        let (seeker, logger) = loggingSeeker()
+
+        seeker.start()
+        seeker.start()
+
+        #expect(logger.loggedEvents.map(\.name) == ["PhotoEditingViewController.startSeeking"])
+    }
+
+    @Test(arguments: [("secret", "1"), ("missing", "0")]) @available(iOS 18.0, macOS 15.0, *)
+    func finishingLogsMatchCountWithoutCanceling(query: String, matchCount: String) {
+        let (seeker, logger) = loggingSeeker()
+
+        seeker.start()
+        seeker.seek(query)
+        _ = seeker.finish()
+        // the presenter cleans up by canceling, even after a finish
+        seeker.cancel()
+
+        #expect(logger.loggedEvents.map(\.name) == [
+            "PhotoEditingViewController.startSeeking",
+            "PhotoEditingViewController.finishSeeking",
+        ])
+        #expect(logger.loggedEvents.last?.info == ["matchCount": matchCount])
+    }
+
+    @Test @available(iOS 18.0, macOS 15.0, *)
+    func cancelingLogsEventOncePerSearch() {
+        let (seeker, logger) = loggingSeeker()
+
+        seeker.start()
+        seeker.seek("secret")
+        seeker.cancel()
+        seeker.cancel()
+
+        #expect(logger.loggedEvents.map(\.name) == [
+            "PhotoEditingViewController.startSeeking",
+            "PhotoEditingViewController.cancelSeeking",
+        ])
+    }
+
+    @Test @available(iOS 18.0, macOS 15.0, *)
+    func cancelingWithoutSearchLogsNothing() {
+        let (seeker, logger) = loggingSeeker()
+
+        seeker.cancel()
+
+        #expect(logger.loggedEvents.isEmpty)
+    }
+
     // MARK: Helpers
+
+    @available(iOS 18.0, macOS 15.0, *)
+    private func loggingSeeker() -> (Seeker, SpyLogger) {
+        let logger = SpyLogger()
+        Container.shared.logger.register { logger }
+        return (Seeker(canvas: canvas), logger)
+    }
 
     private static func observation(for word: String) -> CharacterObservation {
         CharacterObservation(

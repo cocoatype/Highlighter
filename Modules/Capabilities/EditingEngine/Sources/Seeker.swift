@@ -17,6 +17,13 @@ public final class Seeker {
         self.canvas = canvas
     }
 
+    /// Starts a search. Call this when the search is presented.
+    public func start() {
+        guard isSeeking == false else { return }
+        isSeeking = true
+        logger.log(Event(name: "PhotoEditingViewController.startSeeking"))
+    }
+
     /// Previews the text that matches a search, replacing any existing preview.
     public func seek(_ text: String) {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -27,18 +34,28 @@ public final class Seeker {
     ///
     /// - Returns: Whether there was anything to redact.
     public func finish() -> Bool {
-        // named for the view controller that first logged this event; changing it would split the existing data
-        logger.log(Event(name: "PhotoEditingViewController.finishSeeking"))
-
         let matches = canvas.seekPreviewObservations
+
+        // named for the view controller that first logged this event; changing it would split the existing data
+        logger.log(Event(
+            name: "PhotoEditingViewController.finishSeeking",
+            info: ["matchCount": String(matches.count)]
+        ))
+
         canvas.redact(matches, joinSiblings: false)
+        isSeeking = false
         cancel()
 
         return matches.isEmpty == false
     }
 
-    /// Clears the preview without redacting anything.
+    /// Clears the preview without redacting anything. Safe to call when there's no search in progress.
     public func cancel() {
+        if isSeeking {
+            isSeeking = false
+            logger.log(Event(name: "PhotoEditingViewController.cancelSeeking"))
+        }
+
         canvas.seekPreviewObservations = []
     }
 
@@ -46,4 +63,5 @@ public final class Seeker {
 
     @Injected(\.logger) private var logger
     private let canvas: any SeekCanvas
+    private var isSeeking = false
 }
