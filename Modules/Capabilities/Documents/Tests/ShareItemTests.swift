@@ -84,7 +84,15 @@ struct ShareItemTests {
         document.makeWindowControllers()
         let item = try shareItem(for: document)
 
-        #expect(item.items(for: item).isEmpty)
+        #expect(item.delegate?.items(for: item).isEmpty == true)
+    }
+
+    // the item passes messages from its picker on to its delegate, so clicking it hangs if that's the item itself
+    @Test func theItemIsNotItsOwnDelegate() throws {
+        let item = try shareItem(for: makeDocument(type: .png))
+
+        #expect(item.delegate != nil)
+        #expect(item.delegate !== item)
     }
 
     // MARK: Counting
@@ -93,9 +101,9 @@ struct ShareItemTests {
         let document = try makeDocument(type: .png)
         let item = try shareItem(for: document)
         let picker = NSSharingServicePicker(items: [])
-        let delegate = try #require(item.sharingServicePicker(picker, delegateFor: service))
+        let delegate = try #require(item.delegate?.sharingServicePicker?(picker, delegateFor: service))
 
-        _ = item.items(for: item)
+        _ = item.delegate?.items(for: item)
         delegate.sharingService?(service, willShareItems: [])
         delegate.sharingService?(service, didFailToShareItems: [], error: CocoaError(.userCancelled))
         #expect(defaults.value(for: Keys.numberOfSaves) == 0)
@@ -149,7 +157,7 @@ struct ShareItemTests {
 
     private func sharedItemProvider(from document: ImageDocument) throws -> NSItemProvider {
         let item = try shareItem(for: document)
-        let items = item.items(for: item)
+        let items = try #require(item.delegate?.items(for: item))
         #expect(items.count == 1)
         return try #require(items.first as? NSItemProvider)
     }
