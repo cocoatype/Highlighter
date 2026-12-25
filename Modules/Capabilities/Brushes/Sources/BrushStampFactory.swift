@@ -13,10 +13,10 @@ public enum BrushStampFactory {
     public static func brushImages(for shape: Shape, color: CGColor, scale: CGFloat) throws -> (CGImage, CGImage) {
         let height = shape.unionDotShapeDotShapeDotUnionCrash.geometryStreamer.height
 
-        guard let startMask = BrushMask(named: "Brush Start", in: .module)
+        guard let startMask = BrushMask(named: "Brush Start", in: .module, scale: Container.shared.brushScale())
         else { Container.shared.errorHandler().crash("Unable to load brush start image") }
 
-        guard let endMask = BrushMask(named: "Brush End", in: .module)
+        guard let endMask = BrushMask(named: "Brush End", in: .module, scale: Container.shared.brushScale())
         else { Container.shared.errorHandler().crash("Unable to load brush end image") }
 
         guard let startImage = brushImage(from: startMask, scaledToHeight: height, color: color, scale: scale),
@@ -33,7 +33,7 @@ public enum BrushStampFactory {
     }
 
     public static func brushStamp(scaledToHeight height: CGFloat, color: CGColor) throws -> CGImage {
-        guard let stampMask = BrushMask(named: "Brush", in: .module)
+        guard let stampMask = BrushMask(named: "Brush", in: .module, scale: Container.shared.brushScale())
         else { Container.shared.errorHandler().crash("Unable to load brush stamp image") }
 
         guard let stampImage = tintedImage(from: stampMask, scaledToHeight: height, color: color, scale: Container.shared.brushScale(), roundsSizeDown: false)
@@ -47,7 +47,7 @@ public enum BrushStampFactory {
     ///
     /// The stamp is translucent here too, so anything that needs to be hidden has to be covered separately.
     public static func brushStampCore(scaledToHeight height: CGFloat) -> CGRect {
-        guard let stampMask = BrushMask(named: "Brush", in: .module)
+        guard let stampMask = BrushMask(named: "Brush", in: .module, scale: Container.shared.brushScale())
         else { Container.shared.errorHandler().crash("Unable to load brush stamp image") }
 
         let scale = Container.shared.brushScale()
