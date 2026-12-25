@@ -2,9 +2,6 @@
 //  Copyright © 2022 Cocoatype, LLC. All rights reserved.
 
 import AppIntents
-import UIKit
-import UniformTypeIdentifiers
-import Vision
 import Testing
 
 import Detections
@@ -21,7 +18,7 @@ struct ShortcutRedactorTests {
             detector: StubTextDetector(recognizedStrings: ["hello", "world"]),
             exporter: exporter
         )
-        let imageData = try #require(UIImage(systemName: "bolt")?.pngData())
+        let imageData = try SampleImage.data()
         let file = IntentFile(data: imageData, filename: "img.png", type: .png)
 
         _ = try await redactor.redact(file, words: ["hello"], color: .black, outputFormat: .png)
@@ -52,7 +49,7 @@ struct ShortcutRedactorTests {
             detector: StubTextDetector(recognizedStrings: ["hello", "(206) 555-0101"]),
             exporter: exporter
         )
-        let imageData = try #require(UIImage(systemName: "bolt")?.pngData())
+        let imageData = try SampleImage.data()
         let file = IntentFile(data: imageData, filename: "img.png", type: .png)
 
         _ = try await redactor.redact(
@@ -92,7 +89,7 @@ struct ShortcutRedactorTests {
             detector: StubTextDetector(recognizedStrings: ["hello", "world"]),
             exporter: exporter
         )
-        let imageData = try #require(UIImage(systemName: "bolt")?.pngData())
+        let imageData = try SampleImage.data()
         let file = IntentFile(data: imageData, filename: "img.png", type: .png)
 
         _ = try await redactor.redact(
