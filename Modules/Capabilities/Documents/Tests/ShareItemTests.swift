@@ -42,6 +42,7 @@ struct ShareItemTests {
     ])
     func onlyTheRedactedImageIsShared(documentType: UTType, sharedType: UTType) async throws {
         let document = try makeDocument(type: documentType)
+        document.fileURL = URL(fileURLWithPath: "/secret name.png")
         document.redactionList.add(Self.redaction)
 
         let itemProvider = try sharedItemProvider(from: document)
