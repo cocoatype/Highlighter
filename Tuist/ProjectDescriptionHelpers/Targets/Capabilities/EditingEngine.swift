@@ -7,8 +7,10 @@ public enum EditingEngine {
         dependencies: [
             .target(DesignSystem.target),
             .target(Geometry.target),
+            .target(Logging.target),
             .target(Observations.target),
             .target(Redactions.target),
+            .target(Tools.target),
             .external(name: "FactoryKit"),
         ]
     )
@@ -19,8 +21,10 @@ public enum EditingEngine {
         dependencies: [
             .target(DesignSystem.target),
             .target(Geometry.target),
+            .target(Logging.target),
             .target(Observations.target),
             .target(Redactions.target),
+            .target(Tools.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),
         ]

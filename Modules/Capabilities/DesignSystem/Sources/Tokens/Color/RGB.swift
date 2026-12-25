@@ -50,7 +50,7 @@ public struct RGB: Hashable, Sendable {
         RGB(red: red, green: green, blue: blue, alpha: newAlpha)
     }
 
-    var hexString: String {
+    public var hexString: String {
         let redInt = Int(round(red * 255))
         let greenInt = Int(round(green * 255))
         let blueInt = Int(round(blue * 255))
