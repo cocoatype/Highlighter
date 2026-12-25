@@ -35,6 +35,12 @@ struct RedactionPathLayerTests {
         usesEvenOddFillRule: true
     )
 
+    /// How far a pixel in the middle of a stroke can be from its color.
+    ///
+    /// Stamps have soft edges, and they're made at the main screen's scale, so overlapping stamps don't always add up to
+    /// a fully opaque color on a 1x screen, or on a Mac without a screen.
+    private static let stampTolerance = 10
+
     // MARK: Geometry
 
     @Test func shapeLayerCoversShapeAndBrushEnds() throws {
@@ -93,8 +99,8 @@ struct RedactionPathLayerTests {
         let pixels = try PixelReader(Self.image(of: layer))
 
         // Stamps are centered one stamp size in from the path's top left corner.
-        #expect(pixels[stamp.width + 50, stamp.height] == .magenta)
-        #expect(pixels[stamp.width + 100, stamp.height + 50] == .magenta)
+        #expect(pixels[stamp.width + 50, stamp.height].isClose(to: .magenta, tolerance: Self.stampTolerance))
+        #expect(pixels[stamp.width + 100, stamp.height + 50].isClose(to: .magenta, tolerance: Self.stampTolerance))
         #expect(pixels[stamp.width + 40, stamp.height + 50].alpha == 0)
     }
 
@@ -118,7 +124,7 @@ struct RedactionPathLayerTests {
 
         let pixels = try PixelReader(Self.image(of: layer))
 
-        #expect(pixels[stamp.width + 50, stamp.height] == .magenta)
+        #expect(pixels[stamp.width + 50, stamp.height].isClose(to: .magenta, tolerance: Self.stampTolerance))
     }
 
     // MARK: Helpers
