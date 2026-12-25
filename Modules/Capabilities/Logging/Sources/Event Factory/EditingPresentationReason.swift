@@ -3,6 +3,7 @@
 
 public enum EditorPresentationReason: PresentationReason {
     case appIntent
+    case clipboard
     case documentScanner
     case dragAndDrop
     case fileURL
@@ -14,6 +15,7 @@ public enum EditorPresentationReason: PresentationReason {
     var value: String {
         switch self {
         case .appIntent: "appIntent"
+        case .clipboard: "clipboard"
         case .stateRestoration: "stateRestoration"
         case .documentScanner: "documentScanner"
         case .dragAndDrop: "dragAndDrop"

@@ -59,10 +59,10 @@ class SceneDelegate: NSObject, UIWindowSceneDelegate {
         guard let appViewController else { return false }
         switch action {
         case .open(let image):
-            logger.log(EventFactory().editorPresentationEvent(for: .xCallbackURL))
+            EditorPresentationRecorder().recordPresentation(for: .xCallbackURL)
             appViewController.presentPhotoEditingViewController(for: image, animated: false)
         case .edit(let image, let successURL):
-            logger.log(EventFactory().editorPresentationEvent(for: .xCallbackURL))
+            EditorPresentationRecorder().recordPresentation(for: .xCallbackURL)
             appViewController.presentPhotoEditingViewController(for: image, animated: false) { editedImage in
                 guard let successURL = successURL,
                   var callbackURLComponents = URLComponents(url: successURL, resolvingAgainstBaseURL: true),
@@ -84,7 +84,7 @@ class SceneDelegate: NSObject, UIWindowSceneDelegate {
         guard let appViewController else { return false }
         do {
             let image = try ImageOpener().openImage(at: imageURL)
-            logger.log(EventFactory().editorPresentationEvent(for: .fileURL))
+            EditorPresentationRecorder().recordPresentation(for: .fileURL)
             appViewController.presentPhotoEditingViewController(for: image, animated: false)
             return true
         } catch {
@@ -101,5 +101,4 @@ class SceneDelegate: NSObject, UIWindowSceneDelegate {
 
     private var appViewController: AppViewController? { return window?.rootViewController as? AppViewController }
     @Injected(\.errorHandler) private var errorHandler
-    @Injected(\.logger) private var logger
 }

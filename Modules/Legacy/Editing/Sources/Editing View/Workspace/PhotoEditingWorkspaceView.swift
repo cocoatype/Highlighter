@@ -184,6 +184,7 @@ class PhotoEditingWorkspaceView: UIControl, UIGestureRecognizerDelegate {
         }
 
         logger.log(StrokeTelemetryEventFactory().event(tool: highlighterTool, rgb: RGB(color: color)))
+        ActivationRecorder().record(StrokeTelemetryEventFactory().firstStrokeMilestone(tool: highlighterTool))
 
         sendAction(#selector(PhotoEditingViewController.markHasMadeEdits), to: nil, for: nil)
     }

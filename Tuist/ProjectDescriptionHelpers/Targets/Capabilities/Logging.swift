@@ -5,6 +5,7 @@ public enum Logging {
         name: "Logging",
         supportsNativeMac: true,
         dependencies: [
+            .target(Defaults.target),
             .external(name: "FactoryKit"),
             .external(name: "TelemetryClient"),
         ]
@@ -14,6 +15,11 @@ public enum Logging {
         name: "Logging",
         supportsNativeMac: true,
         dependencies: [
+            .target(Defaults.doublesTarget),
+            .target(Defaults.target),
+            .target(doublesTarget),
+            .external(name: "FactoryKit"),
+            .external(name: "FactoryTesting"),
             .external(name: "TelemetryClient"),
         ]
     )

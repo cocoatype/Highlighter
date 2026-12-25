@@ -8,9 +8,10 @@ import Logging
 
 @MainActor
 enum ExportRecorder {
-    static func recordExport(style: ExportingEventFactory.OutputStyle) {
+    static func recordExport(style: ExportStyle) {
         let defaults = Container.shared.defaults()
         defaults.set(defaults.value(for: Keys.numberOfSaves) + 1, for: Keys.numberOfSaves)
         Container.shared.logger().log(ExportingEventFactory().event(style: style))
+        ActivationRecorder().record(.firstExport(style: style))
     }
 }

@@ -49,6 +49,17 @@ public enum Keys {
         value: "Defaults.Keys.originalPurchaseVersion"
     )
 
+    // Activation Milestones
+    public static let hasReachedFirstEditorOpen = Key<Bool>(
+        value: "Defaults.Keys.hasReachedFirstEditorOpen"
+    )
+    public static let hasReachedFirstStroke = Key<Bool>(
+        value: "Defaults.Keys.hasReachedFirstStroke"
+    )
+    public static let hasReachedFirstExport = Key<Bool>(
+        value: "Defaults.Keys.hasReachedFirstExport"
+    )
+
     // Debug Overlay
     public static let showDetectedTextOverlay = Key<Bool>(
         value: "Defaults.Keys.showDetectedTextOverlay"

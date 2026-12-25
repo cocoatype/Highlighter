@@ -13,7 +13,6 @@ import UserActivities
 
 class AppWindow: UIWindow {
     private let appViewController: AppViewController
-    @Injected(\.logger) private var logger
 
     override init(windowScene: UIWindowScene) {
         self.appViewController = AppViewController()
@@ -50,10 +49,9 @@ class AppWindow: UIWindow {
 
     @Injected(\.errorHandler) private var errorHandler
     private func restore(fromEditingActivity editingActivity: EditingUserActivity) {
-        let event = EventFactory().editorPresentationEvent(for: .stateRestoration)
         if let localIdentifier = editingActivity.assetLocalIdentifier,
            let asset = PhotoLibraryDataSourceAssetsProvider.photo(withIdentifier: localIdentifier) {
-            logger.log(event)
+            EditorPresentationRecorder().recordPresentation(for: .stateRestoration)
             appViewController.presentPhotoEditingViewController(for: asset, redactions: editingActivity.redactions, animated: false)
         } else if let imageBookmarkData = editingActivity.imageBookmarkData {
             do {
@@ -69,7 +67,7 @@ class AppWindow: UIWindow {
                     throw StateRestorationError.invalidImageData
                 }
 
-                logger.log(event)
+                EditorPresentationRecorder().recordPresentation(for: .stateRestoration)
                 appViewController.presentPhotoEditingViewController(for: fijiImage, redactions: editingActivity.redactions, animated: false)
             } catch {
                 errorHandler.log(error, module: "Core", type: "AppWindow")

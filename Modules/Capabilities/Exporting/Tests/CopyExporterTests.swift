@@ -35,5 +35,9 @@ struct CopyExporterTests {
         #expect(loggedEvent.name == "Exporting.successfulExport")
         #expect(loggedEvent.info["style"] == "copy")
         #expect(loggedEvent.info["exportCount"] == "1")
+
+        let milestoneEvent = try #require(logger.loggedEvents.last)
+        #expect(milestoneEvent.name == "Activation.milestoneReached")
+        #expect(milestoneEvent.info == ["milestone": "firstExport", "style": "copy"])
     }
 }
