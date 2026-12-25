@@ -1,42 +1,50 @@
 //  Created by Geoff Pado on 11/30/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
-import UIKit
+import CoreGraphics
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+
+import DesignSystem
 
 struct ColorRenderer {
-    private func darkerColor(for color: UIColor) -> UIColor {
-        var hue: CGFloat = 0
-        var saturation: CGFloat = 0
-        var brightness: CGFloat = 0
-        var alpha: CGFloat = 0
-
-        // Convert to HSB (HSV) color space
-        color.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
-
-        // Create new color with brightness at 80% of original
-        return UIColor(hue: hue,
-                      saturation: saturation,
-                      brightness: brightness * 0.8,
-                      alpha: alpha)
+    /// Scaling every component by the same amount changes only the color's brightness, not its hue or saturation.
+    private func darkerColor(for color: RGB) -> RGB {
+        RGB(red: color.red * 0.8, green: color.green * 0.8, blue: color.blue * 0.8, alpha: color.alpha)
     }
 
-    func data(for color: UIColor) throws -> Data {
+    func data(for color: RGB) throws -> Data {
         let imageSize = CGSize(width: 24, height: 24)
-        let strokeColor = darkerColor(for: color)
-        let image = UIGraphicsImageRenderer(size: imageSize).image { _ in
-            strokeColor.setStroke()
-            color.setFill()
+        let scale = 3
+        guard let context = CGContext(
+            data: nil,
+            width: Int(imageSize.width) * scale,
+            height: Int(imageSize.height) * scale,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )
+        else { throw Error.cannotGetImageData }
 
-            let fillRect = CGRect(origin: .zero, size: imageSize)
-            UIBezierPath(ovalIn: fillRect).fill()
+        context.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
+        context.setFillColor(color.cgColor)
+        context.setStrokeColor(darkerColor(for: color).cgColor)
 
-            let strokeRect = fillRect.insetBy(dx: 0.5, dy: 0.5)
-            UIBezierPath(ovalIn: strokeRect).stroke()
-        }
+        let fillRect = CGRect(origin: .zero, size: imageSize)
+        context.fillEllipse(in: fillRect)
+        context.strokeEllipse(in: fillRect.insetBy(dx: 0.5, dy: 0.5))
 
-        guard let data = image.pngData() else { throw ColorRenderer.Error.cannotGetImageData }
+        let data = NSMutableData()
+        guard let image = context.makeImage(),
+              let destination = CGImageDestination.create(data: data, fileType: .png)
+        else { throw Error.cannotGetImageData }
 
-        return data
+        destination.add(image)
+        try destination.finalize()
+
+        return data as Data
     }
 
     enum Error: Swift.Error {

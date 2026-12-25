@@ -78,7 +78,7 @@ struct ShortcutsRedactor {
         }
 
         let texts = try await detector.detectText(in: DetectableImage(image))
-        let redactions = texts.map { Redaction($0, color: color.color) }
+        let redactions = texts.map { Redaction($0, rgb: color.rgb) }
         return try await RedactedFile(
             sourceImage: input,
             redactedImage: exporter.export(
@@ -97,7 +97,7 @@ struct ShortcutsRedactor {
         outputFormat: OutputFormat
     ) async throws -> RedactedFile {
         let redactions = wordObservations.map {
-            Redaction($0, color: color.color)
+            Redaction($0, rgb: color.rgb)
         }
 
         return try await RedactedFile(
