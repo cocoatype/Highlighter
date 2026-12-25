@@ -6,9 +6,14 @@ import AppKit
 import Testing
 import UniformTypeIdentifiers
 
+import FactoryKit
+import FactoryTesting
+
+import Detections
+
 @testable import Documents
 
-@MainActor
+@MainActor @Suite(.container)
 struct ImageDocumentTests {
     @Test func readingAnImageLoadsIt() throws {
         let document = ImageDocument()
@@ -76,7 +81,9 @@ struct ImageDocumentTests {
         }
     }
 
-    @Test func makingWindowControllersAddsAnEditorWindowForTheDocument() throws {
+    @Test(.timeLimit(.minutes(1)))
+    func makingWindowControllersAddsAnEditorWindowForTheDocument() async throws {
+        Container.shared.textDetector.register { StubTextDetector() }
         let document = ImageDocument()
         try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
 
@@ -86,7 +93,12 @@ struct ImageDocumentTests {
         #expect(document.windowControllers.count == 1)
         #expect(windowController.document === document)
         #expect(windowController.shouldCloseDocument)
-        #expect((windowController.window?.contentView as? NSImageView)?.image === document.image)
+        let canvas = try #require(windowController.window?.contentView as? EditorCanvasView)
+        #expect(canvas.imageView.image === document.image)
+
+        // text detection starts on its own, and finishes later
+        while canvas.recognizedTextObservations == nil { await Task.yield() }
+        #expect(canvas.recognizedTextObservations?.map(\.string) == ["text"])
 
         document.close()
     }

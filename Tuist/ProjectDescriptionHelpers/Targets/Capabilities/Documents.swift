@@ -7,6 +7,12 @@ public enum Documents {
         name: "Documents",
         supportsNativeMac: true,
         dependencies: [
+            .target(DesignSystem.target),
+            .target(Detections.target),
+            .target(EditingEngine.target),
+            .target(Geometry.target),
+            .target(Observations.target),
+            .target(Redactions.target),
         ]
     )
 
@@ -14,6 +20,13 @@ public enum Documents {
         name: "Documents",
         supportsNativeMac: true,
         dependencies: [
+            .target(DesignSystem.target),
+            .target(Detections.target),
+            .target(Geometry.target),
+            .target(Observations.target),
+            .target(Redactions.target),
+            .external(name: "FactoryKit"),
+            .external(name: "FactoryTesting"),
         ]
     )
 }

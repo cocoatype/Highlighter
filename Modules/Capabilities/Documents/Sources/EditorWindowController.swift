@@ -4,14 +4,21 @@
 #if os(macOS)
 import AppKit
 
+import Detections
+import EditingEngine
+import Geometry
+
 /// The window controller for an editor window. Every editor window is made
 /// by an `ImageDocument`, which owns it. For now the window only shows the
-/// document's image; the editing view replaces it later in #487.
+/// document's image and where its text is; editing is added later in #487.
 public final class EditorWindowController: NSWindowController {
     public init(image: NSImage?) {
-        let imageView = NSImageView()
-        imageView.image = image
-        imageView.imageScaling = .scaleProportionallyUpOrDown
+        let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        let canvasView = EditorCanvasView(image: image, imageSize: cgImage?.size ?? .zero)
+        textDetectionController = TextDetectionController(
+            canvas: canvasView,
+            autoRedactor: AutoRedactor(canvas: canvasView)
+        )
 
         let window = NSWindow(
             contentRect: NSRect(origin: .zero, size: Self.initialContentSize(for: image)),
@@ -19,12 +26,18 @@ public final class EditorWindowController: NSWindowController {
             backing: .buffered,
             defer: true
         )
-        window.contentView = imageView
+        window.contentView = canvasView
         window.center()
 
         super.init(window: window)
         shouldCloseDocument = true
+
+        if let cgImage {
+            textDetectionController.detectText(in: DetectableImage(cgImage: cgImage))
+        }
     }
+
+    private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
