@@ -69,6 +69,21 @@ struct BrushStampFactoryTests {
         #expect(pixels.allSatisfy { $0.green == 0 && $0.blue == 0 })
     }
 
+    /// The core gets filled, so if it included any of the brush's soft edges, they'd turn solid.
+    @Test(arguments: [10, 20, 40, 80] as [CGFloat])
+    func brushStampIsNeverClearInsideCore(height: CGFloat) throws {
+        let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: height, color: Self.red)
+        let core = BrushStampFactory.brushStampCore(scaledToHeight: height)
+        let pixels = try #require(Self.pixels(of: stampImage))
+
+        // the core starts from the bottom, but pixels start from the top
+        let rows = Int((CGFloat(stampImage.height) - core.maxY).rounded(.up))..<Int((CGFloat(stampImage.height) - core.minY).rounded(.down))
+        let columns = Int(core.minX.rounded(.up))..<Int(core.maxX.rounded(.down))
+        for row in rows {
+            #expect(columns.allSatisfy { pixels[row * stampImage.width + $0].alpha > 50 }, "row \(row)")
+        }
+    }
+
     // MARK: Pixels
 
     private struct Pixel {
