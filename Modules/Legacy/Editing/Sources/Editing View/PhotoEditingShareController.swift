@@ -37,6 +37,8 @@ final class PhotoEditingShareController: PhotoEditingChainedResponder {
                 activityController.completionWithItemsHandler = { [weak editingViewController] activityType, completed, _, _ in
                     ShareRecorder().recordShare(activityType: activityType, completed: completed)
                     editingViewController?.clearHasMadeEdits()
+
+                    guard completed else { return }
                     // the ratings prompt needs a view controller as its sender
                     editingViewController?.chain(selector: #selector((any PhotoEditingActions).displayAppRatingsPrompt))
                 }
