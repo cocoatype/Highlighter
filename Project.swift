@@ -2,6 +2,7 @@ import ProjectDescription
 import ProjectDescriptionHelpers
 
 let testTargets: [Target] = [
+    AlbumsData.testTarget,
     AlbumsUI.testTarget,
     AppRatings.testTarget,
     Brushes.testTarget,

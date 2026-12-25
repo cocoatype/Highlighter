@@ -1,9 +1,9 @@
 //  Created by Geoff Pado on 5/16/20.
 //  Copyright © 2020 Cocoatype, LLC. All rights reserved.
 
+import Combine
 import ErrorHandling
 import Photos
-import UIKit
 
 @MainActor
 public class PhotoCollectionsDataSource: NSObject, ObservableObject, PHPhotoLibraryChangeObserver {
