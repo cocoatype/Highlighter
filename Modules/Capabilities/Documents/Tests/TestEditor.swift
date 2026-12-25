@@ -27,10 +27,12 @@ struct TestEditor {
             contentRect: CGRect(origin: .zero, size: canvasSize),
             styleMask: .borderless,
             backing: .buffered,
-            defer: true
+            defer: false
         )
+        canvas.wantsLayer = true
         window.contentView = canvas
-        canvas.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        CATransaction.flush()
     }
 
     // MARK: Mouse Events

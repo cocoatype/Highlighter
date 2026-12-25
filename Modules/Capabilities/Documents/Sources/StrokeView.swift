@@ -37,9 +37,11 @@ final class StrokeView: NSView {
         // the number of points in the window that each pixel of the image takes up
         let zoomScale = abs(convert(NSSize(width: 1, height: 1), to: nil).width)
         let style = ToolLineStyle(tool: highlighterTool, zoomScale: zoomScale)
-        strokeLayer.lineWidth = style.lineWidth
-        strokeLayer.lineDashPattern = style.dashPattern?.map { NSNumber(value: $0) }
-        strokeLayer.strokeColor = strokeColor.cgColor
+        updateStrokeLayer {
+            $0.lineWidth = style.lineWidth
+            $0.lineDashPattern = style.dashPattern?.map { NSNumber(value: $0) }
+            $0.strokeColor = strokeColor.cgColor
+        }
 
         stroke = StrokePath(startingAt: location(of: event), zoomScale: zoomScale)
     }
@@ -47,14 +49,14 @@ final class StrokeView: NSView {
     override func mouseDragged(with event: NSEvent) {
         guard let stroke else { return }
         stroke.move(to: location(of: event))
-        showPath(stroke.displayPath(for: highlighterTool))
+        updateStrokeLayer { $0.path = stroke.displayPath(for: highlighterTool) }
     }
 
     override func mouseUp(with event: NSEvent) {
         guard let stroke else { return }
         stroke.end(at: location(of: event))
         self.stroke = nil
-        showPath(nil)
+        updateStrokeLayer { $0.path = nil }
 
         onStroke?(RedactionPath(
             cgPath: stroke.cgPath,
@@ -71,10 +73,11 @@ final class StrokeView: NSView {
         convert(event.locationInWindow, from: nil)
     }
 
-    private func showPath(_ path: CGPath?) {
+    /// Changes the stroke layer without animating the changes.
+    private func updateStrokeLayer(_ update: (CAShapeLayer) -> Void) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        strokeLayer.path = path
+        update(strokeLayer)
         CATransaction.commit()
     }
 

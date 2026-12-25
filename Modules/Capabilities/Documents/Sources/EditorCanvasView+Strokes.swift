@@ -12,9 +12,9 @@ extension EditorCanvasView {
         case .manual:
             redactManually(along: strokePath)
         case .magic, .lasso:
-            break
+            break // added in #616
         case .eraser:
-            break
+            break // added in #617
         }
 
         let telemetry = StrokeTelemetryEventFactory()

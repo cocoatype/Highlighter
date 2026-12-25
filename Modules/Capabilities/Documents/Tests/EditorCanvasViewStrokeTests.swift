@@ -88,6 +88,15 @@ struct EditorCanvasViewStrokeTests {
         #expect(strokeLayer.path == nil)
     }
 
+    @Test func theStrokeIsNotAnimated() {
+        let editor = TestEditor(canvasSize: CGSize(width: 200, height: 100))
+
+        editor.mouseDown(at: CGPoint(x: 100, y: 50))
+        editor.mouseDragged(to: CGPoint(x: 200, y: 50))
+
+        #expect(editor.canvas.strokeView.strokeLayer.animationKeys()?.isEmpty != false)
+    }
+
     @available(macOS 15.0, *)
     @Test func strokesAreLogged() {
         let logger = SpyLogger()
