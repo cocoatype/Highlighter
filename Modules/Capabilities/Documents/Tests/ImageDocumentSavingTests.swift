@@ -129,6 +129,25 @@ struct ImageDocumentSavingTests {
         #expect(bitmap.pixelsHigh == 30)
     }
 
+    @Test func theHighestResolutionOfAPageIsKept() throws {
+        defer { removeDirectory() }
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data, UTType.tiff.identifier as CFString, 2, nil))
+        for scale in [1, 2] {
+            try CGImageDestinationAddImage(destination, quadrantImage(width: 40 * scale, height: 30 * scale), [
+                kCGImagePropertyDPIWidth: 72 * scale,
+                kCGImagePropertyDPIHeight: 72 * scale,
+            ] as CFDictionary)
+        }
+        #expect(CGImageDestinationFinalize(destination))
+        let document = ImageDocument()
+
+        try document.read(from: data as Data, ofType: UTType.tiff.identifier)
+
+        #expect(document.image?.size == NSSize(width: 40, height: 30))
+        #expect(document.image?.representations.map(\.pixelsWide) == [80])
+    }
+
     @Test func dataIsOnlyAvailableWhileSaving() throws {
         defer { removeDirectory() }
         let (document, _) = try openDocument(type: .png)
@@ -192,6 +211,21 @@ struct ImageDocumentSavingTests {
         #expect(defaults.value(for: Keys.numberOfSaves) == 1)
         let event = ActivationMilestone.firstExport(style: style).event
         // the ratings prompt also logs an error, because the document has no window
+        #expect(logger.loggedEvents.filter { $0.name == event.name }.map(\.info) == [event.info])
+    }
+
+    @available(macOS 15.0, *)
+    @Test func theFirstSaveOfAnUntitledDocumentIsACopy() async throws {
+        defer { removeDirectory() }
+        let logger = SpyLogger()
+        Container.shared.logger.register { logger }
+        let document = ImageDocument()
+        try document.read(from: ImageDocumentTests.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
+        let url = directory.appendingPathComponent("untitled.png")
+
+        try await document.save(to: url, ofType: UTType.png.identifier, for: .saveOperation)
+
+        let event = ActivationMilestone.firstExport(style: .copy).event
         #expect(logger.loggedEvents.filter { $0.name == event.name }.map(\.info) == [event.info])
     }
 
@@ -280,19 +314,6 @@ struct ImageDocumentSavingTests {
             green: color.greenComponent > 0.5,
             blue: color.blueComponent > 0.5
         )
-    }
-
-    /// A color that's rounded, because JPEGs and color conversion change it slightly.
-    struct CornerColor: Equatable, Sendable {
-        let red: Bool
-        let green: Bool
-        let blue: Bool
-
-        static let black = CornerColor(red: false, green: false, blue: false)
-        static let red = CornerColor(red: true, green: false, blue: false)
-        static let green = CornerColor(red: false, green: true, blue: false)
-        static let blue = CornerColor(red: false, green: false, blue: true)
-        static let white = CornerColor(red: true, green: true, blue: true)
     }
 
     private func removeDirectory() {

@@ -77,9 +77,13 @@ public final class ImageDocument: NSDocument {
             throw CocoaError(.fileReadCorruptFile)
         }
 
-        // A TIFF can have several pages. Keep only the first, so that the page on screen is the one that's saved.
-        if let page = image.representations.first, image.representations.count > 1 {
-            image.representations.dropFirst().forEach(image.removeRepresentation)
+        // A TIFF can have several pages, or the same picture at several resolutions. Keep only the first page, at its
+        // highest resolution, so that the image on screen is the one that's saved.
+        if let firstPage = image.representations.first, image.representations.count > 1 {
+            let page = image.representations
+                .filter { $0.size == firstPage.size }
+                .max { $0.pixelsWide < $1.pixelsWide } ?? firstPage
+            image.representations.filter { $0 !== page }.forEach(image.removeRepresentation)
             image.size = page.size
         }
 
@@ -133,18 +137,21 @@ public final class ImageDocument: NSDocument {
         ofType typeName: String,
         for saveOperation: NSDocument.SaveOperationType
     ) async throws {
+        // saving an untitled document for the first time isn't in place, whichever operation AppKit uses for it
+        let style: ExportStyle = saveOperation == .saveOperation && fileURL != nil ? .inPlace : .copy
+
         do {
             redactedData = try await makeRedactedData(ofType: typeName)
             defer { redactedData = nil }
             try await super.save(to: url, ofType: typeName, for: saveOperation)
         } catch {
             errorHandler.log(error, module: "Documents", type: "ImageDocument")
-            // NSDocument shows this in an alert, and only Cocoa's errors have a description
+            // NSDocument shows this in an alert, and these errors don't have a description
             throw error is PhotoRenderError || error is ExportingError ? CocoaError(.fileWriteUnknown) : error
         }
 
         didExportImage()
-        ActivationRecorder().record(.firstExport(style: saveOperation == .saveOperation ? .inPlace : .copy))
+        ActivationRecorder().record(.firstExport(style: style))
     }
 
     override public func data(ofType typeName: String) throws -> Data {
@@ -193,8 +200,6 @@ public final class ImageDocument: NSDocument {
         }
     }
 
-    private(set) var ratingsPromptTask: Task<Void, Never>?
-
     override public func close() {
         ratingsPromptTask?.cancel()
         super.close()
@@ -204,6 +209,7 @@ public final class ImageDocument: NSDocument {
 
     @Injected(\.defaults) private var defaults
     @Injected(\.errorHandler) private var errorHandler
+    private(set) var ratingsPromptTask: Task<Void, Never>?
     private var redactedData: Data?
 }
 #endif

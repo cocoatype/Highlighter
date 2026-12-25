@@ -19,8 +19,8 @@ import PurchasingDoubles
 
 @testable import Documents
 
-/// These save for the tenth time, when the paywall appears. Reviews are requested from the real App Store, so the number
-/// of saves must never reach one of those milestones here.
+/// These save for the tenth time, when the paywall appears. Reviews are requested from the real App Store, so every
+/// milestone for one is already recorded as prompted, whatever the number of saves is.
 @MainActor @Suite(.container)
 struct ImageDocumentRatingsTests {
     private let defaults = StubDefaultsProvider(numberOfSaves: 9)
@@ -29,6 +29,7 @@ struct ImageDocumentRatingsTests {
     private let window = StubVisibleWindow()
 
     init() {
+        defaults.set(.max, for: Keys.lastRatingMilestone)
         Container.shared.defaults.register { [defaults] in defaults }
         Container.shared.logger.register { StubLogger() }
         Container.shared.paywallPresenter.register { [paywallPresenter] in paywallPresenter }
@@ -69,6 +70,7 @@ struct ImageDocumentRatingsTests {
         document.didExportImage()
         let task = try #require(document.ratingsPromptTask)
         document.close()
+        #expect(task.isCancelled)
         await task.value
 
         #expect(paywallPresenter.windows.isEmpty)
