@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 import Testing
+import Vision
 
 import DesignSystem
 import EditingEngine
@@ -83,8 +84,28 @@ struct WordAccessibilityTests {
         #expect(element.accessibilityValue() == nil)
     }
 
-    @Test func clicksPassThroughToTheViewsUnderneath() {
-        #expect(view.hitTest(CGPoint(x: 10, y: 10)) == nil)
+    // this is how VoiceOver finds what's under the pointer
+    @Test func wordsCanBeFoundByTheirPositionOnScreen() {
+        for element in view.wordElements {
+            let frame = element.accessibilityFrame()
+            let foundElement = window.accessibilityHitTest(CGPoint(x: frame.midX, y: frame.midY))
+            #expect(foundElement as? WordAccessibilityElement === element)
+        }
+    }
+
+    @available(macOS 14, *)
+    @Test func pressingASlantedWordTwiceRemovesItsRedaction() throws {
+        let recognizedText = RecognizedText(recognizedText: SlantedVisionText(), uuid: UUID())
+        canvas.recognizedTextObservations = [
+            try #require(RecognizedTextObservation(recognizedText, imageSize: CGSize(width: 400, height: 400))),
+        ]
+        let element = try #require(view.wordElements.first)
+
+        #expect(element.accessibilityPerformPress())
+        #expect(element.accessibilityValue() as? String == "Redacted")
+
+        #expect(element.accessibilityPerformPress())
+        #expect(redactionList.redactions.isEmpty)
     }
 
     // MARK: Rotor
@@ -123,6 +144,22 @@ struct WordAccessibilityTests {
         parameters.currentItem = element.map { NSAccessibilityCustomRotor.ItemResult(targetElement: $0) }
         parameters.filterString = filter
         return rotor.itemSearchDelegate?.rotor(rotor, resultFor: parameters)?.targetElement as? WordAccessibilityElement
+    }
+
+    // Vision can't make slanted rectangles from their corners before macOS 14
+    @available(macOS 14, *)
+    private struct SlantedVisionText: VisionText {
+        let string = "slanted"
+
+        func boundingBox(for range: Range<String.Index>) throws -> VNRectangleObservation? {
+            VNRectangleObservation(
+                requestRevision: VNDetectRectanglesRequestRevision1,
+                topLeft: CGPoint(x: 0.1, y: 0.4),
+                topRight: CGPoint(x: 0.5, y: 0.7),
+                bottomRight: CGPoint(x: 0.56, y: 0.62),
+                bottomLeft: CGPoint(x: 0.16, y: 0.32)
+            )
+        }
     }
 }
 #endif

@@ -20,7 +20,7 @@ final class WordAccessibilityView: NSView, NSAccessibilityCustomRotorItemSearchD
         didSet {
             wordElements = words.map { WordAccessibilityElement(word: $0, in: self) }
             setAccessibilityChildren(wordElements)
-            NSAccessibility.post(element: self, notification: .layoutChanged)
+            NSAccessibility.post(element: self, notification: .layoutChanged, userInfo: [.uiElements: wordElements])
         }
     }
 
@@ -39,9 +39,6 @@ final class WordAccessibilityView: NSView, NSAccessibilityCustomRotorItemSearchD
 
     // observations have their origin at the top left
     override var isFlipped: Bool { true }
-
-    // clicks go to the views underneath
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     // MARK: Rotor
 
