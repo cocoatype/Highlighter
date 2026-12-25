@@ -19,6 +19,9 @@
 // Title for the File menu
 "MainMenuBuilder.fileMenuTitle" = "File";
 
+// Title for the File menu item that opens the image on the clipboard in a new document
+"MainMenuBuilder.newFromClipboardItemTitle" = "New from Clipboard";
+
 // Title for the File menu item that shows the Open panel to choose an image
 "MainMenuBuilder.openItemTitle" = "Open…";
 
