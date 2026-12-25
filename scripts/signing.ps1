@@ -64,8 +64,11 @@ try {
     }
     security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k $keychainPassword $KeychainName | Out-Null
 
-    # Add the keychain to the search list so codesign can find it
-    $existingKeychains = security list-keychains -d user | ForEach-Object { $_.Trim().Trim('"') }
+    # Add the keychain to the search list so codesign can find it. The @() matters: with only one existing keychain,
+    # PowerShell would otherwise splat its path as single characters. Skipping missing files clears up after that.
+    $existingKeychains = @(security list-keychains -d user |
+      ForEach-Object { $_.Trim().Trim('"') } |
+      Where-Object { Test-Path -PathType Leaf $_ })
     security list-keychains -d user -s $KeychainName @existingKeychains
 
     # Install the provisioning profiles, named by UUID so Xcode can find them
