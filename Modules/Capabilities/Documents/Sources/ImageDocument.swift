@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 
 import FactoryKit
 
+import AppRatings
 import Defaults
 import EditingEngine
 import ErrorHandling
@@ -177,11 +178,26 @@ public final class ImageDocument: NSDocument {
         return ExportingPreparer(image: cgImage, orientation: .up, scale: 1, asset: nil, redactions: redactions)
     }
 
-    /// Counts an export toward the ratings prompt and paywall. Call this after the image was successfully exported.
+    /// Counts an export, and shows the ratings prompt or paywall if it's time to. Call this after the image was
+    /// successfully exported.
     func didExportImage() {
         defaults.set(defaults.value(for: Keys.numberOfSaves) + 1, for: Keys.numberOfSaves)
-        // The ratings prompt will be shown from here (#632). A save isn't finished until this returns, so don't make
-        // it wait for the prompt.
+
+        // A save isn't finished until this returns, so the prompt can't be waited for here. If there's already a prompt
+        // on its way, leave it alone, because it has been recorded as shown.
+        guard ratingsPromptTask == nil else { return }
+        ratingsPromptTask = Task { [weak self] in
+            defer { self?.ratingsPromptTask = nil }
+            guard Task.isCancelled == false else { return }
+            await AppRatingsPrompter().displayRatingsPrompt(in: self?.windowControllers.first?.window)
+        }
+    }
+
+    private(set) var ratingsPromptTask: Task<Void, Never>?
+
+    override public func close() {
+        ratingsPromptTask?.cancel()
+        super.close()
     }
 
     // MARK: Boilerplate

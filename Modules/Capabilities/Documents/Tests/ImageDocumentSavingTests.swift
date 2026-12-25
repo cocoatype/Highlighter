@@ -191,8 +191,8 @@ struct ImageDocumentSavingTests {
 
         #expect(defaults.value(for: Keys.numberOfSaves) == 1)
         let event = ActivationMilestone.firstExport(style: style).event
-        #expect(logger.loggedEvents.map(\.name) == [event.name])
-        #expect(logger.loggedEvents.map(\.info) == [event.info])
+        // the ratings prompt also logs an error, because the document has no window
+        #expect(logger.loggedEvents.filter { $0.name == event.name }.map(\.info) == [event.info])
     }
 
     // MARK: Types
