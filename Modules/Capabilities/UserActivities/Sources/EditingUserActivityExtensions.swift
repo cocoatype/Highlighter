@@ -6,12 +6,8 @@ import UIKit
 
 public extension EditingUserActivity {
     var image: UIImage? {
-        get {
-            guard let data = imageData else { return nil }
-            return UIImage(data: data)
-        } set(newImage) {
-            imageData = newImage?.pngData()
-        }
+        guard let data = imageData else { return nil }
+        return UIImage(data: data)
     }
 }
 #endif

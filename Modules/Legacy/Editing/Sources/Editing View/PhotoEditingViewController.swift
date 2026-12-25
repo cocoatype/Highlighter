@@ -181,10 +181,10 @@ public class PhotoEditingViewController: UIViewController, UIScrollViewDelegate 
 
     open override func updateUserActivityState(_ activity: NSUserActivity) {
         guard let editingActivity = (activity as? EditingUserActivity) else { return }
-        PhotoEditingUserActivityUpdater(
+        EditingUserActivityUpdater(
             asset: asset,
             representedFileURL: fileURLProvider?.representedFileURL,
-            image: image,
+            imageData: image.map { $0.pngData },
             redactions: photoEditingView.redactions
         ).update(editingActivity)
     }

@@ -14,6 +14,7 @@ public enum EditingEngine {
             .target(Observations.target),
             .target(Redactions.target),
             .target(Tools.target),
+            .target(UserActivities.target),
             .external(name: "FactoryKit"),
         ]
     )
@@ -31,6 +32,7 @@ public enum EditingEngine {
             .target(Observations.target),
             .target(Redactions.target),
             .target(Tools.target),
+            .target(UserActivities.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),
         ]
