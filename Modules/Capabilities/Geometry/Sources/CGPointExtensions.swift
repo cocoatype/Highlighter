@@ -27,10 +27,7 @@ public extension CGPoint {
     static func flippedPoint(from point: CGPoint, scaledTo size: CGSize) -> CGPoint {
         var scaledPoint = point
 
-        #if canImport(UIKit)
         scaledPoint.y = (1.0 - scaledPoint.y)
-        #endif
-
         scaledPoint.x *= size.width
         scaledPoint.y *= size.height
 
