@@ -80,6 +80,79 @@ struct DataPhotoRendererTests {
         #expect(try Self.quadrants(of: result) == [.red, .green, .blue, .white])
     }
 
+    // MARK: Tiles
+
+    // 10 rows fit in a tile, so these have several tiles: an even number of them, a few extra rows, and most of a tile.
+    @Test(arguments: [30, 31, 32, 33, 39, 100, 102], [1, 2] as [CGFloat])
+    func tilesKeepEveryRowInPlace(height: Int, scale: CGFloat) throws {
+        let image = try Self.gradientImage(width: 40, height: height)
+        let renderer = DataPhotoRenderer(maximumTilePixels: 40 * 10)
+
+        let result = try renderer.render(image: image, orientation: .up, scale: scale, redactions: [])
+
+        let pixels = try PixelReader(result)
+        for y in 0..<height {
+            for x in [0, 39] {
+                let pixel = pixels[Int((CGFloat(x) + 0.5) * scale), Int((CGFloat(y) + 0.5) * scale)]
+                #expect(pixel.isClose(to: Self.gradientPixel(x: x, y: y), tolerance: 2), "row \(y)")
+            }
+        }
+    }
+
+    // Odd sizes put the edges of rotated tiles between pixels.
+    @Test(arguments: [
+        CGImagePropertyOrientation.up, .down, .left, .right,
+    ], [(60, 40), (40, 60), (61, 40), (40, 61)])
+    func tilesMatchDrawingTheWholeImage(orientation: CGImagePropertyOrientation, size: (width: Int, height: Int)) throws {
+        let image = try Self.gradientImage(width: size.width, height: size.height, alpha: 0.5)
+        let tiledRenderer = DataPhotoRenderer(maximumTilePixels: size.width * 10)
+
+        let result = try tiledRenderer.render(image: image, orientation: orientation, scale: 1, redactions: [])
+
+        let expected = try renderer.render(image: image, orientation: orientation, scale: 1, redactions: [])
+        let (pixels, expectedPixels) = try (PixelReader(result), PixelReader(expected))
+        for y in 0..<size.height {
+            // the outer edges are also between pixels, and their antialiasing is slightly different where tiles overlap
+            for x in 0..<size.width where [0, 128].contains(expectedPixels[x, y].alpha) {
+                #expect(pixels[x, y].isClose(to: expectedPixels[x, y], tolerance: 2), "\(x), \(y)")
+            }
+        }
+    }
+
+    @Test(arguments: [(100, 60), (60, 100)])
+    func redactionsCoverTheSameContentInTiledImages(size: (width: Int, height: Int)) throws {
+        // the content to redact is the only red in the image
+        let secret = CGRect(x: 20, y: 8, width: 20, height: 12)
+        let image = try Self.image(width: size.width, height: size.height) { context in
+            context.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
+            context.fill(CGRect(
+                x: secret.minX,
+                y: CGFloat(size.height) - secret.maxY,
+                width: secret.width,
+                height: secret.height
+            ))
+        }
+        let shape = Shape(
+            bottomLeft: CGPoint(x: secret.minX, y: secret.maxY),
+            bottomRight: CGPoint(x: secret.maxX, y: secret.maxY),
+            topLeft: CGPoint(x: secret.minX, y: secret.minY),
+            topRight: CGPoint(x: secret.maxX, y: secret.minY)
+        )
+        let redaction = Redaction(rgb: RGB(hex: 0x0000FF), parts: [.shape(shape)])
+        let tiledRenderer = DataPhotoRenderer(maximumTilePixels: size.width * 10)
+
+        let result = try tiledRenderer.render(image: image, orientation: .up, scale: 1, redactions: [redaction])
+
+        let pixels = try PixelReader(result)
+        #expect(pixels[30, 14] == .blue)
+        for y in 0..<size.height {
+            for x in 0..<size.width {
+                let pixel = pixels[x, y]
+                #expect(pixel.red <= pixel.blue, "\(x), \(y)")
+            }
+        }
+    }
+
     // MARK: Pixel Format
 
     @Test func resultIsDeviceRGB() throws {
@@ -158,6 +231,46 @@ struct DataPhotoRendererTests {
     }
 
     // MARK: Helpers
+
+    /// An image in which every pixel is a different color.
+    private static func gradientImage(width: Int, height: Int, alpha: CGFloat = 1) throws -> CGImage {
+        try image(width: width, height: height) { context in
+            context.clear(CGRect(x: 0, y: 0, width: width, height: height))
+            for y in 0..<height {
+                for x in 0..<width {
+                    let pixel = gradientPixel(x: x, y: y)
+                    context.setFillColor(
+                        red: CGFloat(pixel.red) / 255,
+                        green: CGFloat(pixel.green) / 255,
+                        blue: CGFloat(pixel.blue) / 255,
+                        alpha: alpha
+                    )
+                    context.fill(CGRect(x: x, y: height - y - 1, width: 1, height: 1))
+                }
+            }
+        }
+    }
+
+    private static func gradientPixel(x: Int, y: Int) -> Pixel {
+        Pixel(red: UInt8(x * 4), green: UInt8(y * 2), blue: 255 - UInt8(y * 2), alpha: 255)
+    }
+
+    /// An image drawn over white, with its origin at the bottom left.
+    private static func image(width: Int, height: Int, drawing: (CGContext) -> Void) throws -> CGImage {
+        let context = try #require(CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        drawing(context)
+        return try #require(context.makeImage())
+    }
 
     /// An image whose quadrants are red and green on top, then blue and white on the bottom.
     private static func quadrantImage(width: Int, height: Int) throws -> CGImage {
