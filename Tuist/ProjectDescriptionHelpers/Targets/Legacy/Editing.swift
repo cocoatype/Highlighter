@@ -55,8 +55,6 @@ public enum Editing {
         name: "Editing",
         type: "Legacy",
         dependencies: [
-            .target(Defaults.doublesTarget),
-            .target(Detections.target),
             .target(EditingEngine.target),
             .target(Geometry.target),
             .target(Logging.doublesTarget),

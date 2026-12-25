@@ -4,11 +4,9 @@
 import Foundation
 import Testing
 import UIKit
-import Vision
 
 import struct Observations.RecognizedText
 import struct Observations.RecognizedTextObservation
-import protocol Observations.VisionText
 
 @testable import Editing
 
@@ -39,17 +37,5 @@ struct PhotoEditingScrollViewAccessibilityTests {
     private func recognizedTextObservation(_ string: String) throws -> RecognizedTextObservation {
         let recognizedText = RecognizedText(recognizedText: StubVisionText(string), uuid: UUID())
         return try #require(RecognizedTextObservation(recognizedText, imageSize: CGSize(width: 100, height: 100)))
-    }
-}
-
-private struct StubVisionText: VisionText {
-    init(_ string: String) {
-        self.string = string
-    }
-
-    let string: String
-
-    func boundingBox(for range: Range<String.Index>) throws -> VNRectangleObservation? {
-        VNRectangleObservation(boundingBox: CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 }

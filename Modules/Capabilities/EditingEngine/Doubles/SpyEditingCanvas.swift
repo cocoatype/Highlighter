@@ -15,9 +15,14 @@ public final class SpyEditingCanvas: EditingCanvas {
     }
 
     public let redactableCharacterObservations: [CharacterObservation]
-    public let recognizedTextObservations: [RecognizedTextObservation]?
+    public var textObservations: [TextRectangleObservation]?
+    public var recognizedTextObservations: [RecognizedTextObservation]?
 
     public private(set) var calls = [Call]()
+
+    public func redactableCharacterObservationsUpdated() async {
+        calls.append(.redactableCharacterObservationsUpdated)
+    }
 
     public func redact(_ observations: [any TextObservation], joinSiblings: Bool) {
         calls.append(.redact(observations.compactMap { $0 as? CharacterObservation }, joinSiblings: joinSiblings))
@@ -29,6 +34,7 @@ public final class SpyEditingCanvas: EditingCanvas {
     }
 
     public enum Call: Equatable {
+        case redactableCharacterObservationsUpdated
         case redact([CharacterObservation], joinSiblings: Bool)
         case unredact(CharacterObservation)
     }
