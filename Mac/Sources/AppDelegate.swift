@@ -3,10 +3,15 @@
 
 import AppKit
 
+import Defaults
 import MainMenu
 import SettingsWindow
 
 final class AppDelegate: NSObject, NSApplicationDelegate, SettingsMenuActions {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        Defaults.performMigrations()
+    }
+
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
         true
     }
