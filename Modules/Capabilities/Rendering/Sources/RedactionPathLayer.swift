@@ -10,7 +10,7 @@ import ErrorHandling
 import Geometry
 import Redactions
 
-/// Draws one part of a redaction on screen, the way `PhotoRenderer` draws it in exported images.
+/// Draws one part of a redaction on screen, using the same brush images as `PhotoRenderer`.
 ///
 /// The layer draws with its origin at the top left, so on macOS it needs to be in a view that's flipped.
 public class RedactionPathLayer: CALayer {
