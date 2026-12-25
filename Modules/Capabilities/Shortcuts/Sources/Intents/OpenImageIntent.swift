@@ -2,8 +2,8 @@
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
 import AppIntents
-import ImageIO
 import os
+import UIKit
 
 import FactoryKit
 
@@ -74,9 +74,7 @@ struct OpenImageIntent: AppIntent {
         navigator.navigate(to: .editor(url))
         #else
         let imageData = sourceImage.data
-        guard let imageSource = CGImageSource.create(imageData),
-              CGImageSourceCreateImageAtIndex(imageSource, 0, nil) != nil
-        else {
+        guard UIImage(data: imageData) != nil else {
             throw ShortcutsRedactorError.noImage(imageData)
         }
 
