@@ -230,6 +230,13 @@
     {
       "target" : {
         "containerPath" : "container:Highlighter.xcodeproj",
+        "identifier" : "983FCA5AE887D0F8F0871B52",
+        "name" : "AlbumsDataTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Highlighter.xcodeproj",
         "identifier" : "088A048927AEFF5E78AEB6C8",
         "name" : "PhotoLibraryTests"
       }
@@ -363,6 +370,13 @@
     {
       "target" : {
         "containerPath" : "container:Highlighter.xcodeproj",
+        "identifier" : "F94B4B52A4D8EB0AFAC24486",
+        "name" : "RenderingTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Highlighter.xcodeproj",
         "identifier" : "ED87F272551377FD27271424",
         "name" : "DocumentScanningTests"
       }
@@ -442,6 +456,13 @@
         "containerPath" : "container:Highlighter.xcodeproj",
         "identifier" : "AB94737BB65B38D6AD869B5F",
         "name" : "ExportingTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Highlighter.xcodeproj",
+        "identifier" : "5E9D762F71C2D2BB5F3C7F78",
+        "name" : "ExportingUITests"
       }
     },
     {

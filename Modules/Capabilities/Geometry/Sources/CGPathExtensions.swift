@@ -50,6 +50,11 @@ public extension CGPath {
         }
     }
 
+    /// The points along this path where brush stamps are drawn, as the ends of evenly-spaced dashes.
+    var dashedPath: CGPath {
+        copy(dashingWithPhase: 0, lengths: [4, 4])
+    }
+
     func forEachPoint(_ function: @escaping ((CGPoint) -> Void)) {
         applyWithBlock { elementPointer in
             let element = elementPointer.pointee

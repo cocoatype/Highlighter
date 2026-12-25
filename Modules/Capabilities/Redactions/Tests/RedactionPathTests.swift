@@ -77,6 +77,20 @@ struct RedactionPathTests {
         #expect(redaction.paths.first?.lineWidth == 20)
     }
 
+    @Test func strokeBorderPathOutlinesStroke() {
+        let source = UIBezierPath()
+        source.move(to: CGPoint(x: 10, y: 30))
+        source.addLine(to: CGPoint(x: 50, y: 30))
+        source.lineWidth = 20
+        source.lineCapStyle = .butt
+
+        let strokeBorderPath = RedactionPath(source).strokeBorderPath
+
+        #expect(strokeBorderPath.boundingBox == CGRect(x: 10, y: 20, width: 40, height: 20))
+        #expect(strokeBorderPath.contains(CGPoint(x: 30, y: 38)))
+        #expect(!strokeBorderPath.contains(CGPoint(x: 30, y: 42)))
+    }
+
     private static func sampleBezierPath() -> UIBezierPath {
         let path = UIBezierPath()
         path.move(to: CGPoint(x: 10, y: 10))

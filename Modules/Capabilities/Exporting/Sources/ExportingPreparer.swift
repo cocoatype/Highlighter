@@ -24,8 +24,17 @@ public struct ExportingPreparer: Sendable {
     @Injected(\.renderer) private var renderer
     public var preparedURL: URL {
         get async throws {
-            let exportedImage = try await renderer
-                .render(image: image, redactions: redactions)
+            guard let sourceImage = image.cgImage
+            else { throw PhotoRenderError.noCGImage }
+
+            let exportedImage = try await UIImage(
+                cgImage: renderer.render(
+                    image: sourceImage,
+                    orientation: image.imageOrientation.cgImageOrientation,
+                    scale: image.scale,
+                    redactions: redactions
+                )
+            )
 
             let representedURLName = "\(Strings.PhotoEditingExporter.defaultImageName).\(imageType.preferredFilenameExtension ?? "png")"
             let temporaryURL = URL(fileURLWithPath: NSTemporaryDirectory())

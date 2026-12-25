@@ -8,7 +8,13 @@ import FactoryKit
 import ErrorHandling
 import Exporting
 
-class SaveCopyActivity: UIActivity {
+// UIActivity isn't annotated for concurrency, but UIKit only calls it on the main thread, and the export task below
+// hops back to the main actor before touching it again.
+final class SaveCopyActivity: UIActivity, @unchecked Sendable {
+    override var activityType: UIActivity.ActivityType? {
+        .saveCopyActivity
+    }
+
     override var activityTitle: String? {
         Strings.SaveCopyActivity.title
     }
@@ -34,13 +40,16 @@ class SaveCopyActivity: UIActivity {
                                     type: "SaveCopyActivity")
         }
 
-        Task { [errorHandler] in
+        Task { @MainActor [weak self] in
+            guard let self else { return }
             do {
                 try await CopyExporter(preparedURL: activityURL).export()
+                activityDidFinish(true)
             } catch {
                 errorHandler.log(error,
                                  module: "Exporting",
                                  type: "SaveCopyActivity")
+                activityDidFinish(false)
             }
         }
     }

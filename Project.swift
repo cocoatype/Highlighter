@@ -2,6 +2,7 @@ import ProjectDescription
 import ProjectDescriptionHelpers
 
 let testTargets: [Target] = [
+    AlbumsData.testTarget,
     AlbumsUI.testTarget,
     AppRatings.testTarget,
     Brushes.testTarget,
@@ -16,6 +17,7 @@ let testTargets: [Target] = [
     EditingToolbar.testTarget,
     ErrorHandling.testTarget,
     Exporting.testTarget,
+    ExportingUI.testTarget,
     FeatureFlagging.testTarget,
     Geometry.testTarget,
     ImageOpening.testTarget,
@@ -31,6 +33,7 @@ let testTargets: [Target] = [
     PhotoPicker.testTarget,
     Purchasing.testTarget,
     Redactions.testTarget,
+    Rendering.testTarget,
     SeekUI.testTarget,
     Shortcuts.testTarget,
     Tools.testTarget,

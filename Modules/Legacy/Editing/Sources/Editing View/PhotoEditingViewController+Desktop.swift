@@ -47,10 +47,11 @@ extension PhotoEditingViewController {
                 guard let self else { return }
                 clearHasMadeEdits()
 
-                defaults.set(defaults.value(for: Keys.numberOfSaves) + 1, for: Keys.numberOfSaves)
                 let temporaryURL = try await preparedURL
-                let saveViewController = DesktopSaveViewController(url: temporaryURL) { [weak self] urls in
+                let saveViewController = DesktopSaveViewController(url: temporaryURL) { [weak self, defaults] urls in
                     ActivationRecorder().record(.firstExport(style: .copy))
+                    // this is only called once the file has been written, not when the save panel is canceled
+                    defaults.set(defaults.value(for: Keys.numberOfSaves) + 1, for: Keys.numberOfSaves)
                     Task {
                         await AppRatingsPrompter().displayRatingsPrompt(in: self?.view.window?.windowScene)
                     }

@@ -1,37 +1,31 @@
 //  Created by Geoff Pado on 11/14/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
-import UIKit
-
 import FactoryKit
 
 import Detections
-import EditingEngine
 import ErrorHandling
 
 /// Detects and recognizes text in the editing image, hands the results to
-/// the editing view, and applies auto-redactions once text is recognized.
+/// the editing canvas, and applies auto-redactions once text is recognized.
 @MainActor
-final class PhotoEditingTextDetectionController {
-    init(photoEditingView: PhotoEditingScrollView, autoRedactor: AutoRedactor) {
-        self.photoEditingView = photoEditingView
+public final class TextDetectionController {
+    public init(canvas: any EditingCanvas, autoRedactor: AutoRedactor) {
+        self.canvas = canvas
         self.autoRedactor = autoRedactor
     }
 
-    func detectText(in image: UIImage) {
-        detectionTask?.cancel()
-
-        let detectableImage: DetectableImage
-        do {
-            detectableImage = try DetectableImage(image)
-        } catch {
-            errorHandler.log(error, module: "Editing", type: "PhotoEditingViewController")
-            return
-        }
-
+    /// Starts detecting text in the image, canceling any detection in progress.
+    public func detectText(in image: DetectableImage) {
+        cancelDetection()
         detectionTask = Task { [weak self] in
-            await self?.detectTextAndAutoRedact(in: detectableImage)
+            await self?.detectTextAndAutoRedact(in: image)
         }
+    }
+
+    /// Cancels any detection in progress, so its results are ignored.
+    public func cancelDetection() {
+        detectionTask?.cancel()
     }
 
     /// Runs text detection and recognition, then applies auto-redactions
@@ -42,7 +36,7 @@ final class PhotoEditingTextDetectionController {
         let (_, didRecognizeText) = await (detection, recognition)
 
         guard didRecognizeText, Task.isCancelled == false else { return }
-        await photoEditingView.redactableCharacterObservationsUpdated()
+        await canvas.redactableCharacterObservationsUpdated()
 
         guard Task.isCancelled == false else { return }
         autoRedactor.autoRedact()
@@ -52,7 +46,7 @@ final class PhotoEditingTextDetectionController {
         do {
             let textObservations = try await textDetector.detectText(in: image)
             guard Task.isCancelled == false else { return }
-            photoEditingView.textObservations = textObservations
+            canvas.textObservations = textObservations
         } catch { errorHandler.log(error, module: "Editing", type: "PhotoEditingViewController") }
     }
 
@@ -61,7 +55,7 @@ final class PhotoEditingTextDetectionController {
         do {
             let recognizedTextObservations = try await textDetector.recognizeText(in: image)
             guard Task.isCancelled == false else { return false }
-            photoEditingView.recognizedTextObservations = recognizedTextObservations
+            canvas.recognizedTextObservations = recognizedTextObservations
             return true
         } catch {
             errorHandler.log(error, module: "Editing", type: "PhotoEditingViewController")
@@ -74,6 +68,6 @@ final class PhotoEditingTextDetectionController {
     @Injected(\.errorHandler) private var errorHandler
     @Injected(\.textDetector) private var textDetector
     private var detectionTask: Task<Void, Never>?
-    private let photoEditingView: PhotoEditingScrollView
+    private let canvas: any EditingCanvas
     private let autoRedactor: AutoRedactor
 }

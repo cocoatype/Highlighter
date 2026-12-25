@@ -10,7 +10,6 @@ public enum Editing {
         resources: ["Modules/Legacy/Editing/Resources/**"],
         dependencies: [
             .target(AppRatings.target),
-            .target(Brushes.target),
             .target(DebugOverlay.target),
             .target(Defaults.target),
             .target(DesignSystem.target),
@@ -28,6 +27,7 @@ public enum Editing {
             .target(Paywall.target),
             .target(Purchasing.target),
             .target(Redactions.target),
+            .target(Rendering.target),
             .target(SeekUI.target),
             .target(Tools.target),
             .target(Unpurchased.target),
@@ -39,6 +39,9 @@ public enum Editing {
             base: [
                 "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "",
                 "DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER": false,
+                // ClippingBezier is linked statically, so without this its categories on UIBezierPath are left out, and
+                // calling them crashes; remove when ClippingBezier is
+                "OTHER_LDFLAGS": ["$(inherited)", "-ObjC"],
                 // ClippingBezier ships private headers in its public headers folder; remove when ClippingBezier is
                 "OTHER_SWIFT_FLAGS": ["$(inherited)", "-Xcc", "-Wno-incomplete-umbrella"],
                 "SWIFT_APPROACHABLE_CONCURRENCY": true,
@@ -55,8 +58,6 @@ public enum Editing {
         name: "Editing",
         type: "Legacy",
         dependencies: [
-            .target(Defaults.doublesTarget),
-            .target(Detections.target),
             .target(EditingEngine.target),
             .target(Geometry.target),
             .target(Logging.doublesTarget),

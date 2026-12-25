@@ -18,6 +18,17 @@ public extension Container {
         }
     }
 
+    // Editing replaces this with its ClippingBezier finder, so this is only used by the AppKit app for now.
+    var eraserIntersectionFinder: Factory<any IntersectionFinder> {
+        Factory(self) {
+            if #available(iOS 16.0, macOS 13.0, *) {
+                OverlapIntersectionFinder()
+            } else {
+                NoIntersectionFinder()
+            }
+        }
+    }
+
     var legacyIntersectionFinder: Factory<any IntersectionFinder> {
         Factory(self) { NoIntersectionFinder() }
     }

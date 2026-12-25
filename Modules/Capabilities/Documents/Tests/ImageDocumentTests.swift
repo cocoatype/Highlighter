@@ -6,9 +6,14 @@ import AppKit
 import Testing
 import UniformTypeIdentifiers
 
+import FactoryKit
+import FactoryTesting
+
+import Detections
+
 @testable import Documents
 
-@MainActor
+@MainActor @Suite(.container)
 struct ImageDocumentTests {
     @Test func readingAnImageLoadsIt() throws {
         let document = ImageDocument()
@@ -76,7 +81,9 @@ struct ImageDocumentTests {
         }
     }
 
-    @Test func makingWindowControllersAddsAnEditorWindowForTheDocument() throws {
+    @Test(.timeLimit(.minutes(1)))
+    func makingWindowControllersAddsAnEditorWindowForTheDocument() async throws {
+        Container.shared.textDetector.register { StubTextDetector() }
         let document = ImageDocument()
         try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
 
@@ -86,9 +93,35 @@ struct ImageDocumentTests {
         #expect(document.windowControllers.count == 1)
         #expect(windowController.document === document)
         #expect(windowController.shouldCloseDocument)
-        #expect((windowController.window?.contentView as? NSImageView)?.image === document.image)
+        let canvas = try #require(windowController.window?.contentView as? EditorCanvasView)
+        #expect(canvas.imageView.image === document.image)
+
+        // text detection starts on its own, and finishes later
+        while canvas.recognizedTextObservations == nil { await Task.yield() }
+        #expect(canvas.recognizedTextObservations?.map(\.string) == ["text"])
 
         document.close()
+    }
+
+    // the closure is what closes the window: the close button, the window itself, or the document
+    @Test(.timeLimit(.minutes(1)), arguments: [
+        { $0.windowControllers.first?.window?.performClose(nil) },
+        { $0.windowControllers.first?.window?.close() },
+        { $0.close() },
+    ] as [@MainActor @Sendable (ImageDocument) -> Void])
+    func closingTheWindowCancelsTextDetection(close: @MainActor @Sendable (ImageDocument) -> Void) async throws {
+        let detector = SpyTextDetector()
+        Container.shared.textDetector.register { detector }
+        let document = ImageDocument()
+        try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
+        document.makeWindowControllers()
+        for await _ in detector.recognitionStarts { break }
+
+        close(document)
+
+        // this only ends without a value if the test runs out of time
+        var cancellations = detector.recognitionCancellations.makeAsyncIterator()
+        #expect(await cancellations.next() != nil)
     }
 
     static func pngData(width: Int, height: Int) throws -> Data {

@@ -33,7 +33,7 @@ public enum BrushStampFactory {
     }
 
     public static func brushStamp(scaledToHeight height: CGFloat, color: CGColor) throws -> CGImage {
-        guard let stampMask = BrushMask(named: "Brush", in: .main)
+        guard let stampMask = BrushMask(named: "Brush", in: .module)
         else { Container.shared.errorHandler().crash("Unable to load brush stamp image") }
 
         guard let stampImage = tintedImage(from: stampMask, scaledToHeight: height, color: color, scale: BrushMask.defaultScale, roundsSizeDown: false)

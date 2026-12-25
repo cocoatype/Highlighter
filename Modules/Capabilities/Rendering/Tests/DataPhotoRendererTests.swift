@@ -1,0 +1,192 @@
+//  Created by Geoff Pado on 12/24/26.
+//  Copyright © 2026 Cocoatype, LLC. All rights reserved.
+
+import CoreGraphics
+import ImageIO
+import Testing
+import UniformTypeIdentifiers
+
+#if canImport(UIKit)
+import UIKit
+#endif
+
+import DesignSystem
+import Geometry
+
+@testable import Redactions
+@testable import Rendering
+
+struct DataPhotoRendererTests {
+    private let renderer = DataPhotoRenderer()
+
+    // MARK: Orientation
+
+    // Mirrored orientations are rotated, but not flipped.
+    @Test(arguments: [
+        (CGImagePropertyOrientation.up, [Pixel.red, .green, .blue, .white]),
+        (.upMirrored, [.red, .green, .blue, .white]),
+        (.down, [.white, .blue, .green, .red]),
+        (.downMirrored, [.white, .blue, .green, .red]),
+        (.right, [.blue, .red, .white, .green]),
+        (.leftMirrored, [.blue, .red, .white, .green]),
+        (.left, [.green, .white, .red, .blue]),
+        (.rightMirrored, [.green, .white, .red, .blue]),
+    ])
+    func orientationRotatesImage(orientation: CGImagePropertyOrientation, expectedQuadrants: [Pixel]) throws {
+        let image = try Self.quadrantImage(width: 40, height: 40)
+
+        let result = try renderer.render(image: image, orientation: orientation, scale: 1, redactions: [])
+
+        #expect(try Self.quadrants(of: result) == expectedQuadrants)
+    }
+
+    @Test(arguments: [CGImagePropertyOrientation.up, .right])
+    func resultKeepsUnrotatedPixelSize(orientation: CGImagePropertyOrientation) throws {
+        let image = try Self.quadrantImage(width: 60, height: 40)
+
+        let result = try renderer.render(image: image, orientation: orientation, scale: 1, redactions: [])
+
+        #expect(result.size == CGSize(width: 60, height: 40))
+    }
+
+    @Test func imageSourceUsesOrientationFromProperties() throws {
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data, UTType.tiff.identifier as CFString, 1, nil))
+        let properties = [kCGImagePropertyOrientation: CGImagePropertyOrientation.down.rawValue] as CFDictionary
+        try CGImageDestinationAddImage(destination, Self.quadrantImage(width: 40, height: 40), properties)
+        #expect(CGImageDestinationFinalize(destination))
+        let imageSource = try #require(CGImageSourceCreateWithData(data, nil))
+
+        let result = try renderer.render(imageSource: imageSource, redactions: [])
+
+        #expect(result.size == CGSize(width: 40, height: 40))
+        #expect(try Self.quadrants(of: result) == [.white, .blue, .green, .red])
+    }
+
+    // MARK: Scale
+
+    @Test(arguments: [
+        (1, CGSize(width: 41, height: 21)),
+        (1.5, CGSize(width: 62, height: 32)),
+        (2, CGSize(width: 82, height: 42)),
+        (3, CGSize(width: 123, height: 63)),
+    ] as [(CGFloat, CGSize)])
+    func scaleMultipliesPixelSize(scale: CGFloat, expectedSize: CGSize) throws {
+        let image = try Self.quadrantImage(width: 41, height: 21)
+
+        let result = try renderer.render(image: image, orientation: .up, scale: scale, redactions: [])
+
+        #expect(result.size == expectedSize)
+        #expect(try Self.quadrants(of: result) == [.red, .green, .blue, .white])
+    }
+
+    // MARK: Pixel Format
+
+    @Test func resultIsDeviceRGB() throws {
+        let image = try Self.quadrantImage(width: 40, height: 40)
+
+        let result = try renderer.render(image: image, orientation: .up, scale: 1, redactions: [])
+
+        #expect(result.colorSpace == CGColorSpaceCreateDeviceRGB())
+        #expect(result.bitsPerComponent == 8)
+        #expect(result.alphaInfo == .premultipliedFirst)
+        #expect(result.byteOrderInfo == .order32Little)
+    }
+
+    #if canImport(UIKit)
+    @Test(arguments: [1, 1.3, 1.5, 2, 3] as [CGFloat])
+    func imageContextMatchesUIKit(scale: CGFloat) throws {
+        let size = CGSize(width: 41, height: 21)
+        UIGraphicsBeginImageContextWithOptions(size, false, scale)
+        defer { UIGraphicsEndImageContext() }
+        let expected = try #require(UIGraphicsGetCurrentContext())
+
+        let context = try renderer.createImageContext(size: size, scale: scale)
+
+        #expect(context.width == expected.width)
+        #expect(context.height == expected.height)
+        #expect(context.ctm == expected.ctm)
+        #expect(context.colorSpace == expected.colorSpace)
+        #expect(context.bitmapInfo == expected.bitmapInfo)
+        #expect(context.interpolationQuality == expected.interpolationQuality)
+    }
+    #endif
+
+    // MARK: Redactions
+
+    @Test(arguments: [1, 2] as [CGFloat])
+    func shapeRedactionIsFilledWithColor(scale: CGFloat) throws {
+        let image = try Self.quadrantImage(width: 100, height: 100)
+        let shape = Shape(
+            bottomLeft: CGPoint(x: 30, y: 30),
+            bottomRight: CGPoint(x: 70, y: 30),
+            topLeft: CGPoint(x: 30, y: 10),
+            topRight: CGPoint(x: 70, y: 10)
+        )
+        let redaction = Redaction(rgb: RGB(hex: 0xFF00FF), parts: [.shape(shape)])
+
+        let result = try renderer.render(image: image, orientation: .up, scale: scale, redactions: [redaction])
+
+        let pixels = try PixelReader(result)
+        func pixel(x: CGFloat, y: CGFloat) -> Pixel { pixels[Int(x * scale), Int(y * scale)] }
+        #expect(pixel(x: 35, y: 20) == .magenta)
+        #expect(pixel(x: 65, y: 20) == .magenta)
+        // The same distance from the bottom, to check that the redaction isn't upside down.
+        #expect(pixel(x: 35, y: 80) == .blue)
+        #expect(pixel(x: 65, y: 80) == .white)
+    }
+
+    @Test func pathRedactionIsDrawnAlongPath() throws {
+        let image = try Self.quadrantImage(width: 200, height: 200)
+        let path = RedactionPath(
+            elements: [.move(to: CGPoint(x: 80, y: 40)), .line(to: CGPoint(x: 120, y: 40))],
+            lineWidth: 20,
+            lineCapStyle: .butt,
+            lineJoinStyle: .bevel,
+            miterLimit: 10,
+            flatness: 0.6,
+            usesEvenOddFillRule: true
+        )
+        let redaction = Redaction(rgb: RGB(hex: 0xFF00FF), parts: [.path(path)])
+
+        let result = try renderer.render(image: image, orientation: .up, scale: 1, redactions: [redaction])
+
+        let pixels = try PixelReader(result)
+        #expect(pixels[100, 40] == .magenta)
+        // The same distance from the bottom, to check that the redaction isn't upside down.
+        #expect(pixels[90, 160] == .blue)
+    }
+
+    // MARK: Helpers
+
+    /// An image whose quadrants are red and green on top, then blue and white on the bottom.
+    private static func quadrantImage(width: Int, height: Int) throws -> CGImage {
+        let context = try #require(CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        let size = CGSize(width: width / 2, height: height / 2)
+        context.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
+        context.fill(CGRect(origin: CGPoint(x: 0, y: size.height), size: size))
+        context.setFillColor(red: 0, green: 1, blue: 0, alpha: 1)
+        context.fill(CGRect(origin: CGPoint(x: size.width, y: size.height), size: size))
+        context.setFillColor(red: 0, green: 0, blue: 1, alpha: 1)
+        context.fill(CGRect(origin: .zero, size: size))
+        return try #require(context.makeImage())
+    }
+
+    /// The pixels at the center of each quadrant: top left, top right, bottom left, bottom right.
+    private static func quadrants(of image: CGImage) throws -> [Pixel] {
+        let pixels = try PixelReader(image)
+        let (left, right) = (image.width / 4, image.width * 3 / 4)
+        let (top, bottom) = (image.height / 4, image.height * 3 / 4)
+        return [pixels[left, top], pixels[right, top], pixels[left, bottom], pixels[right, bottom]]
+    }
+}
