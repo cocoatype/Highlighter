@@ -44,6 +44,13 @@ final class EditorCanvasView: NSView, EditingCanvas {
         didSet { strokeView.highlighterTool = highlighterTool }
     }
 
+    /// The color of new redactions.
+    var color = RGB(hex: 0x000000) {
+        didSet { strokeView.strokeColor = NSColor(color) }
+    }
+
+    // MARK: Layout
+
     override func layout() {
         super.layout()
         imageView.frame = bounds
@@ -102,11 +109,6 @@ final class EditorCanvasView: NSView, EditingCanvas {
     private(set) var overlayTask: Task<Void, Never>?
 
     // MARK: Redacting
-
-    /// The color of new redactions.
-    var color = RGB(hex: 0x000000) {
-        didSet { strokeView.strokeColor = NSColor(color) }
-    }
 
     // Auto-redactions are applied in #655.
     func redact(_ observations: [any TextObservation], joinSiblings: Bool) {}

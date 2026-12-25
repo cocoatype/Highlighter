@@ -136,6 +136,51 @@ struct DataPhotoRendererTests {
         #expect(pixel(x: 65, y: 80) == .white)
     }
 
+    // The image is red on the left and green on the right, so the brush's color adds blue to the left and red to the
+    // right, even where it's partly transparent.
+    @Test func shapeRedactionHasBrushEnds() throws {
+        let image = try Self.quadrantImage(width: 100, height: 100)
+        let shape = Shape(
+            bottomLeft: CGPoint(x: 30, y: 30),
+            bottomRight: CGPoint(x: 70, y: 30),
+            topLeft: CGPoint(x: 30, y: 10),
+            topRight: CGPoint(x: 70, y: 10)
+        )
+        let redaction = Redaction(rgb: RGB(hex: 0xFF00FF), parts: [.shape(shape)])
+
+        let result = try renderer.render(image: image, orientation: .up, scale: 1, redactions: [redaction])
+
+        let pixels = try PixelReader(result)
+        #expect(pixels[29, 20].blue > 100)
+        #expect(pixels[70, 20].red > 100)
+        #expect(pixels[20, 20] == .red)
+        #expect(pixels[80, 20] == .green)
+    }
+
+    @Test func rotatedShapeRedactionIsRotatedWithItsBrushEnds() throws {
+        let image = try Self.quadrantImage(width: 200, height: 200)
+        let shape = Shape(
+            bottomLeft: CGPoint(x: 40, y: 50),
+            bottomRight: CGPoint(x: 120, y: 80),
+            topLeft: CGPoint(x: 46, y: 34),
+            topRight: CGPoint(x: 126, y: 64)
+        )
+        let redaction = Redaction(rgb: RGB(hex: 0xFF00FF), parts: [.shape(shape)])
+
+        let result = try renderer.render(image: image, orientation: .up, scale: 1, redactions: [redaction])
+
+        let pixels = try PixelReader(result)
+        #expect(pixels[83, 57] == .magenta)
+        #expect(pixels[48, 43] == .magenta)
+        #expect(pixels[118, 70] == .magenta)
+        // just past each end
+        #expect(pixels[41, 45].blue > 100)
+        #expect(pixels[124, 70].red > 100)
+        // inside of the shape's bounding box, but outside of the shape
+        #expect(pixels[46, 75] == .red)
+        #expect(pixels[120, 40] == .green)
+    }
+
     @Test func pathRedactionIsDrawnAlongPath() throws {
         let image = try Self.quadrantImage(width: 200, height: 200)
         let path = RedactionPath(

@@ -15,6 +15,9 @@ import Rendering
 ///
 /// The layer is laid out in image coordinates. Its contents have one pixel for each pixel of the image, like an export
 /// does, so that zooming scales both of them in the same way.
+///
+/// `RedactionPathLayer`, which the other apps use, draws manual strokes offset from where they're exported (#743). This
+/// shares its drawing with `PhotoRenderer` instead.
 final class RedactionPartLayer: CALayer {
     init(part: RedactionPart, rgb: RGB) throws {
         drawing = try RedactionPartDrawing(part: part, color: rgb.cgColor, scale: 1)
