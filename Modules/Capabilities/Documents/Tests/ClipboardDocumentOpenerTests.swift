@@ -13,23 +13,21 @@ import FactoryTesting
 
 @MainActor @Suite(.container)
 final class ClipboardDocumentOpenerTests {
-    // only the main actor uses this until it's released
-    nonisolated(unsafe) private let pasteboard = NSPasteboard.withUniqueName()
+    private let pasteboardName = NSPasteboard.Name(UUID().uuidString)
+    private var pasteboard: NSPasteboard { NSPasteboard(name: pasteboardName) }
 
     init() {
         pasteboard.clearContents()
-        nonisolated(unsafe) let pasteboard = pasteboard
-        Container.shared.pasteboard.register { pasteboard }
+        Container.shared.pasteboard.register { [pasteboardName] in NSPasteboard(name: pasteboardName) }
     }
 
     deinit {
-        pasteboard.releaseGlobally()
+        NSPasteboard(name: pasteboardName).releaseGlobally()
     }
 
-    @Test(arguments: [NSBitmapImageRep.FileType.png, .tiff, .jpeg])
-    func copiedImagesOpenInUnsavedDocuments(fileType: NSBitmapImageRep.FileType) throws {
-        let (type, data) = try Self.image(as: fileType)
-        pasteboard.setData(data, forType: type)
+    @Test(arguments: [(NSBitmapImageRep.FileType.png, UTType.png), (.tiff, .tiff), (.jpeg, .jpeg)])
+    func copiedImagesOpenInUnsavedDocuments(fileType: NSBitmapImageRep.FileType, type: UTType) throws {
+        pasteboard.setData(try Self.imageData(as: fileType), forType: NSPasteboard.PasteboardType(type.identifier))
         #expect(ClipboardDocumentOpener().canOpenDocument)
 
         let document = try #require(try ClipboardDocumentOpener().makeDocument())
@@ -41,12 +39,11 @@ final class ClipboardDocumentOpenerTests {
     }
 
     @Test func imagesAreFoundAmongOtherTypes() throws {
-        let (type, data) = try Self.image(as: .png)
         let textItem = NSPasteboardItem()
         textItem.setString("text", forType: .string)
         let imageItem = NSPasteboardItem()
         imageItem.setString("<img>", forType: .html)
-        imageItem.setData(data, forType: type)
+        imageItem.setData(try Self.imageData(as: .png), forType: .png)
         pasteboard.writeObjects([textItem, imageItem])
 
         #expect(ClipboardDocumentOpener().canOpenDocument)
@@ -71,15 +68,9 @@ final class ClipboardDocumentOpenerTests {
         }
     }
 
-    private static func image(as fileType: NSBitmapImageRep.FileType) throws -> (NSPasteboard.PasteboardType, Data) {
+    private static func imageData(as fileType: NSBitmapImageRep.FileType) throws -> Data {
         let bitmap = try #require(try NSBitmapImageRep(data: ImageDocumentTests.pngData(width: 40, height: 20)))
-        let type: UTType = switch fileType {
-        case .jpeg: .jpeg
-        case .tiff: .tiff
-        default: .png
-        }
-        let data = try #require(bitmap.representation(using: fileType, properties: [:]))
-        return (NSPasteboard.PasteboardType(type.identifier), data)
+        return try #require(bitmap.representation(using: fileType, properties: [:]))
     }
 }
 #endif
