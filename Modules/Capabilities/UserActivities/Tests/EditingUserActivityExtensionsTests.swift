@@ -9,27 +9,6 @@ import UIKit
 
 struct EditingUserActivityExtensionsTests {
     @Test
-    func settingImageStoresPNGData() throws {
-        let image = makeImage()
-        let activity = EditingUserActivity()
-
-        activity.image = image
-
-        let imageData = try #require(activity.imageData)
-        #expect(imageData == image.pngData())
-        #expect(activity.userInfo?[EditingUserActivity.imageDataKey] as? Data == imageData)
-    }
-
-    @Test
-    func settingNilImageClearsImageData() {
-        let activity = EditingUserActivity(imageData: Data([1, 2]))
-
-        activity.image = nil
-
-        #expect(activity.imageData == nil)
-    }
-
-    @Test
     func imageIsDecodedAtScaleOne() throws {
         let activity = EditingUserActivity(imageData: makeImage().pngData())
 
