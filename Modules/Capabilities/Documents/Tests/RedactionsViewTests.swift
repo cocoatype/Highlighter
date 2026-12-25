@@ -28,7 +28,8 @@ struct RedactionsViewTests {
         let expected = try Self.bitmap(size: Self.size) { $0.draw(exported, in: CGRect(origin: .zero, size: Self.size)) }
 
         #expect(try Self.largestDifference(displayed, expected) <= 2)
-        #expect(try Self.largestDifference(displayed, blank) == 255)
+        // only checks that something was drawn, because brush stamps depend on the screen's scale (#744)
+        #expect(try Self.largestDifference(displayed, blank) > 200)
     }
 
     // The canvas shows the 200 by 100 image at half size, double size, and at its own size with space around it.
