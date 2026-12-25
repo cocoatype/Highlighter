@@ -7,6 +7,7 @@ import EditingEngine
 
 extension Container: @retroactive AutoRegistering {
     public func autoRegister() {
+        eraserIntersectionFinder.register { PhotoEditingLibraryEraserIntersectionFinder() }
         legacyIntersectionFinder.register { PhotoEditingLibraryIntersectionFinder() }
     }
 }
