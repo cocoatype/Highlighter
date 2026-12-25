@@ -84,8 +84,9 @@ public enum MainMenuBuilder {
         ])
     }
 
-    /// AppKit adds the Open Recent menu after the item that sends `openDocument(_:)`, and `NSDocumentController` keeps its
-    /// list of files, so it isn't built here.
+    /// AppKit adds the Open Recent menu after the item that sends
+    /// `openDocument(_:)`, because the app's `Info.plist` declares a document
+    /// type. Don't add one here, or there will be two.
     private static func fileMenu() -> NSMenu {
         menu(Strings.MainMenuBuilder.fileMenuTitle, items: [
             item(Strings.MainMenuBuilder.openItemTitle, #selector(NSDocumentController.openDocument(_:)), "o"),

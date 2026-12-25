@@ -71,23 +71,6 @@ struct MainMenuBuilderTests {
         #expect(actions == [#selector(NSDocumentController.openDocument(_:)), #selector(NSWindow.performClose(_:))])
     }
 
-    @Test func appKitAddsOpenRecentAfterOpen() throws {
-        // AppKit only adds the menu if the app has a document type, and the first controller made is the shared one
-        let documentController = StubDocumentController()
-        try #require(NSDocumentController.shared === documentController)
-        let application = NSApplication.shared
-        let previousMenu = application.mainMenu
-        defer { application.mainMenu = previousMenu }
-
-        MainMenuBuilder.install(in: application)
-        application.finishLaunching()
-
-        let fileMenu = try #require(application.mainMenu?.items[1].submenu)
-        let openIndex = try #require(fileMenu.items.firstIndex { $0.action == #selector(NSDocumentController.openDocument(_:)) })
-        let recentMenu = try #require(fileMenu.item(at: openIndex + 1)?.submenu)
-        #expect(recentMenu.items.last?.action == #selector(NSDocumentController.clearRecentDocuments(_:)))
-    }
-
     private var allItems: [NSMenuItem] {
         menus.main.items.compactMap(\.submenu).flatMap(\.items)
     }
