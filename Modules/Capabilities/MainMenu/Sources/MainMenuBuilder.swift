@@ -74,6 +74,8 @@ public enum MainMenuBuilder {
                 #selector(NSApplication.orderFrontStandardAboutPanel(_:))
             ),
             .separator(),
+            item(Strings.MainMenuBuilder.settingsItemTitle, #selector((any SettingsMenuActions).showSettings(_:)), ","),
+            .separator(),
             servicesItem,
             .separator(),
             item(Strings.MainMenuBuilder.hideItemTitleFormat(appName), #selector(NSApplication.hide(_:)), "h"),

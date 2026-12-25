@@ -3,7 +3,10 @@
 
 import AppKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+import MainMenu
+import SettingsWindow
+
+final class AppDelegate: NSObject, NSApplicationDelegate, SettingsMenuActions {
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
         true
     }
@@ -12,5 +15,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // untitled one at launch. New from Clipboard is added in #610.
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    // MARK: Settings
+
+    private lazy var settingsWindowController = SettingsWindowController()
+
+    func showSettings(_ sender: Any?) {
+        settingsWindowController.showWindow(sender)
     }
 }

@@ -23,6 +23,7 @@ public enum MacApp {
         dependencies: [
             .target(Documents.target),
             .target(MainMenu.target),
+            .target(SettingsWindow.target),
         ],
         settings: .settings(
             base: [
