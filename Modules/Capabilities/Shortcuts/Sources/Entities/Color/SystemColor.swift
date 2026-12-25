@@ -23,13 +23,7 @@ enum SystemColor {
 
     /// The color's current value, which can depend on the system version and appearance.
     var rgb: RGB {
-        #if canImport(UIKit)
-        return RGB(color: platformColor)
-        #else
-        // only pattern colors can't be converted
-        let color = platformColor.usingColorSpace(.sRGB) ?? .black
-        return RGB(red: color.redComponent, green: color.greenComponent, blue: color.blueComponent, alpha: color.alphaComponent)
-        #endif
+        RGB(color: platformColor)
     }
 
     #if canImport(UIKit)

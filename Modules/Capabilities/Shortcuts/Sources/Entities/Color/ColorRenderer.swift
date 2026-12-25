@@ -16,7 +16,7 @@ struct ColorRenderer {
 
     func data(for color: RGB) throws -> Data {
         let imageSize = CGSize(width: 24, height: 24)
-        let scale = 3
+        let scale = 3 // enough for every display, since the device's scale is only available from UIKit
         guard let context = CGContext(
             data: nil,
             width: Int(imageSize.width) * scale,
