@@ -27,6 +27,7 @@ public enum EditingEngine {
             .target(DesignSystem.target),
             .target(doublesTarget),
             .target(Geometry.target),
+            .target(Logging.doublesTarget),
             .target(Logging.target),
             .target(Observations.target),
             .target(Redactions.target),

@@ -3,18 +3,14 @@
 
 import UIKit
 
-import FactoryKit
-
 import EditingEngine
-import Logging
 import SeekUI
 
-/// Runs Seek and Destroy: presenting the search UI appropriate to the
-/// current device, previewing matches as the user types, and redacting the
-/// matches when the user finishes.
+/// Presents the search UI for Seek and Destroy that's appropriate to the
+/// current device, and passes what the user does in it to a `Seeker`.
 final class PhotoEditingSeekController: PhotoEditingChainedResponder, UIPopoverPresentationControllerDelegate {
     init(photoEditingView: PhotoEditingScrollView) {
-        self.photoEditingView = photoEditingView
+        seeker = Seeker(canvas: photoEditingView)
         super.init()
     }
 
@@ -56,7 +52,7 @@ final class PhotoEditingSeekController: PhotoEditingChainedResponder, UIPopoverP
     @objc func cancelSeeking(_ sender: Any) {
         isSeeking = false
 
-        photoEditingView.seekPreviewObservations = []
+        seeker.cancel()
 
         #if targetEnvironment(macCatalyst)
         if editingViewController?.presentedViewController is DesktopSeekViewController {
@@ -75,18 +71,13 @@ final class PhotoEditingSeekController: PhotoEditingChainedResponder, UIPopoverP
     }
 
     @objc func finishSeeking(_ sender: Any) {
-        logger.log(Event(name: "PhotoEditingViewController.finishSeeking"))
-        photoEditingView.redact(photoEditingView.seekPreviewObservations, joinSiblings: false)
-        if photoEditingView.seekPreviewObservations.count > 0 { editingViewController?.markHasMadeEdits() }
+        if seeker.finish() { editingViewController?.markHasMadeEdits() }
         cancelSeeking(sender)
     }
 
     @objc func seekBarDidChangeText(_ sender: UISearchTextField) {
-        guard let text = sender.text?.trimmingCharacters(in: .whitespacesAndNewlines)
-        else { return }
-
-        let redactedCharacterObservations = photoEditingView.redactableCharacterObservations.matching(text)
-        photoEditingView.seekPreviewObservations = redactedCharacterObservations
+        guard let text = sender.text else { return }
+        seeker.seek(text)
     }
 
     // MARK: Trait Changes
@@ -108,6 +99,5 @@ final class PhotoEditingSeekController: PhotoEditingChainedResponder, UIPopoverP
 
     // MARK: Boilerplate
 
-    @Injected(\.logger) private var logger
-    private let photoEditingView: PhotoEditingScrollView
+    private let seeker: Seeker
 }

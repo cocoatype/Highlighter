@@ -9,7 +9,7 @@ import Observations
 import Redactions
 import Tools
 
-class PhotoEditingScrollView: UIScrollView, EditingCanvas {
+class PhotoEditingScrollView: UIScrollView, EditingCanvas, SeekCanvas {
     init() {
         workspaceView = PhotoEditingWorkspaceView()
         super.init(frame: .zero)
