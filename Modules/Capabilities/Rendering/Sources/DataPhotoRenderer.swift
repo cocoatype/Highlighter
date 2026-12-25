@@ -160,15 +160,7 @@ struct DataPhotoRenderer: PhotoRenderer {
                 context.draw(endImage, in: CGRect(origin: .zero, size: endImage.size))
                 context.restoreGState()
             case .path(let path):
-                let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: path.lineWidth, color: color)
-                let dashedPath = path.cgPath.dashedPath
-                dashedPath.forEachPoint { point in
-                    context.saveGState()
-                    defer { context.restoreGState() }
-
-                    context.translateBy(x: stampImage.size.width * -0.5, y: stampImage.size.height * -0.5)
-                    context.draw(stampImage, in: CGRect(origin: point, size: stampImage.size))
-                }
+                try BrushStrokeDrawing(path: path, color: color).draw(in: context)
             }
         }
 
