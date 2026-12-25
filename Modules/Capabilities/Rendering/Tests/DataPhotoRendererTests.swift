@@ -12,8 +12,8 @@ import UIKit
 
 import DesignSystem
 import Geometry
-import Redactions
 
+@testable import Redactions
 @testable import Rendering
 
 struct DataPhotoRendererTests {
@@ -134,6 +134,27 @@ struct DataPhotoRendererTests {
         // The same distance from the bottom, to check that the redaction isn't upside down.
         #expect(pixel(x: 35, y: 80) == .blue)
         #expect(pixel(x: 65, y: 80) == .white)
+    }
+
+    @Test func pathRedactionIsDrawnAlongPath() throws {
+        let image = try Self.quadrantImage(width: 200, height: 200)
+        let path = RedactionPath(
+            elements: [.move(to: CGPoint(x: 80, y: 40)), .line(to: CGPoint(x: 120, y: 40))],
+            lineWidth: 20,
+            lineCapStyle: .butt,
+            lineJoinStyle: .bevel,
+            miterLimit: 10,
+            flatness: 0.6,
+            usesEvenOddFillRule: true
+        )
+        let redaction = Redaction(rgb: RGB(hex: 0xFF00FF), parts: [.path(path)])
+
+        let result = try renderer.render(image: image, orientation: .up, scale: 1, redactions: [redaction])
+
+        let pixels = try PixelReader(result)
+        #expect(pixels[100, 40] == .magenta)
+        // The same distance from the bottom, to check that the redaction isn't upside down.
+        #expect(pixels[90, 160] == .blue)
     }
 
     // MARK: Helpers

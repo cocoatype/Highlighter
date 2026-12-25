@@ -60,6 +60,15 @@ struct BrushStampFactoryTests {
         }
     }
 
+    @Test func brushStampIsScaledToHeightAndTintedWithColor() throws {
+        let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: 20, color: Self.red)
+
+        #expect(stampImage.height == Int(20 * BrushMask.defaultScale))
+        let pixels = try #require(Self.pixels(of: stampImage))
+        #expect(pixels.contains { $0.red > 128 })
+        #expect(pixels.allSatisfy { $0.green == 0 && $0.blue == 0 })
+    }
+
     // MARK: Pixels
 
     private struct Pixel {

@@ -10,7 +10,6 @@ public enum Editing {
         resources: ["Modules/Legacy/Editing/Resources/**"],
         dependencies: [
             .target(AppRatings.target),
-            .target(Brushes.target),
             .target(DebugOverlay.target),
             .target(Defaults.target),
             .target(DesignSystem.target),
@@ -28,6 +27,7 @@ public enum Editing {
             .target(Paywall.target),
             .target(Purchasing.target),
             .target(Redactions.target),
+            .target(Rendering.target),
             .target(SeekUI.target),
             .target(Tools.target),
             .target(Unpurchased.target),

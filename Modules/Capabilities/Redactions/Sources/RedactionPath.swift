@@ -68,6 +68,11 @@ public struct RedactionPath: Equatable, Sendable {
 
     public var currentPoint: CGPoint { cgPath.currentPoint }
 
+    /// The outline of the area that this path covers when it's stroked.
+    public var strokeBorderPath: CGPath {
+        cgPath.copy(strokingWithWidth: lineWidth, lineCap: lineCapStyle, lineJoin: lineJoinStyle, miterLimit: miterLimit)
+    }
+
     // MARK: - UIBezierPath Support
 
     #if canImport(UIKit)

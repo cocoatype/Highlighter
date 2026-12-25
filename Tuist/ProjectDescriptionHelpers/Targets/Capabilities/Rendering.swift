@@ -7,6 +7,7 @@ public enum Rendering {
         dependencies: [
             .target(Brushes.target),
             .target(DesignSystem.target),
+            .target(ErrorHandling.target),
             .target(Geometry.target),
             .target(Redactions.target),
             .external(name: "FactoryKit"),
@@ -17,6 +18,7 @@ public enum Rendering {
         name: "Rendering",
         supportsNativeMac: true,
         dependencies: [
+            .target(Brushes.target),
             .target(DesignSystem.target),
             .target(Geometry.target),
             .target(Redactions.target),
