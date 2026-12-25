@@ -6,7 +6,9 @@ import AppKit
 import Testing
 
 import FactoryKit
+import FactoryTesting
 
+import Brushes
 import DesignSystem
 import EditingEngine
 import Geometry
@@ -16,6 +18,7 @@ import Rendering
 @testable import Documents
 
 @MainActor
+@Suite(.container)
 struct RedactionsViewTests {
     private static let size = CGSize(width: 200, height: 100)
 
@@ -30,6 +33,23 @@ struct RedactionsViewTests {
         #expect(try Self.largestDifference(displayed, expected) <= 2)
         // only checks that something was drawn, because brush stamps depend on the screen's scale (#744)
         #expect(try Self.largestDifference(displayed, blank) > 200)
+    }
+
+    @Test(arguments: [1, 2, 3] as [CGFloat])
+    func thinStrokesAreOpaque(brushScale: CGFloat) async throws {
+        Container.shared.brushScale.register { brushScale }
+
+        let displayed = try Self.displayedImage(of: Self.thinPath, canvasSize: Self.size)
+        let blank = try Self.bitmap(size: Self.size) { _ in }
+        let exported = try await Container.shared.renderer()
+            .render(image: #require(blank.makeImage()), orientation: .up, scale: 1, redactions: [Self.thinPath])
+
+        for image in try [#require(displayed.makeImage()), exported] {
+            let bitmap = NSBitmapImageRep(cgImage: image)
+            // the background is white, so any green is from what's underneath
+            #expect((70..<130).allSatisfy { bitmap.colorAt(x: $0, y: 30)?.greenComponent == 0 })
+            #expect((40..<60).allSatisfy { bitmap.colorAt(x: 140, y: $0)?.greenComponent == 0 })
+        }
     }
 
     // The canvas shows the 200 by 100 image at half size, double size, and at its own size with space around it.
@@ -97,7 +117,10 @@ struct RedactionsViewTests {
         )),
     ])
 
-    nonisolated private static let path: Redaction = {
+    nonisolated private static let path = pathRedaction(lineWidth: 10)
+    nonisolated private static let thinPath = pathRedaction(lineWidth: 4)
+
+    nonisolated private static func pathRedaction(lineWidth: CGFloat) -> Redaction {
         let path = CGMutablePath()
         path.move(to: CGPoint(x: 60, y: 30))
         path.addLine(to: CGPoint(x: 140, y: 30))
@@ -105,7 +128,7 @@ struct RedactionsViewTests {
         return Redaction(rgb: rgb, parts: [
             .path(RedactionPath(
                 cgPath: path,
-                lineWidth: 10,
+                lineWidth: lineWidth,
                 lineCapStyle: .butt,
                 lineJoinStyle: .bevel,
                 miterLimit: 10,
@@ -113,7 +136,7 @@ struct RedactionsViewTests {
                 usesEvenOddFillRule: true
             )),
         ])
-    }()
+    }
 
     nonisolated private static let shapeAndPath = Redaction(rgb: rgb, parts: shape.parts + path.parts)
 
