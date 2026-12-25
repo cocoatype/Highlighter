@@ -70,8 +70,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
         overlayTask?.cancel()
         guard textObservations != nil, recognizedTextObservations != nil else { return }
-        let previewRedactionGenerator = PreviewRedactionGenerator(rgb: color)
-        overlayTask = Task { [weak self] in
+        overlayTask = Task { [weak self, previewRedactionGenerator] in
             let redactions = await previewRedactionGenerator.fullTextRedactions(
                 detectedCharacterObservations: detectedCharacterObservations,
                 recognizedCharacterObservations: recognizedCharacterObservations
@@ -83,13 +82,11 @@ final class EditorCanvasView: NSView, EditingCanvas {
         }
     }
 
+    private let previewRedactionGenerator = PreviewRedactionGenerator(rgb: RGB(hex: 0x000000))
     private let redactableObservationUpdater = RedactableObservationUpdater()
     private(set) var overlayTask: Task<Void, Never>?
 
     // MARK: Redacting
-
-    /// The color of new redactions, and of previews of what can be redacted.
-    var color = RGB(hex: 0x000000)
 
     // Auto-redactions are applied in #655.
     func redact(_ observations: [any TextObservation], joinSiblings: Bool) {}
