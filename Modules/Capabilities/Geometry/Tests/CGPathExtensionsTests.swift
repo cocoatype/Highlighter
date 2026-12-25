@@ -48,6 +48,21 @@ struct CGPathExtensionsTests {
     }
 
     @Test
+    func dashedPathHasPointAtEachDashEnd() {
+        let path = CGMutablePath()
+        path.move(to: .zero)
+        path.addLine(to: CGPoint(x: 18, y: 0))
+
+        let expectedPath = CGMutablePath()
+        for start in [0, 8, 16] {
+            expectedPath.move(to: CGPoint(x: start, y: 0))
+            expectedPath.addLine(to: CGPoint(x: min(start + 4, 18), y: 0))
+        }
+
+        #expect(path.dashedPath.isEqual(to: expectedPath, accuracy: 0.01))
+    }
+
+    @Test
     func area() {
         let rect = CGRect(origin: .zero, size: CGSize(width: 10, height: 10))
         let path = CGPath(rect: rect, transform: nil)

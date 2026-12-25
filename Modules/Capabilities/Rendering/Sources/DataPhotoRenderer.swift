@@ -1,50 +1,29 @@
 //  Created by Geoff Pado on 7/18/22.
 //  Copyright © 2022 Cocoatype, LLC. All rights reserved.
 
-import Brushes
-import Geometry
+import CoreGraphics
+import Foundation
 import ImageIO
+
+import Brushes
+import DesignSystem
+import Geometry
 import Redactions
-import UIKit
 
 struct DataPhotoRenderer: PhotoRenderer {
-    public init() {}
-
-    public func render(
-        image: UIImage,
+    func render(
+        image: CGImage,
+        orientation: CGImagePropertyOrientation,
+        scale: CGFloat,
         redactions: [Redaction]
-    ) throws -> UIImage {
-        guard let sourceImage = image.cgImage
-        else { throw PhotoRenderError.noCGImage }
-
-        let context = try createImageContext(
-            size: sourceImage.size,
-            scale: image.scale
-        )
-        defer { discardImageContext() }
-
-        let cgImage = try render(
-            sourceImage: sourceImage,
+    ) throws -> CGImage {
+        try render(
+            sourceImage: image,
             redactions: redactions,
-            context: context,
-            orientation: image.imageOrientation.cgImageOrientation,
+            context: createImageContext(size: image.size, scale: scale),
+            orientation: orientation,
             flipped: true
         )
-        return UIImage(cgImage: cgImage)
-    }
-
-    private func createImageContext(
-        size: CGSize,
-        scale: CGFloat
-    ) throws -> CGContext {
-        UIGraphicsBeginImageContextWithOptions(size, false, scale)
-        guard let context = UIGraphicsGetCurrentContext()
-        else { throw PhotoRenderError.noCurrentGraphicsContext }
-        return context
-    }
-
-    private func discardImageContext() {
-        UIGraphicsEndImageContext()
     }
 
     func render(
@@ -54,16 +33,39 @@ struct DataPhotoRenderer: PhotoRenderer {
         guard let sourceImage = imageSource.image
         else { throw PhotoRenderError.noCGImage }
 
-        let context = try createImageContext(size: sourceImage.size, scale: 1)
-        defer { discardImageContext() }
-
         return try render(
-            sourceImage: sourceImage,
-            redactions: redactions,
-            context: context,
+            image: sourceImage,
             orientation: imageSource.imageOrientation ?? .up,
-            flipped: true
+            scale: 1,
+            redactions: redactions
         )
+    }
+
+    /// A bitmap context of `size` points at `scale`, with its origin at the top left, matching the context made by
+    /// `UIGraphicsBeginImageContextWithOptions`.
+    ///
+    /// The color space is device RGB, like UIKit's. Using sRGB draws the same pixels, but changes the exported files.
+    func createImageContext(
+        size: CGSize,
+        scale: CGFloat
+    ) throws -> CGContext {
+        let pixelWidth = Int((size.width * scale).rounded(.up))
+        let pixelHeight = Int((size.height * scale).rounded(.up))
+
+        guard let context = CGContext(
+            data: nil,
+            width: pixelWidth,
+            height: pixelHeight,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        )
+        else { throw PhotoRenderError.noCurrentGraphicsContext }
+
+        context.translateBy(x: 0, y: CGFloat(pixelHeight))
+        context.scaleBy(x: scale, y: -scale)
+        return context
     }
 
     #warning("#62: Simplify this method")
@@ -124,9 +126,9 @@ struct DataPhotoRenderer: PhotoRenderer {
         context.restoreGState()
 
         // draw redactions
-        let drawings = redactions.flatMap { redaction -> [(part: RedactionPart, color: UIColor)] in
+        let drawings = redactions.flatMap { redaction -> [(part: RedactionPart, color: CGColor)] in
             return redaction.parts
-                .map { (part: $0, color: redaction.color) }
+                .map { (part: $0, color: redaction.rgb.cgColor) }
         }
 
         try drawings.forEach { drawing in
@@ -134,9 +136,9 @@ struct DataPhotoRenderer: PhotoRenderer {
             switch part {
             case .shape(let shape):
                 let normalizedShape = shape.ggImage
-                let (startImage, endImage) = try BrushStampFactory.brushImages(for: normalizedShape, color: color.cgColor, scale: context.ctm.a)
+                let (startImage, endImage) = try BrushStampFactory.brushImages(for: normalizedShape, color: color, scale: context.ctm.a)
 
-                color.setFill()
+                context.setFillColor(color)
                 context.addPath(normalizedShape.path)
                 context.fillPath()
 
@@ -154,8 +156,8 @@ struct DataPhotoRenderer: PhotoRenderer {
                 context.draw(endImage, in: CGRect(origin: .zero, size: endImage.size))
                 context.restoreGState()
             case .path(let path):
-                let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: path.lineWidth, color: color.cgColor)
-                let dashedPath = path.bezierPath.dashedPath
+                let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: path.lineWidth, color: color)
+                let dashedPath = path.cgPath.dashedPath
                 dashedPath.forEachPoint { point in
                     context.saveGState()
                     defer { context.restoreGState() }
