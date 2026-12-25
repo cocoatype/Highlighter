@@ -33,9 +33,9 @@ import UIKit
 
 @testable import DesignSystem
 
-// These styles aren't scaled for the user's text size, so their sizes are always the standard ones.
 @MainActor
 struct FontsTests {
+    // These fonts aren't scaled for the user's text size, so their sizes are always the standard ones.
     @Test func navigationBarFonts() {
         #if targetEnvironment(macCatalyst)
         let sizes: [CGFloat] = [26, 13, 11]
@@ -46,6 +46,11 @@ struct FontsTests {
         let fonts = [UIFont.navigationBarLargeTitleFont, .navigationBarTitleFont, .navigationBarButtonFont]
         #expect(fonts.map(\.fontName) == ["Aleo-Bold", "Aleo-Bold", "Aleo-Regular"])
         #expect(fonts.map(\.pointSize) == sizes)
+    }
+
+    @Test func appFontIsBoldForHeadings() {
+        #expect(UIFont.appFont(forTextStyle: .headline).fontName == "Aleo-Bold")
+        #expect(UIFont.appFont(forTextStyle: .body).fontName == "Aleo-Regular")
     }
 }
 #endif
