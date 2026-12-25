@@ -17,24 +17,22 @@ struct ShapeTests {
             topRight: CGPoint(x: 0.2, y: 0.1)
         )
         let scaledShape = shape.scaled(to: CGSize(width: 100, height: 100))
-        #if canImport(UIKit)
-        // UIKit's origin is top-left, so the normalized points are flipped vertically.
+        // normalized points have a bottom-left origin, and scaled shapes have a top-left origin on every platform
         let expectedShape = Shape(
             bottomLeft: CGPoint(x: 10, y: 80),
             bottomRight: CGPoint(x: 20, y: 80),
             topLeft: CGPoint(x: 10, y: 90),
             topRight: CGPoint(x: 20, y: 90)
         )
-        #else
-        // AppKit's origin is bottom-left, like the normalized points, so they're only scaled.
-        let expectedShape = Shape(
-            bottomLeft: CGPoint(x: 10, y: 20),
-            bottomRight: CGPoint(x: 20, y: 20),
-            topLeft: CGPoint(x: 10, y: 10),
-            topRight: CGPoint(x: 20, y: 10)
-        )
-        #endif
         #expect(scaledShape == expectedShape)
+    }
+
+    // Vision gives spaces an empty box in the top left corner, and `isNotZero` is used to ignore them
+    @Test func scalingAnEmptyShapeInTheTopLeftCornerIsZero() {
+        let corner = CGPoint(x: 0, y: 1)
+        let shape = Shape(bottomLeft: corner, bottomRight: corner, topLeft: corner, topRight: corner)
+
+        #expect(shape.scaled(to: CGSize(width: 100, height: 100)).isNotZero == false)
     }
 
     // MARK: - boundingBox
