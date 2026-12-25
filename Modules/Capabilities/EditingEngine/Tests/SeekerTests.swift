@@ -108,8 +108,3 @@ struct SeekerTests {
         )
     }
 }
-
-/// Ignores events. Unlike `SpyLogger`, it's available on every OS version the tests run on.
-private struct StubLogger: Logger {
-    func log(_ event: Event) {}
-}
