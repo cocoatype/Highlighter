@@ -9,6 +9,10 @@ import ErrorHandling
 import Exporting
 
 class SaveCopyActivity: UIActivity {
+    override var activityType: UIActivity.ActivityType? {
+        .saveCopyActivity
+    }
+
     override var activityTitle: String? {
         Strings.SaveCopyActivity.title
     }

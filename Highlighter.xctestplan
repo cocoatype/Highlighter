@@ -447,6 +447,13 @@
     {
       "target" : {
         "containerPath" : "container:Highlighter.xcodeproj",
+        "identifier" : "5E9D762F71C2D2BB5F3C7F78",
+        "name" : "ExportingUITests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Highlighter.xcodeproj",
         "identifier" : "CDF6EE4AB5693C601A1982E2",
         "name" : "AlbumsUITests"
       }

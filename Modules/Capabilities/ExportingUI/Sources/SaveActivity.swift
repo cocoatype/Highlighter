@@ -20,6 +20,10 @@ final class SaveActivity: UIActivity, @unchecked Sendable {
         self.redactions = redactions
     }
 
+    override var activityType: UIActivity.ActivityType? {
+        .saveActivity
+    }
+
     override var activityTitle: String? {
         Strings.SaveActivity.title
     }
