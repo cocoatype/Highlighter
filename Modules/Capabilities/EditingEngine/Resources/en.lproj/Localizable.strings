@@ -1,0 +1,5 @@
+// Accessibility value for a word that has been redacted
+"AccessibleWord.redactedValue" = "Redacted";
+
+// Name for the redacted words custom accessibility rotor
+"RedactedWordRotor.name" = "Redacted Words";

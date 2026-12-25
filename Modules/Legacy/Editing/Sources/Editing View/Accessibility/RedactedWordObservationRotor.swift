@@ -3,44 +3,34 @@
 
 import UIKit
 
+import EditingEngine
+
 class RedactedWordObservationRotor: UIAccessibilityCustomRotor {
     init(accessibilityElements: [WordObservationAccessibilityElement]?) {
-        super.init(name: Strings.RedactedWordObservationRotor.name) { predicate in
+        super.init(name: RedactedWordRotor.name) { predicate in
             guard let accessibilityElements = accessibilityElements,
-                  let currentItem = Result(result: predicate.currentItem),
-                  let currentItemIndex = accessibilityElements.firstIndex(of: currentItem.element)
+                  let currentElement = predicate.currentItem.targetElement as? WordObservationAccessibilityElement,
+                  let currentIndex = accessibilityElements.firstIndex(of: currentElement),
+                  let direction = RedactedWordRotor.Direction(predicate.searchDirection),
+                  let foundIndex = RedactedWordRotor.indexOfRedactedWord(
+                      direction,
+                      from: currentIndex,
+                      in: accessibilityElements.map(\.word),
+                      redactions: currentElement.redactions
+                  )
             else { return nil }
 
-            switch predicate.searchDirection {
-            case .previous:
-                return accessibilityElements[0..<currentItemIndex]
-                    .reversed()
-                    .first(where: \.isRedacted)
-                    .map(Result.init(element:))
-            case .next where currentItemIndex == accessibilityElements.endIndex - 1:
-                return nil
-            case .next:
-                return accessibilityElements[(currentItemIndex + 1)..<accessibilityElements.endIndex]
-                    .first(where: \.isRedacted)
-                    .map(Result.init(element:))
-            @unknown default:
-                return nil
-            }
+            return UIAccessibilityCustomRotorItemResult(targetElement: accessibilityElements[foundIndex], targetRange: nil)
         }
     }
+}
 
-    class Result: UIAccessibilityCustomRotorItemResult {
-        let element: WordObservationAccessibilityElement
-        init(element: WordObservationAccessibilityElement) {
-            self.element = element
-            super.init(targetElement: element, targetRange: nil)
-        }
-
-        convenience init?(result: UIAccessibilityCustomRotorItemResult) {
-            guard let element = result.targetElement as? WordObservationAccessibilityElement
-            else { return nil }
-
-            self.init(element: element)
+private extension RedactedWordRotor.Direction {
+    init?(_ direction: UIAccessibilityCustomRotor.Direction) {
+        switch direction {
+        case .previous: self = .previous
+        case .next: self = .next
+        @unknown default: return nil
         }
     }
 }

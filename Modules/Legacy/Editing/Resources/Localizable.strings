@@ -27,9 +27,3 @@
 "PhotoEditingViewController.redoKeyCommandDiscoverabilityTitle" = "Redo Redaction";
 // Discovery title for the undo key command
 "PhotoEditingViewController.undoKeyCommandDiscoverabilityTitle" = "Undo Redaction";
-
-// Name for the redacted words custom accessibility rotor
-"RedactedWordObservationRotor.name" = "Redacted Words";
-
-// Redacted accessibility value
-"WordObservationAccessibilityElement.redactedValue" = "Redacted";

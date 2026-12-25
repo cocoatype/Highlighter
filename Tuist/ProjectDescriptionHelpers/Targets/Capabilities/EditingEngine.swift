@@ -3,13 +3,17 @@ import ProjectDescription
 public enum EditingEngine {
     public static let target = Target.capabilitiesTarget(
         name: "EditingEngine",
+        hasResources: true,
         supportsNativeMac: true,
         dependencies: [
+            .target(Defaults.target),
             .target(DesignSystem.target),
+            .target(Detections.target),
             .target(Geometry.target),
             .target(Logging.target),
             .target(Observations.target),
             .target(Redactions.target),
+            .target(Tools.target),
             .external(name: "FactoryKit"),
         ]
     )
@@ -18,6 +22,8 @@ public enum EditingEngine {
         name: "EditingEngine",
         supportsNativeMac: true,
         dependencies: [
+            .target(Defaults.doublesTarget),
+            .target(Defaults.target),
             .target(DesignSystem.target),
             .target(doublesTarget),
             .target(Geometry.target),
@@ -25,6 +31,7 @@ public enum EditingEngine {
             .target(Logging.target),
             .target(Observations.target),
             .target(Redactions.target),
+            .target(Tools.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),
         ]

@@ -1,9 +1,11 @@
 //  Created by Geoff Pado on 10/31/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
-import DesignSystem
-import Tools
 import UIKit
+
+import DesignSystem
+import EditingEngine
+import Tools
 
 class PhotoEditingPathBrushStrokeView: UIControl {
     init() {
@@ -28,63 +30,40 @@ class PhotoEditingPathBrushStrokeView: UIControl {
     override class var layerClass: AnyClass { PathLayer.self }
     private var pathLayer: PathLayer? { layer as? PathLayer }
 
-    nonisolated private static let standardLineWidth = 10.0
-    private static let lassoLineWidth = 3.0
-
     private func updatePathLayer() {
-        // oopsyDaisy by @AdamWulf on 2024-12-04
-        // the scale factor to multiply values by
-        let oopsyDaisy = pow(zoomScale, -1.0)
-
-        switch tool {
-        case .magic, .manual:
-            pathLayer?.strokeColor = color.cgColor
-            pathLayer?.lineWidth = Self.standardLineWidth * oopsyDaisy
-            pathLayer?.lineDashPattern = nil
-        case .eraser:
-            pathLayer?.strokeColor = UIColor.primaryExtraLight.withAlphaComponent(0.6).cgColor
-            pathLayer?.lineWidth = Self.standardLineWidth * oopsyDaisy
-            pathLayer?.lineDashPattern = nil
-        case .lasso:
-            pathLayer?.strokeColor = color.cgColor
-            pathLayer?.lineWidth = Self.lassoLineWidth * oopsyDaisy
-            pathLayer?.lineDashPattern = [
-                NSNumber(value: 5.0 * oopsyDaisy),
-                NSNumber(value: 8.0 * oopsyDaisy),
-            ]
+        let style = ToolLineStyle(tool: tool, zoomScale: zoomScale)
+        pathLayer?.lineWidth = style.lineWidth
+        pathLayer?.lineDashPattern = style.dashPattern?.map { NSNumber(value: $0) }
+        pathLayer?.strokeColor = switch tool {
+        case .magic, .manual, .lasso: color.cgColor
+        case .eraser: UIColor.primaryExtraLight.withAlphaComponent(0.6).cgColor
         }
     }
 
     // superCoolDefinitelyAwesomeUI by @KaenAitch on 2025-02-07
     // the path for displaying on the preview layer
     private var superCoolDefinitelyAwesomeUI: CGPath? {
-        guard case .lasso = tool,
-              let superCoolDefinitelyAwesomeUI = currentPath?.copy() as? UIBezierPath
-        else { return currentPath?.cgPath }
-
-        superCoolDefinitelyAwesomeUI.close()
-        return superCoolDefinitelyAwesomeUI.cgPath
+        stroke?.displayPath(for: tool)
     }
 
     // MARK: Touch Handling
 
-    private var previousPoint: CGPoint?
-    private var previousEndPoint: CGPoint?
-    private(set) var currentPath: UIBezierPath?
+    private var stroke: StrokePath?
 
-    private func newPath() -> UIBezierPath {
-        let newPath = UIBezierPath()
-        newPath.lineCapStyle = .butt
-        newPath.lineJoinStyle = .bevel
-        newPath.lineWidth = Self.standardLineWidth * pow(zoomScale, -1.0)
-        newPath.usesEvenOddFillRule = true
-        return newPath
+    /// The stroke being drawn, with the drawing properties that redactions made from it are saved with.
+    var currentPath: UIBezierPath? {
+        guard let stroke else { return nil }
+
+        let path = UIBezierPath(cgPath: stroke.cgPath)
+        path.lineCapStyle = .butt
+        path.lineJoinStyle = .bevel
+        path.lineWidth = stroke.lineWidth
+        path.usesEvenOddFillRule = true
+        return path
     }
 
     private func clearPath() {
-        currentPath = nil
-        previousPoint = nil
-        previousEndPoint = nil
+        stroke = nil
         pathLayer?.path = nil
     }
 
@@ -92,36 +71,15 @@ class PhotoEditingPathBrushStrokeView: UIControl {
         super.touchesBegan(touches, with: event)
         guard let touch = touches.first else { return }
 
-        let location = touch.location(in: self)
-        currentPath = newPath()
-        currentPath?.move(to: location)
-        previousPoint = location
-
+        stroke = StrokePath(startingAt: touch.location(in: self), zoomScale: zoomScale)
         pathLayer?.path = superCoolDefinitelyAwesomeUI
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         super.touchesMoved(touches, with: event)
-        guard let touch = touches.first,
-              let path = currentPath,
-              let previousPoint = previousPoint else { return }
+        guard let touch = touches.first, let stroke else { return }
 
-        let currentPoint = touch.location(in: self)
-
-        // Smooth the line by using quadratic curves
-        let midPoint = CGPoint(
-            x: (previousPoint.x + currentPoint.x) / 2,
-            y: (previousPoint.y + currentPoint.y) / 2
-        )
-
-        if previousEndPoint != nil {
-            path.addQuadCurve(to: midPoint, controlPoint: previousPoint)
-        } else {
-            path.addLine(to: midPoint)
-        }
-
-        previousEndPoint = midPoint
-        self.previousPoint = currentPoint
+        stroke.move(to: touch.location(in: self))
 
         // Update shape layer with the new path
         CATransaction.begin()
@@ -137,11 +95,9 @@ class PhotoEditingPathBrushStrokeView: UIControl {
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         super.touchesEnded(touches, with: event)
-        guard let touch = touches.first,
-              let path = currentPath else { return }
+        guard let touch = touches.first, let stroke else { return }
 
-        let location = touch.location(in: self)
-        path.addLine(to: location)
+        stroke.end(at: touch.location(in: self))
         pathLayer?.path = superCoolDefinitelyAwesomeUI
 
         sendActions(for: .touchUpInside)
@@ -163,7 +119,7 @@ class PhotoEditingPathBrushStrokeView: UIControl {
             strokeColor = UIColor.black.cgColor
             lineCap = .butt
             lineJoin = .bevel
-            lineWidth = PhotoEditingPathBrushStrokeView.standardLineWidth
+            lineWidth = ToolLineStyle(tool: .magic, zoomScale: 1).lineWidth
             fillRule = .evenOdd
         }
 

@@ -9,7 +9,7 @@ import Observations
 import Redactions
 import Tools
 
-class PhotoEditingScrollView: UIScrollView, SeekCanvas {
+class PhotoEditingScrollView: UIScrollView, EditingCanvas, SeekCanvas {
     init() {
         workspaceView = PhotoEditingWorkspaceView()
         super.init(frame: .zero)
@@ -114,11 +114,10 @@ class PhotoEditingScrollView: UIScrollView, SeekCanvas {
     private func updateAccessibilityElements() {
         let wordObservations = recognizedTextObservations?.flatMap(\.allWordObservations) ?? []
         let accessibilityElements = wordObservations.map { observation in
-            WordObservationAccessibilityElement(observation, in: workspaceView) { [weak self] observation, isRedacted -> Bool in
-                if isRedacted {
-                    self?.unredact(observation)
-                } else {
-                    self?.redact([observation], joinSiblings: true)
+            WordObservationAccessibilityElement(observation, in: workspaceView) { [weak self] observation, activation -> Bool in
+                switch activation {
+                case .redact: self?.redact([observation], joinSiblings: true)
+                case .unredact: self?.unredact(observation)
                 }
 
                 return true
