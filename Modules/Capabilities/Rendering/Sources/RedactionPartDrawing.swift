@@ -38,11 +38,10 @@ public struct RedactionPartDrawing {
             content = .shape(normalizedShape, ends: [start, end])
             bounds = normalizedShape.boundingBox.union(start.bounds).union(end.bounds)
         case .path(let path):
-            let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: path.lineWidth, color: color)
+            let stroke = try BrushStrokeDrawing(path: path, color: color)
 
-            content = .path(path, stampImage: stampImage)
-            bounds = path.cgPath.boundingBoxOfPath
-                .insetBy(dx: stampImage.size.width * -0.5, dy: stampImage.size.height * -0.5)
+            content = .path(stroke)
+            bounds = stroke.bounds
         }
     }
 
@@ -59,20 +58,14 @@ public struct RedactionPartDrawing {
                 context.draw(end.image, in: CGRect(origin: .zero, size: end.image.size))
                 context.restoreGState()
             }
-        case let .path(path, stampImage):
-            path.cgPath.dashedPath.forEachPoint { point in
-                context.saveGState()
-                defer { context.restoreGState() }
-
-                context.translateBy(x: stampImage.size.width * -0.5, y: stampImage.size.height * -0.5)
-                context.draw(stampImage, in: CGRect(origin: point, size: stampImage.size))
-            }
+        case .path(let stroke):
+            stroke.draw(in: context)
         }
     }
 
     private enum Content {
         case shape(Shape, ends: [BrushEnd])
-        case path(RedactionPath, stampImage: CGImage)
+        case path(BrushStrokeDrawing)
     }
 
     private struct BrushEnd {
