@@ -9,7 +9,7 @@ import Redactions
 import Rendering
 
 /// Calls a closure before every render, then renders with another renderer.
-struct StubPhotoRenderer: PhotoRenderer {
+struct StubCallbackPhotoRenderer: PhotoRenderer {
     let renderer: any PhotoRenderer
     let willRender: @Sendable () async throws -> Void
 

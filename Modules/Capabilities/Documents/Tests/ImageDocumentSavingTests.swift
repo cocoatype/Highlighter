@@ -35,11 +35,19 @@ struct ImageDocumentSavingTests {
 
     // MARK: Contents
 
-    @Test(arguments: [UTType.png, .jpeg], [CGImagePropertyOrientation.up, .right, .downMirrored])
-    func savedFilesOnlyContainTheRedactedImage(type: UTType, orientation: CGImagePropertyOrientation) async throws {
+    // the colors are the corners of the upright image that the redaction doesn't cover
+    @Test(arguments: [UTType.png, .jpeg], [
+        (CGImagePropertyOrientation.up, [CornerColor.green, .blue, .white]),
+        (.right, [.red, .white, .green]),
+        (.downMirrored, [.white, .red, .green]),
+    ])
+    func savedFilesOnlyContainTheRedactedImage(
+        type: UTType,
+        expectation: (orientation: CGImagePropertyOrientation, colors: [CornerColor])
+    ) async throws {
         defer { removeDirectory() }
-        let (document, url) = try openDocument(type: type, orientation: orientation)
-        let uprightSize = try #require(document.image?.size)
+        // a screenshot from a Retina display has twice as many pixels as points
+        let (document, url) = try openDocument(type: type, orientation: expectation.orientation, dpi: 144)
         document.redactionList.add(Self.redaction(covering: CGRect(x: 0, y: 0, width: 40, height: 40)))
 
         try await document.save(to: url, ofType: type.identifier, for: .saveOperation)
@@ -48,15 +56,18 @@ struct ImageDocumentSavingTests {
         let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
         #expect(CGImageSourceGetType(source) == type.identifier as CFString)
         #expect(CGImageSourceGetCount(source) == 1)
-        #expect(CGSize(width: image.width, height: image.height) == uprightSize)
+        let expectedSize = expectation.orientation == .right
+            ? CGSize(width: 200, height: 300)
+            : CGSize(width: 300, height: 200)
+        #expect(CGSize(width: image.width, height: image.height) == expectedSize)
 
         let bitmap = NSBitmapImageRep(cgImage: image)
-        #expect(try redComponent(of: bitmap, x: 20, y: 20) < 0.1)
-        #expect(try redComponent(of: bitmap, x: 100, y: 100) > 0.9)
+        #expect(try color(of: bitmap, x: 20, y: 20) == .black)
+        #expect(try uncoveredCornerColors(of: bitmap) == expectation.colors)
 
         // the original has a thumbnail and a description. ImageIO returns the whole image if there's no thumbnail.
         let thumbnail = NSBitmapImageRep(cgImage: try #require(CGImageSourceCreateThumbnailAtIndex(source, 0, nil)))
-        #expect(try redComponent(of: thumbnail, x: thumbnail.pixelsWide / 20, y: thumbnail.pixelsHigh / 20) < 0.1)
+        #expect(try color(of: thumbnail, x: thumbnail.pixelsWide / 20, y: thumbnail.pixelsHigh / 20) == .black)
         let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
         #expect(properties[kCGImagePropertyOrientation] as? UInt32 ?? 1 == 1)
         let tiffProperties = properties[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
@@ -86,7 +97,7 @@ struct ImageDocumentSavingTests {
         let redactionList = document.redactionList
         let renderer = Container.shared.renderer()
         Container.shared.renderer.register {
-            StubPhotoRenderer(renderer: renderer) { @MainActor in
+            StubCallbackPhotoRenderer(renderer: renderer) { @MainActor in
                 guard redactionList.redactions.isEmpty else { return }
                 redactionList.add(Self.redaction)
             }
@@ -95,8 +106,27 @@ struct ImageDocumentSavingTests {
         try await document.save(to: url, ofType: UTType.png.identifier, for: .saveOperation)
 
         let bitmap = try #require(try NSBitmapImageRep(data: Data(contentsOf: url)))
-        #expect(try redComponent(of: bitmap, x: 20, y: 20) < 0.1)
+        #expect(try color(of: bitmap, x: 20, y: 20) == .black)
         #expect(document.isDocumentEdited == false)
+    }
+
+    @Test func onlyTheFirstPageIsShownAndSaved() async throws {
+        defer { removeDirectory() }
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data, UTType.tiff.identifier as CFString, 2, nil))
+        try CGImageDestinationAddImage(destination, quadrantImage(width: 40, height: 30), nil)
+        try CGImageDestinationAddImage(destination, quadrantImage(width: 50, height: 70), nil)
+        #expect(CGImageDestinationFinalize(destination))
+        let document = ImageDocument()
+        try document.read(from: data as Data, ofType: UTType.tiff.identifier)
+        let url = directory.appendingPathComponent("page.png")
+
+        try await document.save(to: url, ofType: UTType.png.identifier, for: .saveAsOperation)
+
+        #expect(document.image?.size == NSSize(width: 40, height: 30))
+        let bitmap = try #require(try NSBitmapImageRep(data: Data(contentsOf: url)))
+        #expect(bitmap.pixelsWide == 40)
+        #expect(bitmap.pixelsHigh == 30)
     }
 
     @Test func dataIsOnlyAvailableWhileSaving() throws {
@@ -117,10 +147,10 @@ struct ImageDocumentSavingTests {
         document.redactionList.add(Self.redaction)
         let renderer = Container.shared.renderer()
         Container.shared.renderer.register {
-            StubPhotoRenderer(renderer: renderer) { throw PhotoRenderError.noResultImage }
+            StubCallbackPhotoRenderer(renderer: renderer) { throw PhotoRenderError.noResultImage }
         }
 
-        await #expect(throws: PhotoRenderError.self) {
+        await #expect(throws: CocoaError(.fileWriteUnknown)) {
             try await document.save(to: url, ofType: UTType.png.identifier, for: .saveOperation)
         }
 
@@ -187,23 +217,12 @@ struct ImageDocumentSavingTests {
 
     // MARK: Helpers
 
-    /// Opens a red image that has a description and thumbnail in its metadata.
+    /// Opens an image that has a description and thumbnail in its metadata.
     private func openDocument(
         type: UTType,
-        orientation: CGImagePropertyOrientation = .up
+        orientation: CGImagePropertyOrientation = .up,
+        dpi: Int = 72
     ) throws -> (ImageDocument, URL) {
-        let context = try #require(CGContext(
-            data: nil,
-            width: 300,
-            height: 200,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-        ))
-        context.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
-        context.fill(CGRect(x: 0, y: 0, width: 300, height: 200))
-
         let url = directory.appendingPathComponent("image").appendingPathExtension(for: type)
         let destination = try #require(CGImageDestinationCreateWithURL(
             url as CFURL,
@@ -211,8 +230,10 @@ struct ImageDocumentSavingTests {
             1,
             nil
         ))
-        CGImageDestinationAddImage(destination, try #require(context.makeImage()), [
+        try CGImageDestinationAddImage(destination, quadrantImage(width: 300, height: 200), [
             kCGImageDestinationEmbedThumbnail: true,
+            kCGImagePropertyDPIWidth: dpi,
+            kCGImagePropertyDPIHeight: dpi,
             kCGImagePropertyOrientation: orientation.rawValue,
             kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFImageDescription: "secret"],
         ] as CFDictionary)
@@ -221,12 +242,61 @@ struct ImageDocumentSavingTests {
         return (try ImageDocument(contentsOf: url, ofType: type.identifier), url)
     }
 
-    private func removeDirectory() {
-        try? FileManager.default.removeItem(at: directory)
+    /// An image whose quadrants are red and green on top, then blue and white on the bottom.
+    private func quadrantImage(width: Int, height: Int) throws -> CGImage {
+        let context = try #require(CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        ))
+        let size = CGSize(width: width / 2, height: height / 2)
+        let quadrants = [
+            (color: CGColor(red: 1, green: 0, blue: 0, alpha: 1), origin: CGPoint(x: 0, y: size.height)),
+            (color: CGColor(red: 0, green: 1, blue: 0, alpha: 1), origin: CGPoint(x: size.width, y: size.height)),
+            (color: CGColor(red: 0, green: 0, blue: 1, alpha: 1), origin: .zero),
+            (color: CGColor(red: 1, green: 1, blue: 1, alpha: 1), origin: CGPoint(x: size.width, y: 0)),
+        ]
+        for quadrant in quadrants {
+            context.setFillColor(quadrant.color)
+            context.fill(CGRect(origin: quadrant.origin, size: size))
+        }
+        return try #require(context.makeImage())
     }
 
-    private func redComponent(of bitmap: NSBitmapImageRep, x: Int, y: Int) throws -> CGFloat {
-        try #require(bitmap.colorAt(x: x, y: y)).redComponent
+    /// The colors near each corner except for the top left: top right, bottom left, bottom right.
+    private func uncoveredCornerColors(of bitmap: NSBitmapImageRep) throws -> [CornerColor] {
+        let (right, bottom) = (bitmap.pixelsWide - 10, bitmap.pixelsHigh - 10)
+        return try [(right, 10), (10, bottom), (right, bottom)].map { try color(of: bitmap, x: $0, y: $1) }
+    }
+
+    private func color(of bitmap: NSBitmapImageRep, x: Int, y: Int) throws -> CornerColor {
+        let color = try #require(bitmap.colorAt(x: x, y: y))
+        return CornerColor(
+            red: color.redComponent > 0.5,
+            green: color.greenComponent > 0.5,
+            blue: color.blueComponent > 0.5
+        )
+    }
+
+    /// A color that's rounded, because JPEGs and color conversion change it slightly.
+    struct CornerColor: Equatable, Sendable {
+        let red: Bool
+        let green: Bool
+        let blue: Bool
+
+        static let black = CornerColor(red: false, green: false, blue: false)
+        static let red = CornerColor(red: true, green: false, blue: false)
+        static let green = CornerColor(red: false, green: true, blue: false)
+        static let blue = CornerColor(red: false, green: false, blue: true)
+        static let white = CornerColor(red: true, green: true, blue: true)
+    }
+
+    private func removeDirectory() {
+        try? FileManager.default.removeItem(at: directory)
     }
 
     private static let redaction = redaction(covering: CGRect(x: 0, y: 0, width: 40, height: 40))

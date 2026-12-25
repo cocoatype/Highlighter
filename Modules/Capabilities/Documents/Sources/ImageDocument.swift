@@ -9,19 +9,20 @@ import FactoryKit
 
 import Defaults
 import EditingEngine
+import ErrorHandling
 import Exporting
 import Logging
 import Redactions
+import Rendering
 
 /// The document behind each editor window in the native AppKit app.
 ///
-/// Saving writes the flattened, redacted image, without the original file's
-/// metadata or thumbnails, so original pixels never end up in a saved file. Like
-/// the Catalyst app, it writes PNGs and JPEGs; images in other formats are saved
-/// as a new file instead. Autosave, drafts,
-/// and versions are all turned off, so unredacted data is never written
-/// anywhere it could be recovered, and closing an edited document asks the
-/// user to save.
+/// Saving writes the flattened, redacted image, without the metadata or
+/// thumbnails that were embedded in the original, so original pixels never end
+/// up in a saved file. Like the Catalyst app, it writes PNGs and JPEGs; images
+/// in other formats are saved as a new file instead. Autosave, drafts, and
+/// versions are all turned off, so unredacted data is never written anywhere it
+/// could be recovered, and closing an edited document asks the user to save.
 ///
 /// The Objective-C name is fixed so that `NSDocumentClass` in the app's
 /// `Info.plist` doesn't depend on the module name.
@@ -75,6 +76,12 @@ public final class ImageDocument: NSDocument {
             throw CocoaError(.fileReadCorruptFile)
         }
 
+        // A TIFF can have several pages. Keep only the first, so that the page on screen is the one that's saved.
+        if let page = image.representations.first, image.representations.count > 1 {
+            image.representations.dropFirst().forEach(image.removeRepresentation)
+            image.size = page.size
+        }
+
         MainActor.assumeIsolated {
             self.image = image
             redactionList.removeAllRedactions()
@@ -119,15 +126,21 @@ public final class ImageDocument: NSDocument {
         return super.validateUserInterfaceItem(item)
     }
 
-    // Rendering is asynchronous, but NSDocument asks for the data synchronously, so it has to be ready beforehand.
+    // The renderer's method is async, but NSDocument asks for the data synchronously, so it has to be ready beforehand.
     override public func save(
         to url: URL,
         ofType typeName: String,
         for saveOperation: NSDocument.SaveOperationType
     ) async throws {
-        redactedData = try await makeRedactedData(ofType: typeName)
-        defer { redactedData = nil }
-        try await super.save(to: url, ofType: typeName, for: saveOperation)
+        do {
+            redactedData = try await makeRedactedData(ofType: typeName)
+            defer { redactedData = nil }
+            try await super.save(to: url, ofType: typeName, for: saveOperation)
+        } catch {
+            errorHandler.log(error, module: "Documents", type: "ImageDocument")
+            // NSDocument shows this in an alert, and only Cocoa's errors have a description
+            throw error is PhotoRenderError || error is ExportingError ? CocoaError(.fileWriteUnknown) : error
+        }
 
         didExportImage()
         ActivationRecorder().record(.firstExport(style: saveOperation == .saveOperation ? .inPlace : .copy))
@@ -149,7 +162,8 @@ public final class ImageDocument: NSDocument {
             guard let exportingPreparer else { throw CocoaError(.fileWriteUnknown) }
             let renderedRedactions = redactions
             let data = try await exportingPreparer.data(as: type)
-            // saving clears the edited state, so it has to include any changes made while rendering
+            // Saving clears the edited state, so it has to include every change. Rendering blocks the main thread for
+            // now, so this only matters if that moves to the background.
             if redactions == renderedRedactions { return data }
         }
     }
@@ -157,14 +171,14 @@ public final class ImageDocument: NSDocument {
     // MARK: Exporting
 
     /// Prepares the image to be exported with its current redactions, or `nil` if there's no image.
-    public var exportingPreparer: ExportingPreparer? {
-        // this image is already upright, and has all of the file's pixels
+    var exportingPreparer: ExportingPreparer? {
+        // this image is already upright, and its size is in pixels rather than points
         guard let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
         return ExportingPreparer(image: cgImage, orientation: .up, scale: 1, asset: nil, redactions: redactions)
     }
 
     /// Counts an export toward the ratings prompt and paywall. Call this after the image was successfully exported.
-    public func didExportImage() {
+    func didExportImage() {
         defaults.set(defaults.value(for: Keys.numberOfSaves) + 1, for: Keys.numberOfSaves)
         // The ratings prompt will be shown from here (#632). A save isn't finished until this returns, so don't make
         // it wait for the prompt.
@@ -173,6 +187,7 @@ public final class ImageDocument: NSDocument {
     // MARK: Boilerplate
 
     @Injected(\.defaults) private var defaults
+    @Injected(\.errorHandler) private var errorHandler
     private var redactedData: Data?
 }
 #endif
