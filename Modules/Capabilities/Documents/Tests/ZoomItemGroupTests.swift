@@ -70,6 +70,13 @@ struct ZoomItemGroupTests {
         #expect(isMenuItemEnabled(#selector((any ZoomMenuActions).zoomToFit(_:))))
     }
 
+    // the menu's items don't have a target
+    @Test func menuItemsReachTheWindowController() throws {
+        let window = try #require(windowController.window)
+
+        #expect(window.nextResponder === windowController)
+    }
+
     // MARK: Helpers
 
     private var enabledStates: [Bool] {

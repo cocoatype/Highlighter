@@ -42,9 +42,10 @@ struct ZoomedEditingTests {
         await editor.canvas.redactableCharacterObservationsUpdated()
     }
 
-    @Test(arguments: [1.5, 4, 30] as [CGFloat])
-    func clicksLandOnThePixelUnderThePointer(magnification: CGFloat) throws {
+    @Test(arguments: [1.5, 4, 30] as [CGFloat], [NSScroller.Style.legacy, .overlay])
+    func clicksLandOnThePixelUnderThePointer(magnification: CGFloat, scrollerStyle: NSScroller.Style) throws {
         // the word's top right corner is in the middle of the window
+        scrollView.scrollerStyle = scrollerStyle
         zoom(to: magnification, centeredOn: CGPoint(x: 200, y: 100))
 
         click(imagePoint: CGPoint(x: 201, y: 101))
@@ -55,8 +56,9 @@ struct ZoomedEditingTests {
         #expect(redactedAreas == [Self.wordBounds])
     }
 
-    @Test(arguments: [1.5, 4, 30] as [CGFloat])
-    func dragsFollowThePointer(magnification: CGFloat) throws {
+    @Test(arguments: [1.5, 4, 30] as [CGFloat], [NSScroller.Style.legacy, .overlay])
+    func dragsFollowThePointer(magnification: CGFloat, scrollerStyle: NSScroller.Style) throws {
+        scrollView.scrollerStyle = scrollerStyle
         zoom(to: magnification, centeredOn: CGPoint(x: 260, y: 80))
         editor.canvas.highlighterTool = .manual
 
@@ -71,24 +73,28 @@ struct ZoomedEditingTests {
             Issue.record("Expected a path")
             return
         }
+        #expect(abs(path.lineWidth - 10 / magnification) < 0.01)
         let bounds = path.cgPath.boundingBoxOfPath
         #expect(abs(bounds.minX - 258) < 0.1)
         #expect(abs(bounds.maxX - 262) < 0.1)
         #expect(abs(bounds.midY - 80) < 0.1)
     }
 
-    @Test(arguments: [1.5, 4, 30] as [CGFloat])
-    func textOverlayStaysOnTheText(magnification: CGFloat) {
+    @Test(arguments: [1.5, 4, 30] as [CGFloat], [NSScroller.Style.legacy, .overlay])
+    func overlaysStayOnTheImage(magnification: CGFloat, scrollerStyle: NSScroller.Style) {
+        scrollView.scrollerStyle = scrollerStyle
         zoom(to: magnification, centeredOn: CGPoint(x: 150, y: 120))
-
-        let overlayFrame = editor.canvas.textOverlayView.convert(Self.wordBounds, to: nil)
 
         let topLeft = windowPoint(of: CGPoint(x: Self.wordBounds.minX, y: Self.wordBounds.minY))
         let bottomRight = windowPoint(of: CGPoint(x: Self.wordBounds.maxX, y: Self.wordBounds.maxY))
-        #expect(abs(overlayFrame.minX - topLeft.x) < 0.1)
-        #expect(abs(overlayFrame.maxY - topLeft.y) < 0.1)
-        #expect(abs(overlayFrame.maxX - bottomRight.x) < 0.1)
-        #expect(abs(overlayFrame.minY - bottomRight.y) < 0.1)
+        #expect(editor.canvas.imageSpaceView.subviews.isEmpty == false)
+        for overlay in editor.canvas.imageSpaceView.subviews {
+            let frame = overlay.convert(Self.wordBounds, to: nil)
+            #expect(abs(frame.minX - topLeft.x) < 0.1)
+            #expect(abs(frame.maxY - topLeft.y) < 0.1)
+            #expect(abs(frame.maxX - bottomRight.x) < 0.1)
+            #expect(abs(frame.minY - bottomRight.y) < 0.1)
+        }
     }
 
     // MARK: Helpers
@@ -109,9 +115,11 @@ struct ZoomedEditingTests {
     /// Where a pixel of the image is in the window, worked out only from how far the canvas is scrolled and zoomed.
     private func windowPoint(of imagePoint: CGPoint) -> CGPoint {
         let visibleRect = scrollView.contentView.bounds
+        // legacy scrollers take up space at the bottom of the window
+        let origin = scrollView.convert(scrollView.contentView.frame, to: nil).origin
         return CGPoint(
-            x: (imagePoint.x - visibleRect.minX) * scrollView.magnification,
-            y: (200 - imagePoint.y - visibleRect.minY) * scrollView.magnification
+            x: origin.x + (imagePoint.x - visibleRect.minX) * scrollView.magnification,
+            y: origin.y + (200 - imagePoint.y - visibleRect.minY) * scrollView.magnification
         )
     }
 
