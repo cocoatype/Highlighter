@@ -4,10 +4,14 @@
 #if os(macOS)
 import AppKit
 
+import FactoryKit
+
 import DesignSystem
 import EditingEngine
 import Geometry
+import Logging
 import Observations
+import Tools
 
 /// Shows the document's image, scaled to fit, with the overlay for its text and its redactions on top.
 final class EditorCanvasView: NSView, EditingCanvas {
@@ -15,6 +19,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
     let imageSpaceView: ImageSpaceView
     let textOverlayView = TextOverlayView()
     let wordAccessibilityView: WordAccessibilityView
+    let strokeView = StrokeView()
 
     /// - Parameter pixelSize: The image's size in pixels, which is the space that observations are in.
     init(image: NSImage?, pixelSize: CGSize, redactionList: RedactionList) {
@@ -32,12 +37,23 @@ final class EditorCanvasView: NSView, EditingCanvas {
         addSubview(imageSpaceView)
         imageSpaceView.addOverlay(textOverlayView)
         imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
+        imageSpaceView.addOverlay(strokeView)
+        strokeView.onStroke = { [weak self] in self?.strokeDidEnd($0) }
         imageSpaceView.addOverlay(wordAccessibilityView)
         wordAccessibilityView.onActivate = { [weak self] in self?.activate($0, $1) }
     }
 
+    // MARK: Tools
+
+    /// What drags do. This starts as manual until the magic highlighter works (#616).
+    var highlighterTool = HighlighterTool.manual {
+        didSet { strokeView.highlighterTool = highlighterTool }
+    }
+
     /// The color of new redactions.
-    var color = RGB(hex: 0x000000)
+    var color = RGB(hex: 0x000000) {
+        didSet { strokeView.strokeColor = NSColor(color) }
+    }
 
     // MARK: Layout
 
@@ -103,6 +119,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
     // MARK: Boilerplate
 
+    @Injected(\.logger) var logger
     let redactionList: RedactionList
 
     @available(*, unavailable)
