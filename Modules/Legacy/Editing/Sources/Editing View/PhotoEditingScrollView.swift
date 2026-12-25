@@ -114,11 +114,10 @@ class PhotoEditingScrollView: UIScrollView, EditingCanvas {
     private func updateAccessibilityElements() {
         let wordObservations = recognizedTextObservations?.flatMap(\.allWordObservations) ?? []
         let accessibilityElements = wordObservations.map { observation in
-            WordObservationAccessibilityElement(observation, in: workspaceView) { [weak self] observation, isRedacted -> Bool in
-                if isRedacted {
-                    self?.unredact(observation)
-                } else {
-                    self?.redact([observation], joinSiblings: true)
+            WordObservationAccessibilityElement(observation, in: workspaceView) { [weak self] observation, activation -> Bool in
+                switch activation {
+                case .redact: self?.redact([observation], joinSiblings: true)
+                case .unredact: self?.unredact(observation)
                 }
 
                 return true

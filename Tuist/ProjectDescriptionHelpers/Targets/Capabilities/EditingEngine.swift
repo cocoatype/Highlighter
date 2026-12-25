@@ -3,6 +3,7 @@ import ProjectDescription
 public enum EditingEngine {
     public static let target = Target.capabilitiesTarget(
         name: "EditingEngine",
+        hasResources: true,
         supportsNativeMac: true,
         dependencies: [
             .target(Defaults.target),
