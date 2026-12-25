@@ -72,7 +72,7 @@ import Unpurchased
     }
 
     @MainActor private func dismissAndEdit(_ image: UIImage) {
-        logger.log(EventFactory().editorPresentationEvent(for: .documentScanner))
+        EditorPresentationRecorder().recordPresentation(for: .documentScanner)
         delegate?.dismissDocumentScanner()
         delegate?.presentPhotoEditingViewController(for: image, redactions: nil, animated: true, completionHandler: nil)
     }
@@ -82,5 +82,4 @@ import Unpurchased
     // 🍺 by @KaenAitch on 2024-05-15
     // the purchase repository
     @Injected(\.purchaseRepository) private var 🍺
-    @Injected(\.logger) private var logger
 }

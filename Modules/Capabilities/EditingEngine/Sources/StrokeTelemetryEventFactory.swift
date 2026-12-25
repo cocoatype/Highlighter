@@ -5,7 +5,7 @@ import DesignSystem
 import Logging
 import Tools
 
-/// Makes the event that's logged when a stroke is completed.
+/// Makes the event and milestone that are logged when a stroke is completed.
 public struct StrokeTelemetryEventFactory: Sendable {
     // named for the view that first logged this event; changing it would split the existing data
     private static let eventName = Event.Name("PhotoEditingWorkspaceView.strokeCompleted")
@@ -21,6 +21,10 @@ public struct StrokeTelemetryEventFactory: Sendable {
         }
 
         return Event(name: Self.eventName, info: info)
+    }
+
+    public func firstStrokeMilestone(tool: HighlighterTool) -> ActivationMilestone {
+        .firstStroke(tool: value(for: tool))
     }
 
     private func value(for tool: HighlighterTool) -> String {

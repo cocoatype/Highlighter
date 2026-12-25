@@ -24,7 +24,6 @@ import Redactions
 
 @MainActor
 class AppViewController: UIViewController, PhotoEditorPresenting, DocumentScanningDelegate, DocumentScannerPresenting, IntroViewController.Actions, PhotoEditingActions, SettingsBarButtonItem.Actions, SettingsPresenting {
-    @Injected(\.logger) private var logger
     private let permissionsRequester: any PhotoPermissionsRequester
     init(
         permissionsRequester: any PhotoPermissionsRequester = PhotoLibraryPermissionsRequester()
@@ -150,7 +149,7 @@ extension AppViewController: Navigator {
                 dismiss(animated: false)
             }
 
-            logger.log(EventFactory().editorPresentationEvent(for: .appIntent))
+            EditorPresentationRecorder().recordPresentation(for: .appIntent)
             presentPhotoEditingViewController(for: image, redactions: redactions)
         case .documentScanner:
             guard let presentedViewController else {

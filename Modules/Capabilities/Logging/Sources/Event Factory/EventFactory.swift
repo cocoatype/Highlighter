@@ -4,7 +4,7 @@
 public struct EventFactory: Sendable {
     public init() {}
 
-    public func editorPresentationEvent(
+    func editorPresentationEvent(
         for reason: EditorPresentationReason
     ) -> Event {
         presentationEvent(

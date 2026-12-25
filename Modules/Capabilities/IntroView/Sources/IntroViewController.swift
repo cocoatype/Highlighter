@@ -61,7 +61,7 @@ public class IntroViewController: UIViewController, PhotoPickerDelegate {
         dismiss(animated: true)
 
         guard let image else { return }
-        logger.log(EventFactory().editorPresentationEvent(for: .photoPicker))
+        EditorPresentationRecorder().recordPresentation(for: .photoPicker)
         photoEditorPresenter?.presentPhotoEditingViewController(for: image, redactions: nil, animated: true, completionHandler: nil)
     }
 
@@ -73,7 +73,6 @@ public class IntroViewController: UIViewController, PhotoPickerDelegate {
 
     // MARK: Boilerplate
 
-    @Injected(\.logger) private var logger
     private let permissionsRequester: any PhotoPermissionsRequester
 
     private lazy var photoPicker: PhotoPicker = {

@@ -10,6 +10,7 @@ import AppRatings
 import Defaults
 import ErrorHandling
 import Exporting
+import Logging
 
 #if targetEnvironment(macCatalyst)
 extension PhotoEditingViewController {
@@ -31,6 +32,7 @@ extension PhotoEditingViewController {
                 clearHasMadeEdits()
 
                 defaults.set(defaults.value(for: Keys.numberOfSaves) + 1, for: Keys.numberOfSaves)
+                ActivationRecorder().record(.firstExport(style: .inPlace))
                 await AppRatingsPrompter().displayRatingsPrompt(in: view.window?.windowScene)
             } catch {
                 Container.shared.errorHandler()
@@ -48,6 +50,7 @@ extension PhotoEditingViewController {
                 defaults.set(defaults.value(for: Keys.numberOfSaves) + 1, for: Keys.numberOfSaves)
                 let temporaryURL = try await preparedURL
                 let saveViewController = DesktopSaveViewController(url: temporaryURL) { [weak self] urls in
+                    ActivationRecorder().record(.firstExport(style: .copy))
                     Task {
                         await AppRatingsPrompter().displayRatingsPrompt(in: self?.view.window?.windowScene)
                     }

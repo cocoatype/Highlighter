@@ -8,28 +8,18 @@ import Logging
 
 @MainActor
 struct ExportingEventFactory {
-    enum OutputStyle {
-        case inPlace
-        case copy
-    }
-
     private static let eventName: Event.Name = "Exporting.successfulExport"
     private static let styleKey = "style"
     private static let exportCountKey = "exportCount"
 
     @Injected(\.defaults) private var defaults
-    func event(style: OutputStyle) -> Event {
-        let styleValue = switch style {
-        case .inPlace: "inPlace"
-        case .copy: "copy"
-        }
-
+    func event(style: ExportStyle) -> Event {
         let numberOfSaves = defaults.value(for: Keys.numberOfSaves)
 
         return Event(
             name: Self.eventName,
             info: [
-                Self.styleKey: styleValue,
+                Self.styleKey: style.value,
                 Self.exportCountKey: String(numberOfSaves),
             ]
         )

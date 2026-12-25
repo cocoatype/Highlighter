@@ -113,7 +113,7 @@ class PhotoLibraryViewController: UIViewController, UICollectionViewDelegate, UI
     func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {
         session.loadObjects(ofClass: UIImage.self) { [weak self] dropItems in
             guard let image = (dropItems.first as? UIImage) else { return }
-            self?.logger.log(EventFactory().editorPresentationEvent(for: .dragAndDrop))
+            EditorPresentationRecorder().recordPresentation(for: .dragAndDrop)
             self?.photoEditorPresenter?.presentPhotoEditingViewController(for: image, redactions: nil, animated: true, completionHandler: nil)
         }
     }
@@ -125,7 +125,7 @@ class PhotoLibraryViewController: UIViewController, UICollectionViewDelegate, UI
               let asset = cell.asset
         else { return }
 
-        logger.log(EventFactory().editorPresentationEvent(for: .library))
+        EditorPresentationRecorder().recordPresentation(for: .library)
         photoEditorPresenter?.presentPhotoEditingViewController(for: asset, redactions: nil, animated: true)
     }
 
@@ -148,7 +148,6 @@ class PhotoLibraryViewController: UIViewController, UICollectionViewDelegate, UI
         }
     }
     private let libraryView = PhotoLibraryView()
-    @Injected(\.logger) private var logger
     private var shouldScrollToBottom = true
 
     deinit {
