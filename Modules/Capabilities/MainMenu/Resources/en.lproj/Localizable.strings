@@ -25,6 +25,12 @@
 // Title for the File menu item that closes the front window
 "MainMenuBuilder.closeItemTitle" = "Close";
 
+// Title for the File menu item that saves the redacted image to its file
+"MainMenuBuilder.saveItemTitle" = "Save";
+
+// Title for the File menu item that saves the redacted image as a new file
+"MainMenuBuilder.saveAsItemTitle" = "Save As…";
+
 // Title for the Edit menu
 "MainMenuBuilder.editMenuTitle" = "Edit";
 
