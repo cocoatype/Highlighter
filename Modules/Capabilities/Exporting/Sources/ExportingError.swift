@@ -7,6 +7,5 @@ enum ExportingError: Error {
     case noInputProvided
     case failedImageDecode
     case failedImageEncode
-    case unexpectedHEIC
     case unexpectedEncodeType(String)
 }

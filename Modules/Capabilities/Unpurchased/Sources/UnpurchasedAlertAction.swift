@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 2/22/25.
 //  Copyright © 2025 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 class UnpurchasedAlertAction: UIAlertAction {
@@ -17,3 +18,4 @@ class UnpurchasedAlertAction: UIAlertAction {
         return alertAction
     }
 }
+#endif
