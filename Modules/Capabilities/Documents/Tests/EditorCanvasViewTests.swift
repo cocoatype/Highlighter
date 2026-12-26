@@ -6,6 +6,7 @@ import AppKit
 import Testing
 
 import Detections
+import EditingEngine
 import Geometry
 import Redactions
 
@@ -23,7 +24,7 @@ struct EditorCanvasViewTests {
     ])
     func overlayFollowsTheImageAsTheCanvasResizes(canvasSize: NSSize, expectedRect: CGRect) {
         let size = CGSize(width: 400, height: 200)
-        let canvas = EditorCanvasView(image: NSImage(size: size), pixelSize: size)
+        let canvas = EditorCanvasView(image: NSImage(size: size), pixelSize: size, redactionList: RedactionList())
         let topLeftQuarter = CGRect(x: 0, y: 0, width: 200, height: 100)
 
         // resize twice, because the overlay's scale is relative to the size before
@@ -38,7 +39,7 @@ struct EditorCanvasViewTests {
     @Test func overlayFollowsAnImageWithDifferentHorizontalAndVerticalResolutions() {
         // 144 dpi horizontally and 72 dpi vertically, so the image is square when it's displayed
         let image = NSImage(size: NSSize(width: 200, height: 200))
-        let canvas = EditorCanvasView(image: image, pixelSize: CGSize(width: 400, height: 200))
+        let canvas = EditorCanvasView(image: image, pixelSize: CGSize(width: 400, height: 200), redactionList: RedactionList())
         let topLeftQuarter = CGRect(x: 0, y: 0, width: 200, height: 100)
 
         canvas.setFrameSize(NSSize(width: 300, height: 100))
@@ -48,7 +49,7 @@ struct EditorCanvasViewTests {
     }
 
     @Test func overlayCoversTextOnceDetectionAndRecognitionFinish() async throws {
-        let canvas = EditorCanvasView(image: nil, pixelSize: CGSize(width: 400, height: 200))
+        let canvas = EditorCanvasView(image: nil, pixelSize: CGSize(width: 400, height: 200), redactionList: RedactionList())
         let detector = StubTextDetector()
         let image = try Self.blankImage(width: 400, height: 200)
 

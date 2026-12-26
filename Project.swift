@@ -8,6 +8,7 @@ let testTargets: [Target] = [
     Brushes.testTarget,
     Core.testTarget,
     Defaults.testTarget,
+    DesignSystem.testTarget,
     DesktopSettingsUI.testTarget,
     Detections.testTarget,
     DocumentScanning.testTarget,
@@ -109,6 +110,7 @@ let project = Project(
         EditingEngine.doublesTarget,
         Logging.doublesTarget,
         MainMenu.doublesTarget,
+        Paywall.doublesTarget,
         Purchasing.doublesTarget,
         Rendering.doublesTarget,
         // test helpers

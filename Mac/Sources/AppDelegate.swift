@@ -3,9 +3,16 @@
 
 import AppKit
 
+import FactoryKit
+
 import Documents
+import Purchasing
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        purchaseRepository.start()
+    }
+
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
         true
     }
@@ -20,4 +27,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func application(_ application: NSApplication, open urls: [URL]) {
         urls.forEach(DocumentURLHandler().handle(_:))
     }
+
+    // MARK: Boilerplate
+
+    @Injected(\.purchaseRepository) private var purchaseRepository
 }
