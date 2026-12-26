@@ -15,6 +15,7 @@ public enum UserActivities {
         name: "UserActivities",
         supportsNativeMac: true,
         dependencies: [
+            .target(DesignSystem.target),
             .target(Redactions.target),
         ]
     )

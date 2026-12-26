@@ -3,7 +3,6 @@
 
 import Foundation
 import Photos
-import UIKit
 
 import FactoryKit
 
@@ -13,6 +12,7 @@ import Logging
 import Redactions
 
 public final class InPlaceExporter: NSObject, Sendable {
+    #if canImport(UIKit)
     public convenience init(
         preparedURL: URL,
         asset: PHAsset,
@@ -24,6 +24,7 @@ public final class InPlaceExporter: NSObject, Sendable {
             library: PHPhotoLibrary.shared()
         )
     }
+    #endif
 
     private let asset: any ExportableAsset
     private let outputFactory: any OutputFactory
