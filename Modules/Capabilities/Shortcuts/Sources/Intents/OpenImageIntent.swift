@@ -3,7 +3,10 @@
 
 import AppIntents
 import os
+
+#if canImport(UIKit)
 import UIKit
+#endif
 
 import FactoryKit
 
@@ -66,18 +69,19 @@ struct OpenImageIntent: AppIntent {
             throw ShortcutsRedactorError.unpurchased
         }
 
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         guard let url = sourceImage.fileURL else {
             throw ShortcutsRedactorError.noURL
         }
 
         navigator.navigate(to: .editor(url))
         #else
-        guard let image = UIImage(data: sourceImage.data) else {
-            throw ShortcutsRedactorError.noImage(sourceImage.data)
+        let imageData = sourceImage.data
+        guard UIImage(data: imageData) != nil else {
+            throw ShortcutsRedactorError.noImage(imageData)
         }
 
-        navigator.navigate(to: .editor(image, redactions))
+        navigator.navigate(to: .editor(imageData, redactions))
         #endif
 
         @Injected(\.logger) var logger
