@@ -20,6 +20,7 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
             pixelSize: cgImage?.size ?? .zero,
             redactionList: redactionList
         )
+        self.canvasView = canvasView
         textDetectionController = TextDetectionController(
             canvas: canvasView,
             autoRedactor: AutoRedactor(canvas: canvasView)
@@ -48,6 +49,15 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         textDetectionController.cancelDetection()
     }
 
+    /// Handles a double-tap on an Apple Pencil in Sidecar. AppKit doesn't say which action the user has chosen for this,
+    /// so it's always the default one.
+    ///
+    /// This is here rather than in the canvas because it's sent to the first responder, which might not be the canvas.
+    override public func changeMode(with event: NSEvent) {
+        canvasView.toggleEraser()
+    }
+
+    private let canvasView: EditorCanvasView
     private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)
