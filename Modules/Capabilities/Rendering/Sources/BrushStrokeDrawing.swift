@@ -12,6 +12,9 @@ import Redactions
 /// Brush stamps are translucent, and there can be gaps between them when the stroke is thin, so the stamps alone don't
 /// always hide what's underneath. This fills the inside of the stroke first, which leaves only its edges to the stamps.
 struct BrushStrokeDrawing {
+    /// The area that this draws in.
+    let bounds: CGRect
+
     init(path: RedactionPath, color: CGColor) throws {
         self.color = color
         stampImage = try BrushStampFactory.brushStamp(scaledToHeight: path.lineWidth, color: color)
@@ -21,6 +24,8 @@ struct BrushStrokeDrawing {
         self.stampPoints = stampPoints
 
         let stampOffset = CGAffineTransform(translationX: stampImage.size.width * -0.5, y: stampImage.size.height * -0.5)
+        bounds = path.cgPath.boundingBoxOfPath
+            .insetBy(dx: stampImage.size.width * -0.5, dy: stampImage.size.height * -0.5)
         core = BrushStampFactory.brushStampCore(scaledToHeight: path.lineWidth).applying(stampOffset)
     }
 

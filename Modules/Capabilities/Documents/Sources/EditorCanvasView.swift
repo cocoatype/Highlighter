@@ -9,21 +9,24 @@ import EditingEngine
 import Geometry
 import Observations
 
-/// Shows the document's image, scaled to fit, with the overlay for its text on top.
+/// Shows the document's image, scaled to fit, with the overlay for its text and its redactions on top.
 final class EditorCanvasView: NSView, EditingCanvas {
     let imageView = NSImageView()
+    let imageSpaceView: ImageSpaceView
     let textOverlayView = TextOverlayView()
 
     /// - Parameter pixelSize: The image's size in pixels, which is the space that observations are in.
-    init(image: NSImage?, pixelSize: CGSize) {
-        self.pixelSize = pixelSize
+    init(image: NSImage?, pixelSize: CGSize, redactionList: RedactionList) {
+        imageSpaceView = ImageSpaceView(pixelSize: pixelSize)
         super.init(frame: .zero)
 
         imageView.image = image
         imageView.imageScaling = .scaleProportionallyUpOrDown
 
         addSubview(imageView)
-        addSubview(textOverlayView)
+        addSubview(imageSpaceView)
+        imageSpaceView.addOverlay(textOverlayView)
+        imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
     }
 
     override func layout() {
@@ -35,9 +38,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
         guard let imageSize = imageView.image?.size,
               imageSize.width > 0, imageSize.height > 0, bounds.width > 0, bounds.height > 0
         else { return }
-        textOverlayView.frame = CGRect(origin: .zero, size: imageSize).fitting(rect: bounds)
-        // the overlay always draws in image coordinates, and AppKit scales them to its frame
-        textOverlayView.setBoundsSize(pixelSize)
+        imageSpaceView.display(in: CGRect(origin: .zero, size: imageSize).fitting(rect: bounds))
     }
 
     // MARK: Text Observations
@@ -87,13 +88,11 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
     // MARK: Redacting
 
-    // The canvas can't show redactions until #613, and auto-redactions are applied in #655.
+    // Auto-redactions are applied in #655.
     func redact(_ observations: [any TextObservation], joinSiblings: Bool) {}
     func unredact(_ observation: any TextObservation) {}
 
     // MARK: Boilerplate
-
-    private let pixelSize: CGSize
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
