@@ -492,6 +492,13 @@
         "identifier" : "3078D775A29817D32A6DEAB2",
         "name" : "MainMenuTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Highlighter.xcodeproj",
+        "identifier" : "F3F4FE8E501F89D20BC69951",
+        "name" : "DesignSystemTests"
+      }
     }
   ],
   "version" : 1
