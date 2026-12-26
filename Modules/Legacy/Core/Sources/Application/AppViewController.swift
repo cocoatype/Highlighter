@@ -144,7 +144,9 @@ class AppViewController: UIViewController, PhotoEditorPresenting, DocumentScanni
 extension AppViewController: Navigator {
     func navigate(to route: Route) {
         switch route {
-        case .editor(let image, let redactions):
+        case .editor(let imageData, let redactions):
+            guard let image = UIImage(data: imageData) else { return }
+
             if presentedViewController != nil {
                 dismiss(animated: false)
             }

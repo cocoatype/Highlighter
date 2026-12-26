@@ -8,13 +8,13 @@ import Purchasing
 #if targetEnvironment(macCatalyst)
 @available(macCatalyst 17.0, *)
 #else
-@available(iOS 16, *)
+@available(iOS 16, macOS 14.0, *)
 #endif
 struct RedactEverythingIntent: AppIntent, DeprecatedAppIntent, LegacyRedactIntent {
     static let title: LocalizedStringResource = "RedactEverythingIntent.title"
     static let description: IntentDescription = "RedactEverythingIntent.description"
 
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, macOS 14.0, *)
     static var deprecation: IntentDeprecation<RedactIntent> {
         IntentDeprecation(
             message: "LegacyRedactIntent.deprecationMessage",
