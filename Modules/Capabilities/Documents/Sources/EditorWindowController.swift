@@ -10,11 +10,17 @@ import Geometry
 
 /// The window controller for an editor window. Every editor window is made
 /// by an `ImageDocument`, which owns it. For now the window only shows the
-/// document's image and where its text is; editing is added later in #487.
+/// document's image, which can be scrolled and zoomed, and where its text is;
+/// editing is added later in #487.
 public final class EditorWindowController: NSWindowController, NSWindowDelegate {
     public init(image: NSImage?) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        let canvasView = EditorCanvasView(image: image, pixelSize: cgImage?.size ?? .zero)
+        let pixelSize = cgImage?.size ?? .zero
+        let canvasView = EditorCanvasView(image: image, pixelSize: pixelSize)
+        scrollView = CanvasScrollView(
+            canvasView: canvasView,
+            canvasSize: CanvasScrollView.canvasSize(imageSize: image?.size ?? .zero, pixelSize: pixelSize)
+        )
         textDetectionController = TextDetectionController(
             canvas: canvasView,
             autoRedactor: AutoRedactor(canvas: canvasView)
@@ -26,7 +32,7 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
             backing: .buffered,
             defer: true
         )
-        window.contentView = canvasView
+        window.contentView = scrollView
         window.center()
 
         super.init(window: window)
@@ -43,6 +49,24 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         textDetectionController.cancelDetection()
     }
 
+    // MARK: Zooming
+
+    public var canZoomIn: Bool { scrollView.canZoomIn }
+
+    /// Whether the image is zoomed in further than fitting in the window, so it can also be zoomed to fit.
+    public var canZoomOut: Bool { scrollView.canZoomOut }
+
+    /// Zooms in to the next of the `ZoomStops`.
+    public func zoomIn() { scrollView.zoomIn() }
+
+    /// Zooms out to the previous of the `ZoomStops`, or until the image fits in the window.
+    public func zoomOut() { scrollView.zoomOut() }
+
+    public func zoomToFit() { scrollView.zoomToFit() }
+
+    // MARK: Boilerplate
+
+    private let scrollView: CanvasScrollView
     private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)
