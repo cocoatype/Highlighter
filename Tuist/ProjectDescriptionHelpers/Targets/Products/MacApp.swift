@@ -23,6 +23,8 @@ public enum MacApp {
         dependencies: [
             .target(Documents.target),
             .target(MainMenu.target),
+            .target(Purchasing.target),
+            .external(name: "FactoryKit"),
         ],
         settings: .settings(
             base: [

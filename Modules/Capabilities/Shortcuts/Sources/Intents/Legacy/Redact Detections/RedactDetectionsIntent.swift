@@ -9,7 +9,7 @@ struct RedactDetectionsIntent: AppIntent, DeprecatedAppIntent, LegacyRedactInten
     static let title: LocalizedStringResource = "RedactDetectionsIntent.title"
     static let description: IntentDescription = "RedactDetectionsIntent.description"
 
-    @available(iOS 17.0, *)
+    @available(iOS 17.0, macOS 14.0, *)
     static var deprecation: IntentDeprecation<RedactIntent> {
         IntentDeprecation(
             message: "LegacyRedactIntent.deprecationMessage",

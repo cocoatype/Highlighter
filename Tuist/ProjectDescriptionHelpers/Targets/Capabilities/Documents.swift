@@ -10,9 +10,14 @@ public enum Documents {
             .target(DesignSystem.target),
             .target(Detections.target),
             .target(EditingEngine.target),
+            .target(ErrorHandling.target),
             .target(Geometry.target),
+            .target(Logging.target),
             .target(Observations.target),
             .target(Redactions.target),
+            .target(Rendering.target),
+            .target(Tools.target),
+            .external(name: "FactoryKit"),
         ]
     )
 
@@ -20,11 +25,19 @@ public enum Documents {
         name: "Documents",
         supportsNativeMac: true,
         dependencies: [
+            .target(Brushes.target),
+            .target(Defaults.doublesTarget),
+            .target(Defaults.target),
             .target(DesignSystem.target),
             .target(Detections.target),
+            .target(EditingEngine.target),
             .target(Geometry.target),
+            .target(Logging.doublesTarget),
+            .target(Logging.target),
             .target(Observations.target),
             .target(Redactions.target),
+            .target(Rendering.target),
+            .target(Tools.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),
         ]

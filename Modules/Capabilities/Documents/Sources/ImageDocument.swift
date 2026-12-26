@@ -4,6 +4,9 @@
 #if os(macOS)
 import AppKit
 
+import EditingEngine
+import Redactions
+
 /// The document behind each editor window in the native AppKit app.
 ///
 /// A document is the source image only: it reads a PNG, JPEG, or HEIC file,
@@ -20,21 +23,16 @@ public final class ImageDocument: NSDocument {
     /// The image read from the document's file, or `nil` before reading.
     public private(set) var image: NSImage?
 
-    /// The redactions applied to the image. Changing them marks the
-    /// document as edited.
-    public var redactions: [DocumentRedaction] {
-        get { storedRedactions }
-        set {
-            guard newValue != storedRedactions else { return }
-            storedRedactions = newValue
-            updateChangeCount(.changeDone)
-        }
-    }
+    /// The redactions applied to the image. Changing them can be undone, and
+    /// `NSDocument` keeps track of whether the document is edited from the
+    /// changes registered with its undo manager.
+    public let redactionList = RedactionList()
 
-    private var storedRedactions: [DocumentRedaction] = []
+    public var redactions: [Redaction] { redactionList.redactions }
 
-    public func add(_ redaction: DocumentRedaction) {
-        redactions.append(redaction)
+    override public init() {
+        super.init()
+        redactionList.undoManagerProvider = { [weak self] in self?.undoManager }
     }
 
     // MARK: Autosaving
@@ -46,7 +44,7 @@ public final class ImageDocument: NSDocument {
     // MARK: Window controllers
 
     override public func makeWindowControllers() {
-        addWindowController(EditorWindowController(image: image))
+        addWindowController(EditorWindowController(image: image, redactionList: redactionList))
     }
 
     // MARK: Reading and writing
@@ -64,9 +62,11 @@ public final class ImageDocument: NSDocument {
 
         MainActor.assumeIsolated {
             self.image = image
-            // Assign the stored value directly, so reading doesn't mark the
-            // document as edited.
-            storedRedactions = []
+            // Removing redactions that were there before reading isn't an
+            // edit, and neither it nor anything before it can be undone.
+            redactionList.removeAllRedactions()
+            undoManager?.removeAllActions()
+            updateChangeCount(.changeCleared)
         }
     }
 
