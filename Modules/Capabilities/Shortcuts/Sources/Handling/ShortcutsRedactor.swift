@@ -5,7 +5,6 @@ import AppIntents
 import Detections
 import Observations
 import Redactions
-import UIKit
 
 @available(iOS 16.0, *)
 struct ShortcutsRedactor {
@@ -23,11 +22,11 @@ struct ShortcutsRedactor {
         color: ColorEntity,
         outputFormat: OutputFormat
     ) async throws -> RedactedFile {
-        guard let image = UIImage(data: input.data) else {
+        guard let image = DetectableImage(data: input.data) else {
             throw ShortcutsRedactorError.noImage(input.data)
         }
 
-        let textObservations = try await detector.recognizeText(in: DetectableImage(image))
+        let textObservations = try await detector.recognizeText(in: image)
         let wordObservations = wordList.flatMap { word -> [WordObservation] in
             textObservations.flatMap { observation -> [WordObservation] in
                 observation.wordObservations(matching: word)
@@ -47,11 +46,11 @@ struct ShortcutsRedactor {
         color: ColorEntity,
         outputFormat: OutputFormat
     ) async throws -> RedactedFile {
-        guard let image = UIImage(data: input.data) else {
+        guard let image = DetectableImage(data: input.data) else {
             throw ShortcutsRedactorError.noImage(input.data)
         }
 
-        let texts = try await detector.recognizeText(in: DetectableImage(image))
+        let texts = try await detector.recognizeText(in: image)
         let lines = texts.map { TaggableLine(id: $0.textObservationUUID, text: $0.string) }
         let textsByID = Dictionary(texts.map { ($0.textObservationUUID, $0) }, uniquingKeysWith: { first, _ in first })
         let wordObservations = Detections.Category
@@ -73,12 +72,12 @@ struct ShortcutsRedactor {
         color: ColorEntity,
         outputFormat: OutputFormat
     ) async throws -> RedactedFile {
-        guard let image = UIImage(data: input.data) else {
+        guard let image = DetectableImage(data: input.data) else {
             throw ShortcutsRedactorError.noImage(input.data)
         }
 
-        let texts = try await detector.detectText(in: DetectableImage(image))
-        let redactions = texts.map { Redaction($0, color: color.color) }
+        let texts = try await detector.detectText(in: image)
+        let redactions = texts.map { Redaction($0, rgb: color.rgb) }
         return try await RedactedFile(
             sourceImage: input,
             redactedImage: exporter.export(
@@ -97,7 +96,7 @@ struct ShortcutsRedactor {
         outputFormat: OutputFormat
     ) async throws -> RedactedFile {
         let redactions = wordObservations.map {
-            Redaction($0, color: color.color)
+            Redaction($0, rgb: color.rgb)
         }
 
         return try await RedactedFile(
