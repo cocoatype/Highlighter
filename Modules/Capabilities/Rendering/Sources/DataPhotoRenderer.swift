@@ -11,6 +11,9 @@ import Geometry
 import Redactions
 
 struct DataPhotoRenderer: PhotoRenderer {
+    /// Images with more pixels than this are drawn in horizontal tiles.
+    var maximumTilePixels = Self.tileTotalPixels
+
     func render(
         image: CGImage,
         orientation: CGImagePropertyOrientation,
@@ -78,15 +81,7 @@ struct DataPhotoRenderer: PhotoRenderer {
         flipped: Bool
     ) throws -> CGImage {
         let imageSize = sourceImage.size
-        var tileRect = CGRect.zero
-        tileRect.size.width = imageSize.width
-        tileRect.size.height = floor(CGFloat(Self.tileTotalPixels) / CGFloat(imageSize.width))
-
-        let remainder = imageSize.height.truncatingRemainder(dividingBy: tileRect.height)
-        let baseIterationCount = Int(imageSize.height / tileRect.height)
-        let iterationCount = (remainder > 1) ? baseIterationCount + 1 : baseIterationCount
-
-        let overlappingTileRect = CGRect(x: tileRect.minX, y: tileRect.minY, width: tileRect.width, height: tileRect.height + Self.seamOverlap)
+        let tileHeight = max(1, floor(CGFloat(maximumTilePixels) / imageSize.width))
 
         // draw tiles of source image
         context.saveGState()
@@ -105,21 +100,30 @@ struct DataPhotoRenderer: PhotoRenderer {
             context.concatenate(flipTransform)
         }
 
-        for y in 0..<iterationCount {
+        // Tiles overlap, to avoid seams when their edges aren't on whole pixels. Copying keeps translucent pixels from
+        // being drawn on top of themselves there.
+        context.setBlendMode(.copy)
+
+        for tileY in stride(from: 0, to: imageSize.height, by: tileHeight) {
             try autoreleasepool {
-                var currentTileRect = overlappingTileRect
-                currentTileRect.origin.y = CGFloat(y) * (tileRect.size.height + Self.seamOverlap)
-
-                if y == iterationCount - 1 && remainder > 0 {
-                    let diffY = currentTileRect.maxY - imageSize.height
-                    currentTileRect.size.height -= diffY
-                }
-
-                guard let imageRef = sourceImage.cropping(to: currentTileRect) else {
+                let sourceRect = CGRect(
+                    x: 0,
+                    y: tileY,
+                    width: imageSize.width,
+                    height: min(tileHeight + Self.seamOverlap, imageSize.height - tileY)
+                )
+                guard let imageRef = sourceImage.cropping(to: sourceRect) else {
                     throw PhotoRenderError.noCGImage
                 }
 
-                context.draw(imageRef, in: currentTileRect)
+                // cropping measures from the top of the image, but drawing measures from the bottom
+                let drawingRect = CGRect(
+                    x: 0,
+                    y: imageSize.height - sourceRect.maxY,
+                    width: sourceRect.width,
+                    height: sourceRect.height
+                )
+                context.draw(imageRef, in: drawingRect)
             }
         }
 
@@ -156,15 +160,7 @@ struct DataPhotoRenderer: PhotoRenderer {
                 context.draw(endImage, in: CGRect(origin: .zero, size: endImage.size))
                 context.restoreGState()
             case .path(let path):
-                let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: path.lineWidth, color: color)
-                let dashedPath = path.cgPath.dashedPath
-                dashedPath.forEachPoint { point in
-                    context.saveGState()
-                    defer { context.restoreGState() }
-
-                    context.translateBy(x: stampImage.size.width * -0.5, y: stampImage.size.height * -0.5)
-                    context.draw(stampImage, in: CGRect(origin: point, size: stampImage.size))
-                }
+                try BrushStrokeDrawing(path: path, color: color).draw(in: context)
             }
         }
 
