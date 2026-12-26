@@ -2,16 +2,27 @@
 //  Copyright © 2022 Cocoatype, LLC. All rights reserved.
 
 import Testing
+
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 import FactoryKit
 import FactoryTesting
 
 import Defaults
 import DefaultsDoubles
-import Editing
 import LoggingDoubles
+import Purchasing
+import PurchasingDoubles
 import TestHelpers
+
+#if os(macOS)
+import Paywall
+import PaywallDoubles
+#endif
 
 @testable import AppRatings
 @testable import Logging
@@ -20,7 +31,12 @@ import TestHelpers
 struct AppRatingsPrompterTests {
     init() {
         Container.shared.appVersion.register { "2.0" }
+        Container.shared.purchaseRepository.register { SpyRepository() }
         Container.shared.ratingRequestDelay.register { 0 }
+        #if os(macOS)
+        let paywallPresenter = SpyPaywallPresenter()
+        Container.shared.paywallPresenter.register { paywallPresenter }
+        #endif
     }
 
     @Test(arguments: [
@@ -37,7 +53,7 @@ struct AppRatingsPrompterTests {
         (120, 90, "1.0", true),
         // the paywall appears instead
         (10, 0, nil, false),
-    ]) @available(iOS 18.0, *)
+    ]) @available(iOS 18.0, macOS 15.0, *)
     func displayRatingsPrompt(
         numberOfSaves: Int,
         lastMilestone: Int,
@@ -55,25 +71,25 @@ struct AppRatingsPrompterTests {
                 confirmation.confirm()
             }
 
-            let windowScene = try InstanceHelper.create(UIWindowScene.self)
-            await prompter.displayRatingsPrompt(in: windowScene)
+            let location = try promptLocation()
+            await prompter.displayRatingsPrompt(in: location)
         }
     }
 
-    @Test @available(iOS 18.0, *)
+    @Test @available(iOS 18.0, macOS 15.0, *)
     func displayingPromptSavesMilestoneAndVersion() async throws {
         let defaults = StubDefaultsProvider(numberOfSaves: 14)
         Container.shared.defaults.register { @MainActor in defaults }
         Container.shared.logger.register { SpyLogger() }
         let prompter = AppRatingsPrompter { _ in }
 
-        await prompter.displayRatingsPrompt(in: try InstanceHelper.create(UIWindowScene.self))
+        await prompter.displayRatingsPrompt(in: try promptLocation())
 
         #expect(defaults.value(for: Keys.lastRatingMilestone) == 12)
         #expect(defaults.value(for: Keys.lastRatingVersion) == "2.0")
     }
 
-    @Test @available(iOS 18.0, *)
+    @Test @available(iOS 18.0, macOS 15.0, *)
     func displayingPromptWithNoWindowSceneLogsError() async throws {
         Container.shared.defaults.register { @MainActor in
             StubDefaultsProvider(numberOfSaves: 1)
@@ -89,7 +105,7 @@ struct AppRatingsPrompterTests {
         #expect(event.info["TelemetryDeck.Error.id"] == "AppRatingsError.missingWindowScene")
     }
 
-    @Test @available(iOS 18.0, *)
+    @Test @available(iOS 18.0, macOS 15.0, *)
     func displayingPromptLogsEvent() async throws {
         let spy = SpyLogger()
         Container.shared.logger.register { spy }
@@ -97,15 +113,15 @@ struct AppRatingsPrompterTests {
             StubDefaultsProvider(numberOfSaves: 999)
         }
         let prompter = AppRatingsPrompter { _ in }
-        let windowScene = try InstanceHelper.create(UIWindowScene.self)
+        let location = try promptLocation()
 
-        await prompter.displayRatingsPrompt(in: windowScene)
+        await prompter.displayRatingsPrompt(in: location)
 
         let event = try #require(spy.loggedEvents.first)
         #expect(event.value == "AppRatingsPrompter.requestedRating")
     }
 
-    @Test @available(iOS 18.0, *)
+    @Test @available(iOS 18.0, macOS 15.0, *)
     func promptWaitsForDelay() async throws {
         Container.shared.ratingRequestDelay.register { 0.1 }
         Container.shared.logger.register { SpyLogger() }
@@ -116,26 +132,32 @@ struct AppRatingsPrompterTests {
         var requestTime: ContinuousClock.Instant?
         let prompter = AppRatingsPrompter { _ in requestTime = .now }
 
-        await prompter.displayRatingsPrompt(in: try InstanceHelper.create(UIWindowScene.self))
+        await prompter.displayRatingsPrompt(in: try promptLocation())
 
         #expect(try #require(requestTime) - start >= .milliseconds(100))
     }
 
-    @Test @available(iOS 18.0, *)
+    @Test @available(iOS 18.0, macOS 15.0, *)
     func savingAgainDuringDelayDoesNotPromptTwice() async throws {
         Container.shared.ratingRequestDelay.register { 0.1 }
         Container.shared.logger.register { SpyLogger() }
         let defaults = StubDefaultsProvider(numberOfSaves: 3)
         Container.shared.defaults.register { @MainActor in defaults }
-        let windowScene = try InstanceHelper.create(UIWindowScene.self)
+        let location = try promptLocation()
 
         await confirmation(expectedCount: 1) { confirmation in
             let prompter = AppRatingsPrompter { _ in confirmation.confirm() }
 
-            let firstPrompt = Task { await prompter.displayRatingsPrompt(in: windowScene) }
-            let secondPrompt = Task { await prompter.displayRatingsPrompt(in: windowScene) }
+            let firstPrompt = Task { await prompter.displayRatingsPrompt(in: location) }
+            let secondPrompt = Task { await prompter.displayRatingsPrompt(in: location) }
             await firstPrompt.value
             await secondPrompt.value
         }
     }
+
+    #if os(macOS)
+    private func promptLocation() throws -> NSWindow { StubWindow(isVisible: true) }
+    #else
+    private func promptLocation() throws -> UIWindowScene { try InstanceHelper.create(UIWindowScene.self) }
+    #endif
 }
