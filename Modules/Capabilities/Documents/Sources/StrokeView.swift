@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 
+import DesignSystem
 import EditingEngine
 import Redactions
 import Tools
@@ -40,7 +41,10 @@ final class StrokeView: NSView {
         updateStrokeLayer {
             $0.lineWidth = style.lineWidth
             $0.lineDashPattern = style.dashPattern?.map { NSNumber(value: $0) }
-            $0.strokeColor = strokeColor.cgColor
+            $0.strokeColor = switch highlighterTool {
+            case .magic, .lasso, .manual: strokeColor.cgColor
+            case .eraser: NSColor.primaryExtraLight.withAlphaComponent(0.6).cgColor
+            }
         }
 
         stroke = StrokePath(startingAt: location(of: event), zoomScale: zoomScale)
