@@ -37,7 +37,7 @@ public struct OpenDocumentScannerIntent: AppIntent {
     @Injected(\.logger) private var logger
     @Injected(\.purchaseRepository) private var purchaseRepository
 
-    #if targetEnvironment(macCatalyst)
+    #if targetEnvironment(macCatalyst) || os(macOS)
     public static var isDiscoverable: Bool { false }
     @MainActor public func perform() async throws -> some IntentResult {
         return .result()
