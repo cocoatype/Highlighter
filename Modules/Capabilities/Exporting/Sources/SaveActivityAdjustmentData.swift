@@ -1,6 +1,9 @@
 //  Created by Geoff Pado on 7/2/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
+// Redactions are saved with `RedactionSerializer`, which archives UIKit types, so native macOS can't write them. #591 only
+// covers reading them.
+#if canImport(UIKit)
 import OSLog
 import Photos
 import Redactions
@@ -22,3 +25,4 @@ struct SaveActivityAdjustmentData: Encodable {
         case redactions
     }
 }
+#endif

@@ -3,7 +3,15 @@
 
 import AppKit
 
+import FactoryKit
+
+import Purchasing
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        purchaseRepository.start()
+    }
+
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
         true
     }
@@ -13,4 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
         false
     }
+
+    // MARK: Boilerplate
+
+    @Injected(\.purchaseRepository) private var purchaseRepository
 }

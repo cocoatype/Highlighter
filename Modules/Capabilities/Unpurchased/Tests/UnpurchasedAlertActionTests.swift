@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 2/23/25.
 //  Copyright © 2025 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import Testing
 
 @testable import Unpurchased
@@ -17,3 +18,4 @@ struct UnpurchasedAlertActionTests {
         }
     }
 }
+#endif
