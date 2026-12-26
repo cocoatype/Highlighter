@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 12/4/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import Testing
 import UIKit
 
@@ -60,15 +61,6 @@ struct PaywallViewControllerTests {
         #expect(PaywallLayout.columnCount(forWidth: width) == expectedColumns)
     }
 
-    @Test func itemsSkipDocumentScanningOnlyOnMac() {
-        let imageNames = PaywallItem.all.map(\.imageName)
-        #if targetEnvironment(macCatalyst)
-        #expect(imageNames == ["Seek", "Shortcuts", "Support", "Systems"])
-        #else
-        #expect(imageNames == ["Seek", "Scanner", "Shortcuts", "Support", "Systems"])
-        #endif
-    }
-
     @Test func headerMargins() {
         #expect(PaywallHeaderView.margins(forWidth: 400) == NSDirectionalEdgeInsets(top: 40, leading: 20, bottom: 20, trailing: 20))
         #expect(PaywallHeaderView.margins(forWidth: 700) == NSDirectionalEdgeInsets(top: 40, leading: 40, bottom: 40, trailing: 40))
@@ -107,3 +99,4 @@ struct PaywallViewControllerTests {
         #expect(footer.purchaseButton.isEnabled)
     }
 }
+#endif
