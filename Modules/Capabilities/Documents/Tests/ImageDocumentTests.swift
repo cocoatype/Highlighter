@@ -154,7 +154,7 @@ struct ImageDocumentTests {
         #expect(document.windowControllers.count == 1)
         #expect(windowController.document === document)
         #expect(windowController.shouldCloseDocument)
-        let canvas = try #require(windowController.window?.contentView as? EditorCanvasView)
+        let canvas = try #require((windowController.window?.contentView as? NSScrollView)?.documentView as? EditorCanvasView)
         #expect(canvas.imageView.image === document.image)
         // the Undo and Redo menu items go to the window's undo manager
         #expect(windowController.window?.undoManager === document.undoManager)

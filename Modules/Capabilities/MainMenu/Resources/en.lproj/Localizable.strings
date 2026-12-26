@@ -58,6 +58,15 @@
 // Title for the View menu item that opens the toolbar customization sheet
 "MainMenuBuilder.customizeToolbarItemTitle" = "Customize Toolbar…";
 
+// Title for the View menu item that zooms in on the image
+"MainMenuBuilder.zoomInItemTitle" = "Zoom In";
+
+// Title for the View menu item that zooms out of the image
+"MainMenuBuilder.zoomOutItemTitle" = "Zoom Out";
+
+// Title for the View menu item that zooms out until the whole image fits in the window
+"MainMenuBuilder.zoomToFitItemTitle" = "Zoom to Fit";
+
 // Title for the View menu item that makes the window full screen
 "MainMenuBuilder.enterFullScreenItemTitle" = "Enter Full Screen";
 
