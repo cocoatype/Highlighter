@@ -15,7 +15,7 @@ final class StrokeView: NSView {
     /// Called with each finished stroke.
     var onStroke: ((RedactionPath) -> Void)?
 
-    var highlighterTool = HighlighterTool.manual
+    var highlighterTool = HighlighterTool.magic
     var strokeColor = NSColor.black
 
     init() {

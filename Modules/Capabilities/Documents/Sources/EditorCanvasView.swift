@@ -39,9 +39,15 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
     // MARK: Tools
 
-    /// What drags do. This starts as manual until the magic highlighter works (#616).
-    var highlighterTool = HighlighterTool.manual {
-        didSet { strokeView.highlighterTool = highlighterTool }
+    /// What drags do.
+    var highlighterTool = HighlighterTool.magic {
+        didSet {
+            strokeView.highlighterTool = highlighterTool
+
+            if highlighterTool == .magic {
+                flashTextOverlay()
+            }
+        }
     }
 
     /// The color of new redactions.
@@ -82,17 +88,23 @@ final class EditorCanvasView: NSView, EditingCanvas {
     }
 
     private func observationsDidChange() {
-        let detectedCharacterObservations = textObservations?.flatMap(\.characterObservations) ?? []
-        let recognizedCharacterObservations = recognizedTextObservations?.flatMap(\.characterObservations) ?? []
-
         redactableObservationUpdater.update(
-            detectedCharacterObservations: detectedCharacterObservations,
-            recognizedCharacterObservations: recognizedCharacterObservations
+            detectedCharacterObservations: textObservations?.flatMap(\.characterObservations) ?? [],
+            recognizedCharacterObservations: recognizedTextObservations?.flatMap(\.characterObservations) ?? []
         )
 
+        flashTextOverlay()
+    }
+
+    /// Briefly highlights the text that can be redacted, once text has been detected and recognized.
+    private func flashTextOverlay() {
         overlayTask?.cancel()
-        guard textObservations != nil, recognizedTextObservations != nil else { return }
-        overlayTask = Task { [weak self, previewRedactionGenerator] in
+        guard let textObservations, let recognizedTextObservations else { return }
+        let previewRedactionGenerator = PreviewRedactionGenerator(rgb: color)
+        let detectedCharacterObservations = textObservations.flatMap(\.characterObservations)
+        let recognizedCharacterObservations = recognizedTextObservations.flatMap(\.characterObservations)
+
+        overlayTask = Task { [weak self] in
             let redactions = await previewRedactionGenerator.fullTextRedactions(
                 detectedCharacterObservations: detectedCharacterObservations,
                 recognizedCharacterObservations: recognizedCharacterObservations
@@ -104,7 +116,6 @@ final class EditorCanvasView: NSView, EditingCanvas {
         }
     }
 
-    private let previewRedactionGenerator = PreviewRedactionGenerator(rgb: RGB(hex: 0x000000))
     private let redactableObservationUpdater = RedactableObservationUpdater()
     private(set) var overlayTask: Task<Void, Never>?
 
