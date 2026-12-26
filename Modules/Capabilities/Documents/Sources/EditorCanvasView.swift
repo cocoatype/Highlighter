@@ -4,27 +4,52 @@
 #if os(macOS)
 import AppKit
 
+import FactoryKit
+
 import DesignSystem
 import EditingEngine
 import Geometry
+import Logging
 import Observations
+import Tools
 
-/// Shows the document's image, scaled to fit, with the overlay for its text on top.
+/// Shows the document's image, scaled to fit, with the overlay for its text and its redactions on top.
 final class EditorCanvasView: NSView, EditingCanvas {
     let imageView = NSImageView()
+    let imageSpaceView: ImageSpaceView
     let textOverlayView = TextOverlayView()
+    let strokeView = StrokeView()
 
     /// - Parameter pixelSize: The image's size in pixels, which is the space that observations are in.
-    init(image: NSImage?, pixelSize: CGSize) {
-        self.pixelSize = pixelSize
+    init(image: NSImage?, pixelSize: CGSize, redactionList: RedactionList) {
+        imageSpaceView = ImageSpaceView(pixelSize: pixelSize)
+        self.redactionList = redactionList
         super.init(frame: .zero)
 
         imageView.image = image
         imageView.imageScaling = .scaleProportionallyUpOrDown
 
         addSubview(imageView)
-        addSubview(textOverlayView)
+        addSubview(imageSpaceView)
+        imageSpaceView.addOverlay(textOverlayView)
+        imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
+        imageSpaceView.addOverlay(strokeView)
+        strokeView.onStroke = { [weak self] in self?.strokeDidEnd($0) }
     }
+
+    // MARK: Tools
+
+    /// What drags do. This starts as manual until the magic highlighter works (#616).
+    var highlighterTool = HighlighterTool.manual {
+        didSet { strokeView.highlighterTool = highlighterTool }
+    }
+
+    /// The color of new redactions.
+    var color = RGB(hex: 0x000000) {
+        didSet { strokeView.strokeColor = NSColor(color) }
+    }
+
+    // MARK: Layout
 
     override func layout() {
         super.layout()
@@ -35,9 +60,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
         guard let imageSize = imageView.image?.size,
               imageSize.width > 0, imageSize.height > 0, bounds.width > 0, bounds.height > 0
         else { return }
-        textOverlayView.frame = CGRect(origin: .zero, size: imageSize).fitting(rect: bounds)
-        // the overlay always draws in image coordinates, and AppKit scales them to its frame
-        textOverlayView.setBoundsSize(pixelSize)
+        imageSpaceView.display(in: CGRect(origin: .zero, size: imageSize).fitting(rect: bounds))
     }
 
     // MARK: Text Observations
@@ -87,13 +110,14 @@ final class EditorCanvasView: NSView, EditingCanvas {
 
     // MARK: Redacting
 
-    // The canvas can't show redactions until #613, and auto-redactions are applied in #655.
+    // Auto-redactions are applied in #655.
     func redact(_ observations: [any TextObservation], joinSiblings: Bool) {}
     func unredact(_ observation: any TextObservation) {}
 
     // MARK: Boilerplate
 
-    private let pixelSize: CGSize
+    @Injected(\.logger) var logger
+    let redactionList: RedactionList
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {

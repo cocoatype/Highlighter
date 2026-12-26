@@ -9,7 +9,11 @@ import UniformTypeIdentifiers
 import FactoryKit
 import FactoryTesting
 
+import DesignSystem
 import Detections
+import EditingEngine
+import Geometry
+import Redactions
 
 @testable import Documents
 
@@ -52,18 +56,75 @@ struct ImageDocumentTests {
         let document = ImageDocument()
         try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
 
-        document.add(DocumentRedaction(rects: [CGRect(x: 0, y: 0, width: 4, height: 4)]))
+        Self.asEvent { document.redactionList.add(Self.redaction) }
 
-        #expect(document.redactions.count == 1)
+        #expect(document.redactions == [Self.redaction])
         #expect(document.isDocumentEdited)
     }
 
-    @Test func settingTheSameRedactionsDoesNotMarkTheDocumentEdited() throws {
+    @Test func undoingEveryChangeLeavesTheDocumentUnedited() throws {
         let document = ImageDocument()
         try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
+        let undoManager = try #require(document.undoManager)
+        Self.asEvent { document.redactionList.add(Self.redaction) }
+        Self.asEvent { document.redactionList.removeAllRedactions() }
 
-        document.redactions = []
+        Self.asEvent { undoManager.undo() }
+        #expect(document.redactions == [Self.redaction])
+        #expect(document.isDocumentEdited)
 
+        Self.asEvent { undoManager.undo() }
+        #expect(document.redactions.isEmpty)
+        #expect(document.isDocumentEdited == false)
+        #expect(undoManager.canUndo == false)
+
+        Self.asEvent { undoManager.redo() }
+        #expect(document.redactions == [Self.redaction])
+        #expect(document.isDocumentEdited)
+    }
+
+    @Test func undoingPastASaveMarksTheDocumentEdited() throws {
+        let document = ImageDocument()
+        try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
+        let undoManager = try #require(document.undoManager)
+        Self.asEvent { document.redactionList.add(Self.redaction) }
+        // what NSDocument does after saving
+        document.updateChangeCount(withToken: document.changeCountToken(for: .saveOperation), for: .saveOperation)
+        #expect(document.isDocumentEdited == false)
+
+        Self.asEvent { undoManager.undo() }
+        #expect(document.isDocumentEdited)
+
+        Self.asEvent { undoManager.redo() }
+        #expect(document.isDocumentEdited == false)
+    }
+
+    @Test func changesInTheSameEventAreUndoneTogether() throws {
+        let document = ImageDocument()
+        try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
+        let undoManager = try #require(document.undoManager)
+
+        Self.asEvent {
+            document.redactionList.add(Self.redaction)
+            document.redactionList.add(Self.redaction)
+        }
+        Self.asEvent { undoManager.undo() }
+
+        #expect(document.redactions.isEmpty)
+        #expect(document.isDocumentEdited == false)
+    }
+
+    @Test func readingAgainRemovesRedactionsWithoutMarkingTheDocumentEdited() throws {
+        let document = ImageDocument()
+        try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
+        Self.asEvent { document.redactionList.add(Self.redaction) }
+
+        try Self.asEvent {
+            try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
+        }
+
+        #expect(document.redactions.isEmpty)
+        #expect(document.undoManager?.canUndo == false)
         #expect(document.isDocumentEdited == false)
     }
 
@@ -95,6 +156,8 @@ struct ImageDocumentTests {
         #expect(windowController.shouldCloseDocument)
         let canvas = try #require(windowController.window?.contentView as? EditorCanvasView)
         #expect(canvas.imageView.image === document.image)
+        // the Undo and Redo menu items go to the window's undo manager
+        #expect(windowController.window?.undoManager === document.undoManager)
 
         // text detection starts on its own, and finishes later
         while canvas.recognizedTextObservations == nil { await Task.yield() }
@@ -123,6 +186,22 @@ struct ImageDocumentTests {
         var cancellations = detector.recognitionCancellations.makeAsyncIterator()
         #expect(await cancellations.next() != nil)
     }
+
+    /// Makes a change the way that handling an event does. The undo manager puts all of an event's changes together, and
+    /// only finishes at the end of the event.
+    private static func asEvent(_ change: () throws -> Void) rethrows {
+        try change()
+        RunLoop.main.run(until: Date())
+    }
+
+    private static let redaction = Redaction(rgb: RGB(hex: 0x000000), parts: [
+        .shape(Shape(
+            bottomLeft: CGPoint(x: 0, y: 4),
+            bottomRight: CGPoint(x: 4, y: 4),
+            topLeft: CGPoint(x: 0, y: 0),
+            topRight: CGPoint(x: 4, y: 0)
+        )),
+    ])
 
     static func pngData(width: Int, height: Int) throws -> Data {
         let bitmap = try #require(NSBitmapImageRep(
