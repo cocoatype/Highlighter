@@ -1,0 +1,14 @@
+// Label for the toolbar item that picks the highlighter tool
+"ToolPickerItem.label" = "Tools";
+
+// Menu item for the magic highlighter tool
+"ToolPickerItem.magicToolItem" = "Magic Highlighter";
+
+// Menu item for the lasso tool
+"ToolPickerItem.lassoToolItem" = "Magic Lasso";
+
+// Menu item for the manual highlighter tool
+"ToolPickerItem.manualToolItem" = "Manual Highlighter";
+
+// Menu item for the eraser tool
+"ToolPickerItem.eraserToolItem" = "Eraser";
