@@ -13,10 +13,12 @@ public enum Documents {
             .target(ErrorHandling.target),
             .target(Geometry.target),
             .target(Logging.target),
+            .target(MainMenu.target),
             .target(Observations.target),
             .target(Redactions.target),
             .target(Rendering.target),
             .target(Tools.target),
+            .target(URLParsing.target),
             .external(name: "FactoryKit"),
         ]
     )
@@ -34,6 +36,8 @@ public enum Documents {
             .target(Geometry.target),
             .target(Logging.doublesTarget),
             .target(Logging.target),
+            .target(MainMenu.target),
+            .target(MainMenu.doublesTarget),
             .target(Observations.target),
             .target(Redactions.target),
             .target(Rendering.target),
