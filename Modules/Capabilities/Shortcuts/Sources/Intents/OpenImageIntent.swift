@@ -3,7 +3,10 @@
 
 import AppIntents
 import os
+
+#if canImport(UIKit)
 import UIKit
+#endif
 
 import FactoryKit
 
@@ -66,7 +69,7 @@ struct OpenImageIntent: AppIntent {
             throw ShortcutsRedactorError.unpurchased
         }
 
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || os(macOS)
         guard let url = sourceImage.fileURL else {
             throw ShortcutsRedactorError.noURL
         }
