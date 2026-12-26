@@ -23,6 +23,7 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
             canvas: canvasView,
             autoRedactor: AutoRedactor(canvas: canvasView)
         )
+        findController = FindController(canvas: canvasView)
 
         let window = NSWindow(
             contentRect: NSRect(origin: .zero, size: Self.initialContentSize(for: image)),
@@ -47,6 +48,32 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         textDetectionController.cancelDetection()
     }
 
+    // MARK: Find
+
+    public var isFindVisible: Bool { findController.isFindVisible }
+
+    /// Shows the Find bar, or moves the keyboard focus back to it if it's already visible.
+    @IBAction public func showFind(_ sender: Any?) {
+        guard let window else { return }
+        findController.show(in: window)
+    }
+
+    /// Hides the Find bar without redacting anything.
+    @IBAction public func hideFind(_ sender: Any?) {
+        findController.hide()
+    }
+
+    @IBAction public func toggleFind(_ sender: Any?) {
+        if isFindVisible {
+            hideFind(sender)
+        } else {
+            showFind(sender)
+        }
+    }
+
+    // MARK: Boilerplate
+
+    private let findController: FindController
     private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)
