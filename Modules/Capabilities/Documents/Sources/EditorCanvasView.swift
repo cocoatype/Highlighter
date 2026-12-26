@@ -18,21 +18,29 @@ final class EditorCanvasView: NSView, EditingCanvas {
     let imageView = NSImageView()
     let imageSpaceView: ImageSpaceView
     let textOverlayView = TextOverlayView()
+    let wordAccessibilityView: WordAccessibilityView
     let strokeView = StrokeView()
 
     /// - Parameter pixelSize: The image's size in pixels, which is the space that observations are in.
     init(image: NSImage?, pixelSize: CGSize, redactionList: RedactionList) {
         imageSpaceView = ImageSpaceView(pixelSize: pixelSize)
         self.redactionList = redactionList
+        wordAccessibilityView = WordAccessibilityView(redactionList: redactionList)
         super.init(frame: .zero)
 
         imageView.image = image
         imageView.imageScaling = .scaleProportionallyUpOrDown
+        // the words in the image are described instead
+        imageView.cell?.setAccessibilityElement(false)
 
         addSubview(imageView)
         addSubview(imageSpaceView)
         imageSpaceView.addOverlay(textOverlayView)
         imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
+        imageSpaceView.addOverlay(wordAccessibilityView)
+        wordAccessibilityView.onActivate = { [weak self] in self?.activate($0, $1) }
+        // this needs to be in front to get the mouse events, so it passes VoiceOver on to the words underneath
+        strokeView.wordAccessibilityView = wordAccessibilityView
         imageSpaceView.addOverlay(strokeView)
         strokeView.onStroke = { [weak self] in self?.strokeDidEnd($0) }
     }
@@ -70,7 +78,10 @@ final class EditorCanvasView: NSView, EditingCanvas {
     }
 
     var recognizedTextObservations: [RecognizedTextObservation]? {
-        didSet { observationsDidChange() }
+        didSet {
+            observationsDidChange()
+            wordAccessibilityView.words = recognizedTextObservations?.flatMap(\.allWordObservations).map(AccessibleWord.init) ?? []
+        }
     }
 
     var redactableCharacterObservations: [CharacterObservation] {
@@ -107,12 +118,6 @@ final class EditorCanvasView: NSView, EditingCanvas {
     private let previewRedactionGenerator = PreviewRedactionGenerator(rgb: RGB(hex: 0x000000))
     private let redactableObservationUpdater = RedactableObservationUpdater()
     private(set) var overlayTask: Task<Void, Never>?
-
-    // MARK: Redacting
-
-    // Auto-redactions are applied in #655.
-    func redact(_ observations: [any TextObservation], joinSiblings: Bool) {}
-    func unredact(_ observation: any TextObservation) {}
 
     // MARK: Boilerplate
 
