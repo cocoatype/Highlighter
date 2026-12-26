@@ -32,24 +32,16 @@ public final class ImageDocument: NSDocument {
     /// The image read from the document's file, or `nil` before reading.
     public private(set) var image: NSImage?
 
-    /// The redactions applied to the image. Changing them marks the
-    /// document as edited.
+    /// The redactions applied to the image. Changing them can be undone, and
+    /// `NSDocument` keeps track of whether the document is edited from the
+    /// changes registered with its undo manager.
     public let redactionList = RedactionList()
 
     public var redactions: [Redaction] { redactionList.redactions }
 
     override public init() {
         super.init()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(redactionsDidChange),
-            name: RedactionList.redactionsDidChange,
-            object: redactionList
-        )
-    }
-
-    @objc private func redactionsDidChange() {
-        updateChangeCount(.changeDone)
+        redactionList.undoManagerProvider = { [weak self] in self?.undoManager }
     }
 
     // MARK: Autosaving
@@ -89,8 +81,10 @@ public final class ImageDocument: NSDocument {
 
         MainActor.assumeIsolated {
             self.image = image
+            // Removing redactions that were there before reading isn't an
+            // edit, and neither it nor anything before it can be undone.
             redactionList.removeAllRedactions()
-            // Removing redactions that were there before reading isn't an edit.
+            undoManager?.removeAllActions()
             updateChangeCount(.changeCleared)
         }
     }
