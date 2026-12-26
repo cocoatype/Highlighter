@@ -4,6 +4,7 @@ public enum Paywall {
     public static let target = Target.capabilitiesTarget(
         name: "Paywall",
         hasResources: true,
+        supportsNativeMac: true,
         dependencies: [
             .target(DesignSystem.target),
             .target(ErrorHandling.target),
@@ -15,6 +16,7 @@ public enum Paywall {
 
     public static let testTarget = Target.capabilitiesTestTarget(
         name: "Paywall",
+        supportsNativeMac: true,
         dependencies: [
             .target(Logging.doublesTarget),
             .target(Logging.target),
@@ -23,5 +25,10 @@ public enum Paywall {
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),
         ]
+    )
+
+    public static let doublesTarget = Target.capabilitiesDoublesTarget(
+        name: "Paywall",
+        supportsNativeMac: true
     )
 }
