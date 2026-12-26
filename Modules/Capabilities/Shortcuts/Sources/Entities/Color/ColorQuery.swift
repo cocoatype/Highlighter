@@ -3,13 +3,12 @@
 
 import AppIntents
 import OSLog
-import UIKit
 
 @available(iOS 16.0, *)
 struct ColorQuery: EntityQuery {
     func entities(for identifiers: [ColorEntity.ID]) async throws -> [ColorEntity] {
         os_log("looking up colors for: \(identifiers)")
-        return identifiers.compactMap(UIColor.init(hexString:)).map(ColorEntity.init(color:))
+        return identifiers.compactMap(ColorEntity.init(rawValue:))
     }
 
     func suggestedEntities() async throws -> [ColorEntity] {
