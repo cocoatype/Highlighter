@@ -14,7 +14,7 @@ import PurchasingDoubles
 
 @Suite(.container)
 struct OpenDocumentScannerIntentTests {
-    #if !targetEnvironment(macCatalyst)
+    #if !targetEnvironment(macCatalyst) && !os(macOS)
     @available(iOS 18, *) @MainActor
     @Test func openPaywallIfUnpurchased() async throws {
         let navigator = SpyNavigator()
@@ -37,6 +37,11 @@ struct OpenDocumentScannerIntentTests {
         _ = try await OpenDocumentScannerIntent(navigator: navigator).perform()
 
         #expect(navigator.route?.isDocumentScanner == true)
+    }
+    #else
+    @available(iOS 16, *)
+    @Test func isNotDiscoverable() {
+        #expect(OpenDocumentScannerIntent.isDiscoverable == false)
     }
     #endif
 }
