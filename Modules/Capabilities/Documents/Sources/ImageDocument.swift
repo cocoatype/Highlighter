@@ -4,6 +4,9 @@
 #if os(macOS)
 import AppKit
 
+import EditingEngine
+import Redactions
+
 /// The document behind each editor window in the native AppKit app.
 ///
 /// A document is the source image only: it reads a PNG, JPEG, or HEIC file,
@@ -22,19 +25,22 @@ public final class ImageDocument: NSDocument {
 
     /// The redactions applied to the image. Changing them marks the
     /// document as edited.
-    public var redactions: [DocumentRedaction] {
-        get { storedRedactions }
-        set {
-            guard newValue != storedRedactions else { return }
-            storedRedactions = newValue
-            updateChangeCount(.changeDone)
-        }
+    public let redactionList = RedactionList()
+
+    public var redactions: [Redaction] { redactionList.redactions }
+
+    override public init() {
+        super.init()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(redactionsDidChange),
+            name: RedactionList.redactionsDidChange,
+            object: redactionList
+        )
     }
 
-    private var storedRedactions: [DocumentRedaction] = []
-
-    public func add(_ redaction: DocumentRedaction) {
-        redactions.append(redaction)
+    @objc private func redactionsDidChange() {
+        updateChangeCount(.changeDone)
     }
 
     // MARK: Autosaving
@@ -64,9 +70,9 @@ public final class ImageDocument: NSDocument {
 
         MainActor.assumeIsolated {
             self.image = image
-            // Assign the stored value directly, so reading doesn't mark the
-            // document as edited.
-            storedRedactions = []
+            redactionList.removeAllRedactions()
+            // Removing redactions that were there before reading isn't an edit.
+            updateChangeCount(.changeCleared)
         }
     }
 

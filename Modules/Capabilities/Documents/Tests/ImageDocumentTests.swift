@@ -9,7 +9,11 @@ import UniformTypeIdentifiers
 import FactoryKit
 import FactoryTesting
 
+import DesignSystem
 import Detections
+import EditingEngine
+import Geometry
+import Redactions
 
 @testable import Documents
 
@@ -52,18 +56,21 @@ struct ImageDocumentTests {
         let document = ImageDocument()
         try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
 
-        document.add(DocumentRedaction(rects: [CGRect(x: 0, y: 0, width: 4, height: 4)]))
+        document.redactionList.add(Self.redaction)
 
-        #expect(document.redactions.count == 1)
+        #expect(document.redactions == [Self.redaction])
         #expect(document.isDocumentEdited)
     }
 
-    @Test func settingTheSameRedactionsDoesNotMarkTheDocumentEdited() throws {
+    @Test func readingAgainRemovesRedactionsWithoutMarkingTheDocumentEdited() throws {
         let document = ImageDocument()
         try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
+        document.redactionList.add(Self.redaction)
+        document.updateChangeCount(.changeCleared)
 
-        document.redactions = []
+        try document.read(from: Self.pngData(width: 8, height: 8), ofType: UTType.png.identifier)
 
+        #expect(document.redactions.isEmpty)
         #expect(document.isDocumentEdited == false)
     }
 
@@ -123,6 +130,15 @@ struct ImageDocumentTests {
         var cancellations = detector.recognitionCancellations.makeAsyncIterator()
         #expect(await cancellations.next() != nil)
     }
+
+    private static let redaction = Redaction(rgb: RGB(hex: 0x000000), parts: [
+        .shape(Shape(
+            bottomLeft: CGPoint(x: 0, y: 4),
+            bottomRight: CGPoint(x: 4, y: 4),
+            topLeft: CGPoint(x: 0, y: 0),
+            topRight: CGPoint(x: 4, y: 0)
+        )),
+    ])
 
     static func pngData(width: Int, height: Int) throws -> Data {
         let bitmap = try #require(NSBitmapImageRep(
