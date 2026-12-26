@@ -7,14 +7,15 @@ import AppKit
 import Detections
 import EditingEngine
 import Geometry
+import MainMenu
 import Tools
 
 /// The window controller for an editor window. Every editor window is made
 /// by an `ImageDocument`, which owns it. For now the window only shows the
 /// document's image, its redactions and where its text is, and redacts the
-/// text that's clicked or dragged over, with the tool picked in the toolbar;
-/// more editing is added later in #487.
-public final class EditorWindowController: NSWindowController, NSWindowDelegate, ToolPickerItemDelegate {
+/// text that's clicked or dragged over, with the tool picked in the toolbar,
+/// or found with the Find bar; more editing is added later in #487.
+public final class EditorWindowController: NSWindowController, NSWindowDelegate, FindMenuActions, ToolPickerItemDelegate {
     public init(image: NSImage?, redactionList: RedactionList) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
         canvasView = EditorCanvasView(
@@ -26,6 +27,7 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
             canvas: canvasView,
             autoRedactor: AutoRedactor(canvas: canvasView)
         )
+        findController = FindController(canvas: canvasView)
 
         let contentSize = Self.initialContentSize(for: image)
         let window = NSWindow(
@@ -67,9 +69,33 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
         set { canvasView.highlighterTool = newValue }
     }
 
+    // MARK: Find
+
+    public var isFindVisible: Bool { findController.isFindVisible }
+
+    /// Shows the Find bar, or moves the keyboard focus back to it if it's already visible.
+    @IBAction public func showFind(_ sender: Any?) {
+        guard let window else { return }
+        findController.show(in: window)
+    }
+
+    /// Hides the Find bar without redacting anything.
+    @IBAction public func hideFind(_ sender: Any?) {
+        findController.hide()
+    }
+
+    @IBAction public func toggleFind(_ sender: Any?) {
+        if isFindVisible {
+            hideFind(sender)
+        } else {
+            showFind(sender)
+        }
+    }
+
     // MARK: Boilerplate
 
     private let canvasView: EditorCanvasView
+    private let findController: FindController
     private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)
