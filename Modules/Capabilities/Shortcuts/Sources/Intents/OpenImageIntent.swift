@@ -73,11 +73,12 @@ struct OpenImageIntent: AppIntent {
 
         navigator.navigate(to: .editor(url))
         #else
-        guard let image = UIImage(data: sourceImage.data) else {
-            throw ShortcutsRedactorError.noImage(sourceImage.data)
+        let imageData = sourceImage.data
+        guard UIImage(data: imageData) != nil else {
+            throw ShortcutsRedactorError.noImage(imageData)
         }
 
-        navigator.navigate(to: .editor(image, redactions))
+        navigator.navigate(to: .editor(imageData, redactions))
         #endif
 
         @Injected(\.logger) var logger

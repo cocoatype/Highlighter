@@ -11,6 +11,7 @@ import AppNavigation
 import AppNavigationDoubles
 import LoggingDoubles
 import PurchasingDoubles
+import Redactions
 
 @testable import Logging
 @testable import Shortcuts
@@ -87,6 +88,32 @@ struct OpenImageIntentTests {
 
         #expect(navigator.route?.isEditor == true)
     }
+
+    #if !targetEnvironment(macCatalyst)
+    @available(iOS 18, *) @MainActor
+    @Test func passesImageDataAndRedactionsToEditor() async throws {
+        let navigator = SpyNavigator()
+        Container.shared.purchaseRepository.register {
+            SpyRepository(noOnions: .purchased)
+        }
+
+        let imageData = try #require(UIImage(systemName: "bolt")?.pngData())
+        let redaction = Redaction(color: .black, parts: [])
+
+        _ = try await OpenImageIntent(
+            sourceImage: IntentFile(data: imageData, filename: "sample"),
+            redactions: [redaction],
+            navigator: navigator
+        ).perform()
+
+        guard case .editor(let routeData, let routeRedactions) = navigator.route else {
+            Issue.record("Expected an editor route, got \(String(describing: navigator.route))")
+            return
+        }
+        #expect(routeData == imageData)
+        #expect(routeRedactions == [redaction])
+    }
+    #endif
 
     @available(iOS 18, *) @MainActor
     @Test func logsUsageEvent() async throws {
