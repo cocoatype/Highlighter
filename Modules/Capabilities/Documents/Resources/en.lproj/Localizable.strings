@@ -1,3 +1,6 @@
+// Label for the toolbar item that shows the color panel
+"ColorPickerItem.label" = "Color Picker";
+
 // Label for the toolbar item that picks the highlighter tool
 "ToolPickerItem.label" = "Tools";
 
