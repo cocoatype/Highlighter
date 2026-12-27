@@ -15,6 +15,7 @@ extension EditorWindowController: NSToolbarDelegate {
     public func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         [
             ZoomItemGroup.identifier,
+            FindItem.identifier,
             ColorPickerItem.identifier,
             ToolPickerItem.identifier,
             ShareItem.identifier,
@@ -32,6 +33,7 @@ extension EditorWindowController: NSToolbarDelegate {
     ) -> NSToolbarItem? {
         switch itemIdentifier {
         case ColorPickerItem.identifier: ColorPickerItem(target: self)
+        case FindItem.identifier: FindItem(target: self)
         case ToolPickerItem.identifier: ToolPickerItem(delegate: self)
         case ZoomItemGroup.identifier: ZoomItemGroup(target: self)
         case ShareItem.identifier: ShareItem(delegate: self)

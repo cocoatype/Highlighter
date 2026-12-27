@@ -8,6 +8,7 @@ import DesignSystem
 import Detections
 import EditingEngine
 import Geometry
+import MainMenu
 import Tools
 
 /// The window controller for an editor window. Every editor window is made
@@ -16,7 +17,8 @@ import Tools
 /// where its text is. It applies the user's auto-redactions, and redacts the
 /// text that's clicked or dragged over, with the tool and color picked in the
 /// toolbar, or found with the Find bar; more editing is added later in #487.
-public final class EditorWindowController: NSWindowController, NSWindowDelegate, ShareItemDelegate, ToolPickerItemDelegate {
+public final class EditorWindowController: NSWindowController, NSWindowDelegate, FindMenuActions, ShareItemDelegate,
+    ToolPickerItemDelegate {
     public init(image: NSImage?, redactionList: RedactionList) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
         let pixelSize = cgImage?.size ?? .zero
