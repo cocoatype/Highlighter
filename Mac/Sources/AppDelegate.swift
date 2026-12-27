@@ -6,6 +6,7 @@ import AppKit
 import FactoryKit
 
 import Defaults
+import Documents
 import MainMenu
 import Purchasing
 import SettingsWindow
@@ -24,6 +25,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SettingsMenuActions {
     // untitled one at launch. New from Clipboard is added in #610.
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    // Only gets URLs that AppKit doesn't have a document class for. It opens image files itself.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        urls.forEach(DocumentURLHandler().handle(_:))
     }
 
     // MARK: Settings

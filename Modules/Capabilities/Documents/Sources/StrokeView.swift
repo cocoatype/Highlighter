@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 
+import DesignSystem
 import EditingEngine
 import Redactions
 import Tools
@@ -15,7 +16,7 @@ final class StrokeView: NSView {
     /// Called with each finished stroke.
     var onStroke: ((RedactionPath) -> Void)?
 
-    var highlighterTool = HighlighterTool.manual
+    var highlighterTool = HighlighterTool.magic
     var strokeColor = NSColor.black
 
     init() {
@@ -31,6 +32,15 @@ final class StrokeView: NSView {
 
     override var isFlipped: Bool { true }
 
+    // MARK: Accessibility
+
+    /// The view that describes the image to VoiceOver, which only asks the frontmost view what's at a point.
+    weak var wordAccessibilityView: WordAccessibilityView?
+
+    override func accessibilityHitTest(_ point: NSPoint) -> Any? {
+        wordAccessibilityView?.accessibilityHitTest(point)
+    }
+
     // MARK: Mouse Handling
 
     override func mouseDown(with event: NSEvent) {
@@ -40,7 +50,10 @@ final class StrokeView: NSView {
         updateStrokeLayer {
             $0.lineWidth = style.lineWidth
             $0.lineDashPattern = style.dashPattern?.map { NSNumber(value: $0) }
-            $0.strokeColor = strokeColor.cgColor
+            $0.strokeColor = switch highlighterTool {
+            case .magic, .lasso, .manual: strokeColor.cgColor
+            case .eraser: NSColor.primaryExtraLight.withAlphaComponent(0.6).cgColor
+            }
         }
 
         stroke = StrokePath(startingAt: location(of: event), zoomScale: zoomScale)
