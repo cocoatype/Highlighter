@@ -14,6 +14,7 @@ extension EditorWindowController: NSToolbarDelegate {
 
     public func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         [
+            ColorPickerItem.identifier,
             ToolPickerItem.identifier,
             ShareItem.identifier,
         ]
@@ -29,6 +30,7 @@ extension EditorWindowController: NSToolbarDelegate {
         willBeInsertedIntoToolbar flag: Bool
     ) -> NSToolbarItem? {
         switch itemIdentifier {
+        case ColorPickerItem.identifier: ColorPickerItem(target: self)
         case ToolPickerItem.identifier: ToolPickerItem(delegate: self)
         case ShareItem.identifier: ShareItem(delegate: self)
         default: nil

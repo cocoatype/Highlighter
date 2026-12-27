@@ -1,3 +1,6 @@
+// Label for the toolbar item that shows the color panel
+"ColorPickerItem.label" = "Color Picker";
+
 // Name of the image file that's shared
 "ImageDocument.sharedImageName" = "Redacted Image";
 
