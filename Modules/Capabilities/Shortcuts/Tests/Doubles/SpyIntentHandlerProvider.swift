@@ -6,7 +6,7 @@ import Synchronization
 
 @testable import Shortcuts
 
-@available(iOS 18, *)
+@available(iOS 18, macOS 15.0, *)
 final class SpyIntentHandlerProvider: IntentHandlerProvider {
     private let _sourceImages = Mutex<[IntentFile]?>(nil)
     var sourceImages: [IntentFile]? {

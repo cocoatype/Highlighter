@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 2/23/22.
 //  Copyright © 2022 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 /// The paywall as presented modally: a form sheet with its own close button.
@@ -19,3 +20,4 @@ public class PaywallHostingController: PaywallViewController {
         fatalError("\(typeName) does not implement init(coder:)")
     }
 }
+#endif

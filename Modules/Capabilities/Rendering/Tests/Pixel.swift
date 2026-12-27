@@ -7,6 +7,7 @@ struct Pixel: Equatable, Sendable {
     let blue: UInt8
     let alpha: UInt8
 
+    static let black = Pixel(red: 0, green: 0, blue: 0, alpha: 255)
     static let red = Pixel(red: 255, green: 0, blue: 0, alpha: 255)
     static let green = Pixel(red: 0, green: 255, blue: 0, alpha: 255)
     static let blue = Pixel(red: 0, green: 0, blue: 255, alpha: 255)

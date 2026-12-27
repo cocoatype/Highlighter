@@ -34,7 +34,7 @@ public struct RGB: Hashable, Sendable {
         self.init(hex: int)
     }
 
-    private init(
+    public init(
         red: Double,
         green: Double,
         blue: Double,
@@ -73,5 +73,14 @@ public struct RGB: Hashable, Sendable {
         self.init(red: red, green: green, blue: blue, alpha: alpha)
     }
     #elseif canImport(AppKit)
+    public init(color: NSColor) {
+        // only pattern colors can't be converted
+        guard let color = color.usingColorSpace(.sRGB) else {
+            self.init(hex: 0x000000)
+            return
+        }
+
+        self.init(red: color.redComponent, green: color.greenComponent, blue: color.blueComponent, alpha: color.alphaComponent)
+    }
     #endif
 }

@@ -1,14 +1,14 @@
 //  Created by Geoff Pado on 5/8/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
-#if canImport(UIKit)
-import Geometry
-import UIKit
+import CoreGraphics
 
-extension UIBezierPath {
-    var shape: Geometry.Shape? {
+import Geometry
+
+extension CGPath {
+    var shape: Shape? {
         var points = [CGPoint]()
-        cgPath.applyWithBlock { element in
+        applyWithBlock { element in
             switch element.pointee.type {
             case .moveToPoint, .addLineToPoint:
                 points.append(element.pointee.points[0])
@@ -30,4 +30,3 @@ extension UIBezierPath {
         )
     }
 }
-#endif

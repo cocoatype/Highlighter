@@ -11,6 +11,15 @@ public enum RedactionPart: Equatable, Sendable {
     case path(RedactionPath)
     case shape(Shape)
 
+    /// Creates a part from a saved path. Shapes are saved as paths too, so this tells them apart from brush strokes.
+    init(_ path: RedactionPath) {
+        if let shape = path.cgPath.shape {
+            self = .shape(shape)
+        } else {
+            self = .path(path)
+        }
+    }
+
     #if canImport(UIKit)
     /// A new `UIBezierPath` for this part. Each call returns a separate instance.
     var bezierPath: UIBezierPath {

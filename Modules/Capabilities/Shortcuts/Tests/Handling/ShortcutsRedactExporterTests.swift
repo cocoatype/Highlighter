@@ -2,8 +2,8 @@
 //  Copyright © 2025 Cocoatype, LLC. All rights reserved.
 
 import AppIntents
+import ImageIO
 import Testing
-import UIKit
 import UniformTypeIdentifiers
 
 import FactoryKit
@@ -15,18 +15,6 @@ import RenderingDoubles
 
 @Suite(.container)
 struct ShortcutsRedactExporterTests {
-    @available(iOS 17, *)
-    private func data(for type: UTType) throws -> Data {
-        let inputImage = try #require(UIImage(systemName: "star"))
-        let data: Data? = switch type {
-        case .png: inputImage.pngData()
-        case .jpeg: inputImage.jpegData(compressionQuality: 0.8)
-        case .heic: inputImage.heicData()
-        default: nil
-        }
-        return try #require(data)
-    }
-
     @available(iOS 17, *)
     @Test(arguments: [
         (UTType.png, OutputFormat.matchInput, UTType.png),
@@ -49,7 +37,7 @@ struct ShortcutsRedactExporterTests {
         Container.shared.renderer.register { StubPhotoRenderer() }
         let exporter = ShortcutsRedactExporter()
 
-        let inputData = try data(for: inputType)
+        let inputData = try SampleImage.data(type: inputType)
         let inputFile = IntentFile(data: inputData, filename: "image")
         let outputFile = try await exporter.export(
             inputFile,

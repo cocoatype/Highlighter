@@ -22,6 +22,32 @@ struct CGRectExtensionsTests {
         #expect(rect.center == CGPoint(x: 5, y: 5))
     }
 
+    @Test(arguments: [
+        CGPoint(x: 10, y: 0),
+        CGPoint(x: 0, y: 10),
+        CGPoint(x: 10, y: 5),
+        CGPoint(x: -10, y: 5),
+        CGPoint(x: 10, y: -5),
+        CGPoint(x: -10, y: -5),
+        .zero,
+    ])
+    func sweptOutlineCoversOnlyWhatTheRectPassesOver(offset: CGPoint) {
+        let rect = CGRect(x: -2, y: -1, width: 4, height: 2)
+        let path = CGMutablePath()
+        path.addLines(between: rect.sweptOutline(from: .zero, to: offset))
+        path.closeSubpath()
+
+        for x in stride(from: -14.75, through: 14.75, by: 0.5) {
+            for y in stride(from: -14.75, through: 14.75, by: 0.5) {
+                let point = CGPoint(x: x, y: y)
+                let isPassedOver = stride(from: 0, through: 1, by: 0.001).contains { progress in
+                    rect.offsetBy(dx: offset.x * progress, dy: offset.y * progress).contains(point)
+                }
+                #expect(path.contains(point) == isPassedOver, "\(point)")
+            }
+        }
+    }
+
     @Test func fittingWider() {
         let smallRect = CGRect(origin: .zero, size: CGSize(width: 5, height: 5))
         let largeRect = CGRect(origin: .zero, size: CGSize(width: 50, height: 10))

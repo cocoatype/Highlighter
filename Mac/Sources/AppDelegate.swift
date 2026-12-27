@@ -3,13 +3,18 @@
 
 import AppKit
 
+import FactoryKit
+
 import Defaults
+import Documents
 import MainMenu
+import Purchasing
 import SettingsWindow
 
 final class AppDelegate: NSObject, NSApplicationDelegate, SettingsMenuActions {
     func applicationWillFinishLaunching(_ notification: Notification) {
         Defaults.performMigrations()
+        purchaseRepository.start()
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
@@ -22,6 +27,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SettingsMenuActions {
         false
     }
 
+    // Only gets URLs that AppKit doesn't have a document class for. It opens image files itself.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        urls.forEach(DocumentURLHandler().handle(_:))
+    }
+
     // MARK: Settings
 
     private lazy var settingsWindowController = SettingsWindowController()
@@ -29,4 +39,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SettingsMenuActions {
     func showSettings(_ sender: Any?) {
         settingsWindowController.showWindow(sender)
     }
+
+    // MARK: Boilerplate
+
+    @Injected(\.purchaseRepository) private var purchaseRepository
 }

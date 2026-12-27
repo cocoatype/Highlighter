@@ -2,7 +2,6 @@
 //  Copyright © 2025 Cocoatype, LLC. All rights reserved.
 
 import Testing
-import UIKit
 
 import Detections
 import struct Observations.RecognizedTextObservation
@@ -21,6 +20,6 @@ final class StubTextDetector: TextDetecting {
     }
 
     func detectText(in image: DetectableImage) async throws -> [TextRectangleObservation] {
-        try recognizedStrings.map(TextRectangleObservation.init)
+        recognizedStrings.map(TextRectangleObservation.init)
     }
 }

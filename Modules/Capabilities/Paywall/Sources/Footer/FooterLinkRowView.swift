@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 11/9/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 /// The row of restore / terms / privacy links at the bottom of the paywall.
@@ -156,3 +157,4 @@ class FooterLinkRowView: UIView {
         fatalError("\(typeName) does not implement init(coder:)")
     }
 }
+#endif
