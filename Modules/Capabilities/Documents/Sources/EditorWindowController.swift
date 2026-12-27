@@ -84,21 +84,6 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
         canvasView.toggleEraser()
     }
 
-    // MARK: Zooming
-
-    public var canZoomIn: Bool { scrollView.canZoomIn }
-
-    /// Whether the image is zoomed in further than fitting in the window, so it can also be zoomed to fit.
-    public var canZoomOut: Bool { scrollView.canZoomOut }
-
-    /// Zooms in to the next of the `ZoomStops`.
-    public func zoomIn() { scrollView.zoomIn() }
-
-    /// Zooms out to the previous of the `ZoomStops`, or until the image fits in the window.
-    public func zoomOut() { scrollView.zoomOut() }
-
-    public func zoomToFit() { scrollView.zoomToFit() }
-
     // MARK: Sharing
 
     var imageDocument: ImageDocument? { document as? ImageDocument }
@@ -106,7 +91,7 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
     // MARK: Boilerplate
 
     private let canvasView: EditorCanvasView
-    private let scrollView: CanvasScrollView
+    let scrollView: CanvasScrollView
     private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)

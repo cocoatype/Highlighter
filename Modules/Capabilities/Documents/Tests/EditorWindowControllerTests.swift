@@ -45,26 +45,26 @@ struct EditorWindowControllerTests {
         let image = try #require(NSImage(data: ImageDocumentTests.pngData(width: 300, height: 200)))
         let windowController = EditorWindowController(image: image, redactionList: RedactionList())
         windowController.window?.layoutIfNeeded()
-        #expect(windowController.canZoomIn)
-        #expect(windowController.canZoomOut == false)
+        #expect(windowController.scrollView.canZoomIn)
+        #expect(windowController.scrollView.canZoomOut == false)
 
-        windowController.zoomIn()
-        #expect(windowController.canZoomOut)
-        windowController.zoomOut()
-        #expect(windowController.canZoomOut == false)
+        windowController.zoomIn(nil)
+        #expect(windowController.scrollView.canZoomOut)
+        windowController.zoomOut(nil)
+        #expect(windowController.scrollView.canZoomOut == false)
 
-        windowController.zoomIn()
-        windowController.zoomIn()
-        windowController.zoomToFit()
-        #expect(windowController.canZoomOut == false)
+        windowController.zoomIn(nil)
+        windowController.zoomIn(nil)
+        windowController.zoomToFit(nil)
+        #expect(windowController.scrollView.canZoomOut == false)
     }
 
     @Test func missingImagesCannotZoom() {
         let windowController = EditorWindowController(image: nil, redactionList: RedactionList())
         windowController.window?.layoutIfNeeded()
 
-        #expect(windowController.canZoomIn == false)
-        #expect(windowController.canZoomOut == false)
+        #expect(windowController.scrollView.canZoomIn == false)
+        #expect(windowController.scrollView.canZoomOut == false)
     }
 }
 #endif

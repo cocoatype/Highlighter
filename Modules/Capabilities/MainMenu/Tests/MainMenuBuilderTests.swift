@@ -54,6 +54,9 @@ struct MainMenuBuilderTests {
         Shortcut(#selector(NSText.selectAll(_:)), "a"),
         Shortcut(#selector(NSWindow.toggleToolbarShown(_:)), "t", [.command, .option]),
         Shortcut(#selector(NSWindow.runToolbarCustomizationPalette(_:)), ""),
+        Shortcut(#selector((any ZoomMenuActions).zoomIn(_:)), "+"),
+        Shortcut(#selector((any ZoomMenuActions).zoomOut(_:)), "-"),
+        Shortcut(#selector((any ZoomMenuActions).zoomToFit(_:)), "9"),
         Shortcut(#selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
         Shortcut(#selector(NSWindow.performMiniaturize(_:)), "m"),
         Shortcut(#selector(NSWindow.performZoom(_:)), ""),
@@ -79,6 +82,14 @@ struct MainMenuBuilderTests {
             #selector(NSDocument.save(_:)),
             #selector(NSDocument.saveAs(_:)),
         ])
+    }
+
+    @Test func zoomingInAlsoWorksWithoutTheShiftKey() throws {
+        let items = allItems.filter { $0.action == #selector((any ZoomMenuActions).zoomIn(_:)) }
+
+        #expect(items.map(\.keyEquivalent) == ["+", "="])
+        #expect(items.map(\.isHidden) == [false, true])
+        #expect(items.last?.allowsKeyEquivalentWhenHidden == true)
     }
 
     private var allItems: [NSMenuItem] {
