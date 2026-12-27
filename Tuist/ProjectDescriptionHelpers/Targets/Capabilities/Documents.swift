@@ -5,6 +5,7 @@ import ProjectDescription
 public enum Documents {
     public static let target = Target.capabilitiesTarget(
         name: "Documents",
+        hasResources: true,
         supportsNativeMac: true,
         dependencies: [
             .target(DesignSystem.target),

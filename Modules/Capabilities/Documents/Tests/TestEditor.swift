@@ -3,6 +3,7 @@
 
 #if os(macOS)
 import AppKit
+import Testing
 
 import EditingEngine
 
@@ -13,11 +14,12 @@ import EditingEngine
 struct TestEditor {
     static let imageSize = CGSize(width: 400, height: 200)
 
-    let redactionList = RedactionList()
+    let redactionList: RedactionList
     let canvas: EditorCanvasView
     private let window: NSWindow
 
     init(canvasSize: CGSize = Self.imageSize) {
+        redactionList = RedactionList()
         canvas = EditorCanvasView(
             image: NSImage(size: Self.imageSize),
             pixelSize: Self.imageSize,
@@ -33,6 +35,14 @@ struct TestEditor {
         window.contentView = canvas
         window.displayIfNeeded()
         CATransaction.flush()
+    }
+
+    /// Sends mouse events to the canvas in the window controller's window.
+    init(_ windowController: EditorWindowController) throws {
+        window = try #require(windowController.window)
+        canvas = try #require(window.contentView as? EditorCanvasView)
+        redactionList = canvas.redactionList
+        window.layoutIfNeeded()
     }
 
     // MARK: Mouse Events
