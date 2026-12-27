@@ -1,3 +1,9 @@
+// Name of the image file that's shared
+"ImageDocument.sharedImageName" = "Redacted Image";
+
+// Label for the toolbar item that shares the redacted image
+"ShareItem.label" = "Share";
+
 // Label for the toolbar item that picks the highlighter tool
 "ToolPickerItem.label" = "Tools";
 

@@ -89,6 +89,8 @@ public enum MainMenuBuilder {
             item(Strings.MainMenuBuilder.openItemTitle, #selector(NSDocumentController.openDocument(_:)), "o"),
             .separator(),
             item(Strings.MainMenuBuilder.closeItemTitle, #selector(NSWindow.performClose(_:)), "w"),
+            item(Strings.MainMenuBuilder.saveItemTitle, #selector(NSDocument.save(_:)), "s"),
+            item(Strings.MainMenuBuilder.saveAsItemTitle, #selector(NSDocument.saveAs(_:)), "s", [.command, .shift]),
         ])
     }
 

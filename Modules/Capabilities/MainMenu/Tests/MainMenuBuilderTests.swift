@@ -41,6 +41,8 @@ struct MainMenuBuilderTests {
         Shortcut(#selector(NSApplication.terminate(_:)), "q"),
         Shortcut(#selector(NSDocumentController.openDocument(_:)), "o"),
         Shortcut(#selector(NSWindow.performClose(_:)), "w"),
+        Shortcut(#selector(NSDocument.save(_:)), "s"),
+        Shortcut(#selector(NSDocument.saveAs(_:)), "s", [.command, .shift]),
         Shortcut(Selector(("undo:")), "z"),
         Shortcut(Selector(("redo:")), "z", [.command, .shift]),
         Shortcut(#selector(NSText.cut(_:)), "x"),
@@ -64,11 +66,16 @@ struct MainMenuBuilderTests {
         }
     }
 
-    @Test func fileMenuOpensBeforeClosing() throws {
+    @Test func fileMenuOpensThenClosesAndSaves() throws {
         let menu = try #require(menus.main.items[1].submenu)
         let actions = menu.items.compactMap(\.action)
 
-        #expect(actions == [#selector(NSDocumentController.openDocument(_:)), #selector(NSWindow.performClose(_:))])
+        #expect(actions == [
+            #selector(NSDocumentController.openDocument(_:)),
+            #selector(NSWindow.performClose(_:)),
+            #selector(NSDocument.save(_:)),
+            #selector(NSDocument.saveAs(_:)),
+        ])
     }
 
     private var allItems: [NSMenuItem] {
