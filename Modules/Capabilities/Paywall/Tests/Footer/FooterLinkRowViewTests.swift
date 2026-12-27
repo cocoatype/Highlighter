@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 11/9/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import Testing
 import UIKit
 
@@ -46,3 +47,4 @@ struct FooterLinkRowViewTests {
         #expect(FooterLinkRowView.title(for: .privacy, usesShortTitle: false) == Strings.FooterPrivacyLink.title)
     }
 }
+#endif

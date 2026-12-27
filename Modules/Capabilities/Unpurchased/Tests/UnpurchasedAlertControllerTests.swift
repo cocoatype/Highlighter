@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 12/4/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import Testing
 
 import FactoryKit
@@ -26,3 +27,4 @@ struct UnpurchasedAlertControllerTests {
         #expect(containsExpectedEvent == true)
     }
 }
+#endif

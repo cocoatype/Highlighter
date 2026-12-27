@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 11/9/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import DesignSystem
 import UIKit
 
@@ -220,3 +221,4 @@ class PaywallFooterView: UIView {
         fatalError("\(typeName) does not implement init(coder:)")
     }
 }
+#endif

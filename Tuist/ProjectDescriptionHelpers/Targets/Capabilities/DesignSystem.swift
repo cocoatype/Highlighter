@@ -10,6 +10,11 @@ public enum DesignSystem {
         ]
     )
 
+    public static let testTarget = Target.capabilitiesTestTarget(
+        name: "DesignSystem",
+        supportsNativeMac: true
+    )
+
     public static let doublesTarget = Target.capabilitiesDoublesTarget(
         name: "DesignSystem",
         supportsNativeMac: true,

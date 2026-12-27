@@ -4,20 +4,26 @@
 #if os(macOS)
 import AppKit
 
+import DesignSystem
 import Detections
 import EditingEngine
 import Geometry
+import Tools
 
 /// The window controller for an editor window. Every editor window is made
 /// by an `ImageDocument`, which owns it. For now the window only shows the
-/// document's image, its redactions and where its text is; editing is added later in #487.
-public final class EditorWindowController: NSWindowController, NSWindowDelegate {
+/// document's image, which can be scrolled and zoomed, its redactions and
+/// where its text is. It applies the user's auto-redactions, and redacts the
+/// text that's clicked or dragged over, with the tool and color picked in the
+/// toolbar, or found with the Find bar; more editing is added later in #487.
+public final class EditorWindowController: NSWindowController, NSWindowDelegate, ShareItemDelegate, ToolPickerItemDelegate {
     public init(image: NSImage?, redactionList: RedactionList) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        let canvasView = EditorCanvasView(
-            image: image,
-            pixelSize: cgImage?.size ?? .zero,
-            redactionList: redactionList
+        let pixelSize = cgImage?.size ?? .zero
+        canvasView = EditorCanvasView(image: image, pixelSize: pixelSize, redactionList: redactionList)
+        scrollView = CanvasScrollView(
+            canvasView: canvasView,
+            canvasSize: CanvasScrollView.canvasSize(imageSize: image?.size ?? .zero, pixelSize: pixelSize)
         )
         textDetectionController = TextDetectionController(
             canvas: canvasView,
@@ -25,18 +31,28 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         )
         findController = FindController(canvas: canvasView)
 
+        let contentSize = Self.initialContentSize(for: image)
         let window = NSWindow(
-            contentRect: NSRect(origin: .zero, size: Self.initialContentSize(for: image)),
+            contentRect: NSRect(origin: .zero, size: contentSize),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: true
         )
-        window.contentView = canvasView
-        window.center()
+        window.contentView = scrollView
+        window.toolbarStyle = .unified
 
         super.init(window: window)
         window.delegate = self
+        window.toolbar = makeToolbar()
+        // adding the toolbar changes the content's size
+        window.setContentSize(contentSize)
+        window.center()
         shouldCloseDocument = true
+
+        // this updates the tool picker
+        canvasView.onHighlighterToolChange = { [weak window] in
+            window?.toolbar?.items.forEach { $0.validate() }
+        }
 
         if let cgImage {
             textDetectionController.detectText(in: DetectableImage(cgImage: cgImage))
@@ -46,6 +62,27 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
     // `close()` isn't called when the user closes the window, but this always is
     public func windowWillClose(_ notification: Notification) {
         textDetectionController.cancelDetection()
+    }
+
+    // MARK: Tools
+
+    var highlighterTool: HighlighterTool {
+        get { canvasView.highlighterTool }
+        set { canvasView.highlighterTool = newValue }
+    }
+
+    /// The color of new redactions.
+    var color: RGB {
+        get { canvasView.color }
+        set { canvasView.color = newValue }
+    }
+
+    /// Handles a double-tap on an Apple Pencil in Sidecar. AppKit doesn't say which action the user has chosen for this,
+    /// so it's always the default one.
+    ///
+    /// This is here rather than in the canvas because it's sent to the first responder, which might not be the canvas.
+    override public func changeMode(with event: NSEvent) {
+        canvasView.toggleEraser()
     }
 
     // MARK: Find
@@ -71,9 +108,15 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         }
     }
 
+    // MARK: Sharing
+
+    var imageDocument: ImageDocument? { document as? ImageDocument }
+
     // MARK: Boilerplate
 
+    private let canvasView: EditorCanvasView
     private let findController: FindController
+    let scrollView: CanvasScrollView
     private let textDetectionController: TextDetectionController
 
     @available(*, unavailable)
