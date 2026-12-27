@@ -35,6 +35,7 @@ struct MainMenuBuilderTests {
 
     @Test(arguments: [
         Shortcut(#selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+        Shortcut(#selector((any SettingsMenuActions).showSettings(_:)), ","),
         Shortcut(#selector(NSApplication.hide(_:)), "h"),
         Shortcut(#selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
         Shortcut(#selector(NSApplication.unhideAllApplications(_:)), ""),
@@ -42,6 +43,8 @@ struct MainMenuBuilderTests {
         Shortcut(#selector((any ClipboardMenuActions).newDocumentFromClipboard(_:)), "n", [.command, .option]),
         Shortcut(#selector(NSDocumentController.openDocument(_:)), "o"),
         Shortcut(#selector(NSWindow.performClose(_:)), "w"),
+        Shortcut(#selector(NSDocument.save(_:)), "s"),
+        Shortcut(#selector(NSDocument.saveAs(_:)), "s", [.command, .shift]),
         Shortcut(Selector(("undo:")), "z"),
         Shortcut(Selector(("redo:")), "z", [.command, .shift]),
         Shortcut(#selector(NSText.cut(_:)), "x"),
@@ -65,7 +68,7 @@ struct MainMenuBuilderTests {
         }
     }
 
-    @Test func fileMenuMakesAndOpensDocumentsBeforeClosing() throws {
+    @Test func fileMenuMakesAndOpensDocumentsThenClosesAndSaves() throws {
         let menu = try #require(menus.main.items[1].submenu)
         let actions = menu.items.compactMap(\.action)
 
@@ -73,6 +76,8 @@ struct MainMenuBuilderTests {
             #selector((any ClipboardMenuActions).newDocumentFromClipboard(_:)),
             #selector(NSDocumentController.openDocument(_:)),
             #selector(NSWindow.performClose(_:)),
+            #selector(NSDocument.save(_:)),
+            #selector(NSDocument.saveAs(_:)),
         ])
     }
 

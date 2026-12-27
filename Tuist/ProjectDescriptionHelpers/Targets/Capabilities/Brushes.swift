@@ -17,6 +17,8 @@ public enum Brushes {
         supportsNativeMac: true,
         dependencies: [
             .target(Geometry.target),
+            .external(name: "FactoryKit"),
+            .external(name: "FactoryTesting"),
         ]
     )
 }

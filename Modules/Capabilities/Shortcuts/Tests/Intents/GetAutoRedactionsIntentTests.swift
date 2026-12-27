@@ -36,7 +36,7 @@ struct GetAutoRedactionsIntentTests {
         #expect(actualWords == expectedWords)
     }
 
-    @available(iOS 18, *) @Test
+    @available(iOS 18, macOS 15.0, *) @Test
     func logging() async throws {
         Container.shared.defaults.register { @MainActor in StubDefaultsProvider() }
 

@@ -8,7 +8,7 @@ import FactoryKit
 import Defaults
 import Logging
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 struct RedactIntent: AppIntent {
     static let title: LocalizedStringResource = "RedactIntent.title"
     static let description: IntentDescription = "RedactIntent.description"

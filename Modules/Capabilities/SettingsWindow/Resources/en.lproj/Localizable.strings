@@ -1,0 +1,20 @@
+// Title for the Settings window
+"SettingsWindowController.windowTitle" = "Settings";
+
+// Label for the word list in settings
+"WordListViewController.wordListLabel" = "Auto-Hidden Words";
+
+// Accessibility label for the button that adds a word to the list
+"WordListViewController.addButtonLabel" = "Add Word";
+
+// Accessibility label for the button that removes the selected word from the list
+"WordListViewController.removeButtonLabel" = "Remove Word";
+
+// Label to display alongside the text field for a new auto-hidden word
+"WordAdditionViewController.wordLabel" = "Word";
+
+// Button title for canceling addition of a new auto-hidden word
+"WordAdditionViewController.cancelButtonTitle" = "Cancel";
+
+// Button title for committing addition of a new auto-hidden word
+"WordAdditionViewController.addButtonTitle" = "Add";

@@ -1,11 +1,12 @@
 //  Created by Geoff Pado on 11/25/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
-#if canImport(UIKit)
+import CoreGraphics
 import Foundation
-import Geometry
 import Testing
-import UIKit
+
+import DesignSystem
+import Geometry
 
 @testable import Redactions
 
@@ -17,7 +18,7 @@ struct SavedRedactionFormatTests {
         let data = try fixture(named: "ShapeRedaction")
         let redaction = try #require(RedactionSerializer.redaction(from: data))
 
-        #expect(try components(of: redaction.color) == [0, 0, 0, 1])
+        #expect(redaction.rgb == RGB(red: 0, green: 0, blue: 0, alpha: 1))
         #expect(redaction.parts == [.shape(.savedWide), .shape(.savedNarrow)])
     }
 
@@ -25,7 +26,7 @@ struct SavedRedactionFormatTests {
         let data = try fixture(named: "PathRedaction")
         let redaction = try #require(RedactionSerializer.redaction(from: data))
 
-        #expect(try components(of: redaction.color) == [1, 0.5, 0.25, 1])
+        #expect(redaction.rgb == RGB(red: 1, green: 0.5, blue: 0.25, alpha: 1))
         try #require(redaction.parts.count == 1)
         try expectSavedBrushStroke(redaction.parts[0])
     }
@@ -35,12 +36,13 @@ struct SavedRedactionFormatTests {
         let pathsData = try PropertyListDecoder().decode([Data].self, from: data)
         let redaction = try #require(RedactionSerializer.redaction(fromLegacyData: pathsData))
 
-        #expect(try components(of: redaction.color) == [0, 0, 0, 1])
+        #expect(redaction.rgb == RGB(red: 0, green: 0, blue: 0, alpha: 1))
         try #require(redaction.parts.count == 2)
         try expectSavedBrushStroke(redaction.parts[0])
         #expect(redaction.parts[1] == .shape(.savedWide))
     }
 
+    #if canImport(UIKit)
     @Test(arguments: ["ShapeRedaction", "PathRedaction"])
     func savedRedactionRoundTrips(fixtureName: String) throws {
         let data = try fixture(named: fixtureName)
@@ -76,6 +78,7 @@ struct SavedRedactionFormatTests {
         try expectSavedBrushStroke(restored.parts[0])
         #expect(restored.parts[1] == .shape(.savedWide))
     }
+    #endif
 
     // MARK: Helpers
 
@@ -84,29 +87,25 @@ struct SavedRedactionFormatTests {
         return try Data(contentsOf: url)
     }
 
-    private func components(of color: UIColor) throws -> [CGFloat] {
-        var red = CGFloat.zero, green = CGFloat.zero, blue = CGFloat.zero, alpha = CGFloat.zero
-        try #require(color.getRed(&red, green: &green, blue: &blue, alpha: &alpha))
-        return [red, green, blue, alpha]
-    }
-
     private func expectSavedBrushStroke(_ part: RedactionPart) throws {
         guard case .path(let path) = part else {
             Issue.record("Expected a path, got \(part)")
             return
         }
 
-        let expected = UIBezierPath()
+        let expected = CGMutablePath()
         expected.move(to: CGPoint(x: 10, y: 10))
         expected.addLine(to: CGPoint(x: 15, y: 12))
-        expected.addQuadCurve(to: CGPoint(x: 25, y: 14), controlPoint: CGPoint(x: 20, y: 14))
-        expected.addQuadCurve(to: CGPoint(x: 40, y: 15), controlPoint: CGPoint(x: 30, y: 14))
+        expected.addQuadCurve(to: CGPoint(x: 25, y: 14), control: CGPoint(x: 20, y: 14))
+        expected.addQuadCurve(to: CGPoint(x: 40, y: 15), control: CGPoint(x: 30, y: 14))
         expected.addLine(to: CGPoint(x: 50, y: 16))
 
-        #expect(path.cgPath == expected.cgPath)
+        #expect(path.cgPath == expected)
         #expect(path.lineWidth == 20)
         #expect(path.lineCapStyle == .butt)
         #expect(path.lineJoinStyle == .bevel)
+        #expect(path.miterLimit == 10)
+        #expect(path.flatness == CGFloat(Float(0.6)))
         #expect(path.usesEvenOddFillRule)
     }
 }
@@ -126,4 +125,3 @@ private extension Shape {
         topRight: CGPoint(x: 60, y: 50)
     )
 }
-#endif

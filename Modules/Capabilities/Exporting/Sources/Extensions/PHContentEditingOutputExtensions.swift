@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 
 extension PHContentEditingOutput {
     var renderingInformation: (URL, UTType) {
-        guard #available(iOS 17, *),
+        guard #available(iOS 17, macOS 14, *),
               let type = defaultRenderedContentType,
               let typeURL = try? renderedContentURL(for: type)
         else { return (renderedContentURL, .jpeg) }

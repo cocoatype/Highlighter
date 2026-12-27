@@ -9,7 +9,7 @@ import Redactions
 
 public class ExportingActivityController: UIActivityViewController {
     public init(image: UIImage, asset: PHAsset?, redactions: [Redaction]) async throws {
-        let preparer = ExportingPreparer(image: image, asset: asset, redactions: redactions)
+        let preparer = try ExportingPreparer(image: image, asset: asset, redactions: redactions)
         let temporaryURL = try await preparer.preparedURL
         super.init(activityItems: [temporaryURL], applicationActivities: Self.applicationActivities(asset: asset, redactions: redactions))
         excludedActivityTypes = [.saveToCameraRoll]

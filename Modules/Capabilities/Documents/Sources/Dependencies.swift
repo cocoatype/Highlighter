@@ -7,6 +7,13 @@ import AppKit
 import FactoryKit
 
 extension Container {
+    @MainActor
+    var documentOpener: Factory<any DocumentOpener> {
+        Factory(self) { @MainActor in
+            DocumentControllerOpener()
+        }
+    }
+
     var pasteboard: Factory<NSPasteboard> {
         Factory(self) { .general }
     }

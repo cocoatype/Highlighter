@@ -2,22 +2,20 @@
 //  Copyright © 2019 Cocoatype, LLC. All rights reserved.
 
 #if canImport(UIKit)
-import ErrorHandling
 import UIKit
 
+private typealias PlatformFont = UIFont
+#elseif canImport(AppKit)
+import AppKit
+
+private typealias PlatformFont = NSFont
+#endif
+
+#if canImport(UIKit)
 public extension UIFont {
     class func appFont(forTextStyle textStyle: UIFont.TextStyle) -> UIFont {
         let fontMetrics = UIFontMetrics(forTextStyle: textStyle)
-        let fontMethod: ((UIFont.TextStyle) -> UIFont)
-        switch textStyle {
-        case .headline, .title1, .title2, .title3, .largeTitle:
-            fontMethod = boldFont(for:)
-        default:
-            fontMethod = regularFont(for:)
-        }
-
-        let standardFont = fontMethod(textStyle)
-        return fontMetrics.scaledFont(for: standardFont)
+        return fontMetrics.scaledFont(for: standardFont(for: textStyle))
     }
 
     // MARK: Font Styles
@@ -33,30 +31,48 @@ public extension UIFont {
     class var navigationBarButtonFont: UIFont {
         return regularFont(for: .subheadline)
     }
+}
+#elseif canImport(AppKit)
+public extension NSFont {
+    class func appFont(forTextStyle textStyle: NSFont.TextStyle) -> NSFont {
+        standardFont(for: textStyle)
+    }
+}
+#endif
 
-    // MARK: Boilerplate
+// MARK: Boilerplate
 
-    private static func boldFont(for textStyle: UIFont.TextStyle) -> UIFont {
+private extension PlatformFont {
+    static func standardFont(for textStyle: PlatformFont.TextStyle) -> PlatformFont {
+        switch textStyle {
+        case .headline, .title1, .title2, .title3, .largeTitle:
+            boldFont(for: textStyle)
+        default:
+            regularFont(for: textStyle)
+        }
+    }
+
+    static func boldFont(for textStyle: PlatformFont.TextStyle) -> PlatformFont {
         return standardFont(family: DesignSystemFontFamily.Aleo.bold, for: textStyle)
     }
 
-    private static func regularFont(for textStyle: UIFont.TextStyle) -> UIFont {
+    static func regularFont(for textStyle: PlatformFont.TextStyle) -> PlatformFont {
         return standardFont(family: DesignSystemFontFamily.Aleo.regular, for: textStyle)
     }
 
-    private static func standardFont(family: DesignSystemFontConvertible, for textStyle: UIFont.TextStyle) -> UIFont {
+    static func standardFont(family: DesignSystemFontConvertible, for textStyle: PlatformFont.TextStyle) -> PlatformFont {
         family.font(size: standardFontSize(for: textStyle))
     }
 
-    private static func standardFontSize(for textStyle: UIFont.TextStyle) -> CGFloat {
-        #if targetEnvironment(macCatalyst)
+    static func standardFontSize(for textStyle: PlatformFont.TextStyle) -> CGFloat {
+        #if targetEnvironment(macCatalyst) || os(macOS)
         return macStandardFontSize(for: textStyle)
         #else
         return mobileStandardFontSize(for: textStyle)
         #endif
     }
 
-    private static func macStandardFontSize(for textStyle: UIFont.TextStyle) -> CGFloat {
+    static func macStandardFontSize(for textStyle: PlatformFont.TextStyle) -> CGFloat {
         switch textStyle {
         case .largeTitle: return 26.0
         case .title1: return 22.0
@@ -73,7 +89,7 @@ public extension UIFont {
         }
     }
 
-    private static func mobileStandardFontSize(for textStyle: UIFont.TextStyle) -> CGFloat {
+    static func mobileStandardFontSize(for textStyle: PlatformFont.TextStyle) -> CGFloat {
         switch textStyle {
         case .largeTitle: return 34.0
         case .title1: return 24.0
@@ -90,4 +106,3 @@ public extension UIFont {
         }
     }
 }
-#endif
