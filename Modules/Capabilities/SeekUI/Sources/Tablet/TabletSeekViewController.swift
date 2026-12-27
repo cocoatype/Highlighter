@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 1/10/22.
 //  Copyright © 2022 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 public final class TabletSeekViewController: UIViewController {
@@ -40,3 +41,4 @@ public final class TabletSeekViewController: UIViewController {
         fatalError("\(typeName) does not implement init(coder:)")
     }
 }
+#endif

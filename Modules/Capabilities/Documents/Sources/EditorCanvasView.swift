@@ -14,10 +14,11 @@ import Observations
 import Tools
 
 /// Shows the document's image, scaled to fit, with the overlay for its text and its redactions on top.
-final class EditorCanvasView: NSView, EditingCanvas {
+final class EditorCanvasView: NSView, EditingCanvas, SeekCanvas {
     let imageView = NSImageView()
     let imageSpaceView: ImageSpaceView
     let textOverlayView = TextOverlayView()
+    let seekOverlayView = TextOverlayView()
     let wordAccessibilityView: WordAccessibilityView
     let strokeView = StrokeView()
 
@@ -36,6 +37,7 @@ final class EditorCanvasView: NSView, EditingCanvas {
         addSubview(imageView)
         addSubview(imageSpaceView)
         imageSpaceView.addOverlay(textOverlayView)
+        imageSpaceView.addOverlay(seekOverlayView)
         imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
         imageSpaceView.addOverlay(wordAccessibilityView)
         wordAccessibilityView.onActivate = { [weak self] in self?.activate($0, $1) }
@@ -90,6 +92,16 @@ final class EditorCanvasView: NSView, EditingCanvas {
               imageSize.width > 0, imageSize.height > 0, bounds.width > 0, bounds.height > 0
         else { return }
         imageSpaceView.display(in: CGRect(origin: .zero, size: imageSize).fitting(rect: bounds))
+    }
+
+    // MARK: Find
+
+    var seekPreviewObservations = [CharacterObservation]() {
+        didSet {
+            let generator = PreviewRedactionGenerator(rgb: color)
+            seekOverlayView.redactions = generator.seekRedactions(for: seekPreviewObservations)
+            seekOverlayView.alphaValue = seekPreviewObservations.isEmpty ? 0 : 0.4
+        }
     }
 
     // MARK: Text Observations

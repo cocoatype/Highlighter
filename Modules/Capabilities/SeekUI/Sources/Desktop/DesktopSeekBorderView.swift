@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 12/20/21.
 //  Copyright © 2021 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 import FactoryKit
@@ -80,3 +81,4 @@ class DesktopSeekBorderView: UIView {
         Container.shared.errorHandler().notImplemented()
     }
 }
+#endif

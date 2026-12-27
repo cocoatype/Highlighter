@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 6/24/24.
 //  Copyright © 2024 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 import DesignSystem
@@ -28,3 +29,4 @@ class TabletSeekSearchBar: UISearchBar, UISearchTextFieldDelegate {
         fatalError("\(typeName) does not implement init(coder:)")
     }
 }
+#endif

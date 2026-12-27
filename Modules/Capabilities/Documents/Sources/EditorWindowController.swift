@@ -15,7 +15,7 @@ import Tools
 /// document's image, which can be scrolled and zoomed, its redactions and
 /// where its text is. It applies the user's auto-redactions, and redacts the
 /// text that's clicked or dragged over, with the tool and color picked in the
-/// toolbar; more editing is added later in #487.
+/// toolbar, or found with the Find bar; more editing is added later in #487.
 public final class EditorWindowController: NSWindowController, NSWindowDelegate, ShareItemDelegate, ToolPickerItemDelegate {
     public init(image: NSImage?, redactionList: RedactionList) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
@@ -29,6 +29,7 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
             canvas: canvasView,
             autoRedactor: AutoRedactor(canvas: canvasView)
         )
+        findController = FindController(canvas: canvasView)
 
         let contentSize = Self.initialContentSize(for: image)
         let window = NSWindow(
@@ -84,6 +85,29 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
         canvasView.toggleEraser()
     }
 
+    // MARK: Find
+
+    public var isFindVisible: Bool { findController.isFindVisible }
+
+    /// Shows the Find bar, or moves the keyboard focus back to it if it's already visible.
+    @IBAction public func showFind(_ sender: Any?) {
+        guard let window else { return }
+        findController.show(in: window)
+    }
+
+    /// Hides the Find bar without redacting anything.
+    @IBAction public func hideFind(_ sender: Any?) {
+        findController.hide()
+    }
+
+    @IBAction public func toggleFind(_ sender: Any?) {
+        if isFindVisible {
+            hideFind(sender)
+        } else {
+            showFind(sender)
+        }
+    }
+
     // MARK: Sharing
 
     var imageDocument: ImageDocument? { document as? ImageDocument }
@@ -91,6 +115,7 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
     // MARK: Boilerplate
 
     private let canvasView: EditorCanvasView
+    private let findController: FindController
     let scrollView: CanvasScrollView
     private let textDetectionController: TextDetectionController
 
