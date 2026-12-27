@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 
+import DesignSystem
 import Detections
 import EditingEngine
 import Geometry
@@ -13,8 +14,9 @@ import Tools
 /// by an `ImageDocument`, which owns it. For now the window only shows the
 /// document's image, which can be scrolled and zoomed, its redactions and
 /// where its text is, and redacts the text that's clicked or dragged over,
-/// with the tool picked in the toolbar; more editing is added later in #487.
-public final class EditorWindowController: NSWindowController, NSWindowDelegate, ToolPickerItemDelegate {
+/// with the tool and color picked in the toolbar; more editing is added
+/// later in #487.
+public final class EditorWindowController: NSWindowController, NSWindowDelegate, ShareItemDelegate, ToolPickerItemDelegate {
     public init(image: NSImage?, redactionList: RedactionList) {
         let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
         let pixelSize = cgImage?.size ?? .zero
@@ -67,6 +69,24 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
         get { canvasView.highlighterTool }
         set { canvasView.highlighterTool = newValue }
     }
+
+    /// The color of new redactions.
+    var color: RGB {
+        get { canvasView.color }
+        set { canvasView.color = newValue }
+    }
+
+    /// Handles a double-tap on an Apple Pencil in Sidecar. AppKit doesn't say which action the user has chosen for this,
+    /// so it's always the default one.
+    ///
+    /// This is here rather than in the canvas because it's sent to the first responder, which might not be the canvas.
+    override public func changeMode(with event: NSEvent) {
+        canvasView.toggleEraser()
+    }
+
+    // MARK: Sharing
+
+    var imageDocument: ImageDocument? { document as? ImageDocument }
 
     // MARK: Boilerplate
 

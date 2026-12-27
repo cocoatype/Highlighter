@@ -37,31 +37,34 @@ public struct ExportingPreparer: Sendable {
     @Injected(\.renderer) private var renderer
     public var preparedURL: URL {
         get async throws {
-            let exportedImage = try await renderer.render(
-                image: image,
-                orientation: orientation,
-                scale: scale,
-                redactions: redactions
-            )
-
             let representedURLName = "\(Strings.PhotoEditingExporter.defaultImageName).\(imageType.preferredFilenameExtension ?? "png")"
             let temporaryURL = URL(fileURLWithPath: NSTemporaryDirectory())
                 .appendingPathComponent(representedURLName)
 
-            let data: Data?
-
-            switch imageType {
-            case .jpeg:
-                data = ImageEncoder.data(for: exportedImage, type: .jpeg, compressionQuality: 0.9)
-            default:
-                data = ImageEncoder.data(for: exportedImage, type: .png)
-            }
-
-            guard let data else { throw ExportingError.noDataGenerated }
-            try data.write(to: temporaryURL)
+            try await data(as: imageType).write(to: temporaryURL)
 
             return temporaryURL
         }
+    }
+
+    /// The redacted image, upright, with none of the original file's metadata.
+    ///
+    /// - Parameter type: JPEG, or anything else for a PNG.
+    public func data(as type: UTType) async throws -> Data {
+        let exportedImage = try await renderer.render(
+            image: image,
+            orientation: orientation,
+            scale: scale,
+            redactions: redactions
+        )
+
+        let data = switch type {
+        case .jpeg: ImageEncoder.data(for: exportedImage, type: .jpeg, compressionQuality: 0.9)
+        default: ImageEncoder.data(for: exportedImage, type: .png)
+        }
+
+        guard let data else { throw ExportingError.noDataGenerated }
+        return data
     }
 
     var imageType: UTType {
