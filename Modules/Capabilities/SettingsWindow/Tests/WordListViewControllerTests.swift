@@ -22,6 +22,7 @@ struct WordListViewControllerTests {
         let defaults = defaults
         Container.shared.defaults.register { defaults }
         viewController = WordListViewController()
+        Self.retainedViewControllers.append(viewController)
         _ = viewController.view
     }
 
@@ -79,6 +80,10 @@ struct WordListViewControllerTests {
     }
 
     // MARK: Helpers
+
+    /// Keeps every view controller until the tests are done. After a table view reloads, AppKit cleans up its old rows in
+    /// a later pass of the run loop, and throws an exception if the table view is deallocated during that.
+    private static var retainedViewControllers = [WordListViewController]()
 
     private var savedWords: [String]? {
         defaults.value(for: Keys.autoRedactionsSet)?.keys.sorted()
