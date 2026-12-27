@@ -15,7 +15,7 @@ import PurchasingDoubles
 
 @MainActor @Suite(.container)
 struct PurchaserTests {
-    @available(iOS 18.0, *)
+    @available(iOS 18.0, macOS 15.0, *)
     @Test("Making purchase sends purchase started log")
     func purchaseStartedLog() async throws {
         let logger = SpyLogger()
@@ -36,7 +36,7 @@ struct PurchaserTests {
         #expect(event.value == "Paywall.purchaseStarted")
     }
 
-    @available(iOS 18.0, *)
+    @available(iOS 18.0, macOS 15.0, *)
     @Test("Failed purchase still sends purchase started log")
     func failedPurchaseStartedLog() async throws {
         let logger = SpyLogger()
