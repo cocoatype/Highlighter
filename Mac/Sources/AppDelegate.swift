@@ -5,6 +5,7 @@ import AppKit
 
 import FactoryKit
 
+import Documents
 import Purchasing
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -20,6 +21,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // untitled one at launch. New from Clipboard is added in #610.
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    // Only gets URLs that AppKit doesn't have a document class for. It opens image files itself.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        urls.forEach(DocumentURLHandler().handle(_:))
     }
 
     // MARK: Boilerplate

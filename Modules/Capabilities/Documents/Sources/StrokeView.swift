@@ -16,7 +16,7 @@ final class StrokeView: NSView {
     /// Called with each finished stroke.
     var onStroke: ((RedactionPath) -> Void)?
 
-    var highlighterTool = HighlighterTool.manual
+    var highlighterTool = HighlighterTool.magic
     var strokeColor = NSColor.black
 
     init() {
@@ -31,6 +31,15 @@ final class StrokeView: NSView {
     }
 
     override var isFlipped: Bool { true }
+
+    // MARK: Accessibility
+
+    /// The view that describes the image to VoiceOver, which only asks the frontmost view what's at a point.
+    weak var wordAccessibilityView: WordAccessibilityView?
+
+    override func accessibilityHitTest(_ point: NSPoint) -> Any? {
+        wordAccessibilityView?.accessibilityHitTest(point)
+    }
 
     // MARK: Mouse Handling
 
