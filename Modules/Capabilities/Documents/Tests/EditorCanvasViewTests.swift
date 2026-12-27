@@ -51,7 +51,7 @@ struct EditorCanvasViewTests {
     @Test func overlayCoversTextOnceDetectionAndRecognitionFinish() async throws {
         let canvas = EditorCanvasView(image: nil, pixelSize: CGSize(width: 400, height: 200), redactionList: RedactionList())
         let detector = StubTextDetector()
-        let image = try Self.blankImage(width: 400, height: 200)
+        let image = try DetectableImage.blank(width: 400, height: 200)
 
         canvas.recognizedTextObservations = try await detector.recognizeText(in: image)
         #expect(canvas.overlayTask == nil)
@@ -64,19 +64,6 @@ struct EditorCanvasViewTests {
             return shape
         }
         #expect(shapes.map(\.boundingBox) == [CGRect(x: 0, y: 100, width: 200, height: 100)])
-    }
-
-    private static func blankImage(width: Int, height: Int) throws -> DetectableImage {
-        let context = try #require(CGContext(
-            data: nil,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ))
-        return try DetectableImage(cgImage: #require(context.makeImage()))
     }
 }
 #endif
