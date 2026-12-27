@@ -9,6 +9,8 @@ public enum SettingsWindow {
         supportsNativeMac: true,
         dependencies: [
             .target(Defaults.target),
+            .target(Paywall.target),
+            .target(Purchasing.target),
             .external(name: "FactoryKit"),
         ]
     )
@@ -19,6 +21,11 @@ public enum SettingsWindow {
         dependencies: [
             .target(Defaults.target),
             .target(Defaults.doublesTarget),
+            .target(Logging.doublesTarget),
+            .target(Logging.target),
+            .target(Paywall.target),
+            .target(Purchasing.doublesTarget),
+            .target(Purchasing.target),
             .external(name: "FactoryKit"),
             .external(name: "FactoryTesting"),
         ]

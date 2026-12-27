@@ -13,8 +13,8 @@ import SettingsWindow
 
 final class AppDelegate: NSObject, NSApplicationDelegate, SettingsMenuActions {
     func applicationWillFinishLaunching(_ notification: Notification) {
-        Defaults.performMigrations()
         purchaseRepository.start()
+        Defaults.performMigrations()
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
