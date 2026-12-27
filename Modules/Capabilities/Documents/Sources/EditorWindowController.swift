@@ -67,6 +67,14 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate,
         set { canvasView.highlighterTool = newValue }
     }
 
+    /// Handles a double-tap on an Apple Pencil in Sidecar. AppKit doesn't say which action the user has chosen for this,
+    /// so it's always the default one.
+    ///
+    /// This is here rather than in the canvas because it's sent to the first responder, which might not be the canvas.
+    override public func changeMode(with event: NSEvent) {
+        canvasView.toggleEraser()
+    }
+
     // MARK: Sharing
 
     var imageDocument: ImageDocument? { document as? ImageDocument }
