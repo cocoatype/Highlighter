@@ -25,7 +25,7 @@ struct PencilTests {
         Container.shared.defaults.register { @MainActor in StubDefaultsProvider() }
         windowController = EditorWindowController(image: nil, redactionList: RedactionList())
         window = try #require(windowController.window)
-        canvas = try #require(window.contentView as? EditorCanvasView)
+        canvas = try #require((window.contentView as? NSScrollView)?.documentView as? EditorCanvasView)
     }
 
     @Test(arguments: [HighlighterTool.magic, .lasso, .manual])
