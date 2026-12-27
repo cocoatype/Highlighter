@@ -3,15 +3,15 @@
 
 import AppIntents
 import Testing
-import UIKit
 
+import DesignSystem
 import PurchasingDoubles
 import Redactions
 
 @testable import Shortcuts
 
 struct RedactEverythingIntentTests {
-    @Test @available(iOS 18, *)
+    @Test @available(iOS 18, macOS 15.0, *)
     func performThrowsErrorIntentHandlerReturnsNothing() async throws {
         let provider = SpyIntentHandlerProvider(result: .success([]))
         let intent = RedactEverythingIntent(intentHandlerProvider: provider)
@@ -22,13 +22,13 @@ struct RedactEverythingIntentTests {
         })
     }
 
-    @Test @available(iOS 18, *)
+    @Test @available(iOS 18, macOS 15.0, *)
     func perform() async throws {
         let redactedFile = try RedactedFile(
             sourceImage: makeSampleIntentFile(),
             redactedImage: makeSampleIntentFile(),
             redactions: [
-                Redaction(color: .blue, parts: [])
+                Redaction(rgb: RGB(hex: 0x0000FF), parts: [])
             ]
         )
         let provider = SpyIntentHandlerProvider(result: .success([redactedFile]))
@@ -59,7 +59,7 @@ struct RedactEverythingIntentTests {
     // MARK: Helpers
     @available(iOS 16, *)
     private func makeSampleIntentFile() throws -> IntentFile {
-        let imageData = try #require(UIImage(systemName: "bolt")?.pngData())
+        let imageData = try SampleImage.data()
         return IntentFile(data: imageData, filename: "img.png", type: .png)
     }
 }

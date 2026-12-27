@@ -5,12 +5,14 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-import Brushes
 import DesignSystem
 import Geometry
 import Redactions
 
 struct DataPhotoRenderer: PhotoRenderer {
+    /// Images with more pixels than this are drawn in horizontal tiles.
+    var maximumTilePixels = Self.tileTotalPixels
+
     func render(
         image: CGImage,
         orientation: CGImagePropertyOrientation,
@@ -69,7 +71,6 @@ struct DataPhotoRenderer: PhotoRenderer {
     }
 
     #warning("#62: Simplify this method")
-    // swiftlint:disable:next function_body_length
     private func render(
         sourceImage: CGImage,
         redactions: [Redaction],
@@ -78,15 +79,7 @@ struct DataPhotoRenderer: PhotoRenderer {
         flipped: Bool
     ) throws -> CGImage {
         let imageSize = sourceImage.size
-        var tileRect = CGRect.zero
-        tileRect.size.width = imageSize.width
-        tileRect.size.height = floor(CGFloat(Self.tileTotalPixels) / CGFloat(imageSize.width))
-
-        let remainder = imageSize.height.truncatingRemainder(dividingBy: tileRect.height)
-        let baseIterationCount = Int(imageSize.height / tileRect.height)
-        let iterationCount = (remainder > 1) ? baseIterationCount + 1 : baseIterationCount
-
-        let overlappingTileRect = CGRect(x: tileRect.minX, y: tileRect.minY, width: tileRect.width, height: tileRect.height + Self.seamOverlap)
+        let tileHeight = max(1, floor(CGFloat(maximumTilePixels) / imageSize.width))
 
         // draw tiles of source image
         context.saveGState()
@@ -105,66 +98,39 @@ struct DataPhotoRenderer: PhotoRenderer {
             context.concatenate(flipTransform)
         }
 
-        for y in 0..<iterationCount {
+        // Tiles overlap, to avoid seams when their edges aren't on whole pixels. Copying keeps translucent pixels from
+        // being drawn on top of themselves there.
+        context.setBlendMode(.copy)
+
+        for tileY in stride(from: 0, to: imageSize.height, by: tileHeight) {
             try autoreleasepool {
-                var currentTileRect = overlappingTileRect
-                currentTileRect.origin.y = CGFloat(y) * (tileRect.size.height + Self.seamOverlap)
-
-                if y == iterationCount - 1 && remainder > 0 {
-                    let diffY = currentTileRect.maxY - imageSize.height
-                    currentTileRect.size.height -= diffY
-                }
-
-                guard let imageRef = sourceImage.cropping(to: currentTileRect) else {
+                let sourceRect = CGRect(
+                    x: 0,
+                    y: tileY,
+                    width: imageSize.width,
+                    height: min(tileHeight + Self.seamOverlap, imageSize.height - tileY)
+                )
+                guard let imageRef = sourceImage.cropping(to: sourceRect) else {
                     throw PhotoRenderError.noCGImage
                 }
 
-                context.draw(imageRef, in: currentTileRect)
+                // cropping measures from the top of the image, but drawing measures from the bottom
+                let drawingRect = CGRect(
+                    x: 0,
+                    y: imageSize.height - sourceRect.maxY,
+                    width: sourceRect.width,
+                    height: sourceRect.height
+                )
+                context.draw(imageRef, in: drawingRect)
             }
         }
 
         context.restoreGState()
 
         // draw redactions
-        let drawings = redactions.flatMap { redaction -> [(part: RedactionPart, color: CGColor)] in
-            return redaction.parts
-                .map { (part: $0, color: redaction.rgb.cgColor) }
-        }
-
-        try drawings.forEach { drawing in
-            let (part, color) = drawing
-            switch part {
-            case .shape(let shape):
-                let normalizedShape = shape.ggImage
-                let (startImage, endImage) = try BrushStampFactory.brushImages(for: normalizedShape, color: color, scale: context.ctm.a)
-
-                context.setFillColor(color)
-                context.addPath(normalizedShape.path)
-                context.fillPath()
-
-                context.saveGState()
-                context.translateBy(x: normalizedShape.topLeft.x, y: normalizedShape.topLeft.y)
-                context.rotate(by: normalizedShape.angle)
-                context.translateBy(x: -(startImage.size.width - 1), y: 0)
-                context.draw(startImage, in: CGRect(origin: .zero, size: startImage.size))
-                context.restoreGState()
-
-                context.saveGState()
-                context.translateBy(x: normalizedShape.topRight.x, y: normalizedShape.topRight.y)
-                context.rotate(by: normalizedShape.angle)
-                context.translateBy(x: -1, y: 0)
-                context.draw(endImage, in: CGRect(origin: .zero, size: endImage.size))
-                context.restoreGState()
-            case .path(let path):
-                let stampImage = try BrushStampFactory.brushStamp(scaledToHeight: path.lineWidth, color: color)
-                let dashedPath = path.cgPath.dashedPath
-                dashedPath.forEachPoint { point in
-                    context.saveGState()
-                    defer { context.restoreGState() }
-
-                    context.translateBy(x: stampImage.size.width * -0.5, y: stampImage.size.height * -0.5)
-                    context.draw(stampImage, in: CGRect(origin: point, size: stampImage.size))
-                }
+        for redaction in redactions {
+            for part in redaction.parts {
+                try RedactionPartDrawing(part: part, color: redaction.rgb.cgColor, scale: context.ctm.a).draw(in: context)
             }
         }
 

@@ -2,7 +2,6 @@
 //  Copyright © 2025 Cocoatype, LLC. All rights reserved.
 
 import AppIntents
-import UIKit
 
 import FactoryKit
 
@@ -33,12 +32,12 @@ struct RecognizeTextIntent: AppIntent {
     }
 
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<[String]> {
-        guard let image = UIImage(data: sourceFile.data) else {
+        guard let image = DetectableImage(data: sourceFile.data) else {
             throw Error.noImage
         }
 
         let detector = TextDetector()
-        let observations = try await detector.recognizeText(in: DetectableImage(image))
+        let observations = try await detector.recognizeText(in: image)
         let observedStrings = observations.map(\.string)
 
         if combineResults {

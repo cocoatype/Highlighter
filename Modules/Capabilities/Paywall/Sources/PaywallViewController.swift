@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 11/9/26.
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 import FactoryKit
@@ -273,7 +274,4 @@ final class PaywallSectionBackgroundView: UICollectionReusableView {
         fatalError("\(typeName) does not implement init(coder:)")
     }
 }
-
-extension Event.Name {
-    static let purchaseMarketingDisplayed = Event.Name("PurchaseMarketingView.displayed")
-}
+#endif

@@ -5,6 +5,7 @@
 import AppKit
 import Testing
 
+import EditingEngine
 import Geometry
 
 @testable import Documents
@@ -146,7 +147,7 @@ struct CanvasScrollViewTests {
         CGSize(width: 400, height: 100),
     ], [0.1, 1, 3] as [CGFloat])
     func overlayStaysAlignedWithTheImage(imageSize: CGSize, magnification: CGFloat) {
-        let canvas = EditorCanvasView(image: NSImage(size: imageSize), pixelSize: Self.imageSize)
+        let canvas = EditorCanvasView(image: NSImage(size: imageSize), pixelSize: Self.imageSize, redactionList: RedactionList())
         let scrollView = CanvasScrollView(
             canvasView: canvas,
             canvasSize: CanvasScrollView.canvasSize(imageSize: imageSize, pixelSize: Self.imageSize)
@@ -175,7 +176,7 @@ struct CanvasScrollViewTests {
     private static let imageSize = CGSize(width: 400, height: 200)
 
     private static func scrollView(windowSize: NSSize) -> (CanvasScrollView, EditorCanvasView) {
-        let canvas = EditorCanvasView(image: NSImage(size: imageSize), pixelSize: imageSize)
+        let canvas = EditorCanvasView(image: NSImage(size: imageSize), pixelSize: imageSize, redactionList: RedactionList())
         let scrollView = CanvasScrollView(canvasView: canvas, canvasSize: imageSize)
         scrollView.resize(to: windowSize)
         return (scrollView, canvas)

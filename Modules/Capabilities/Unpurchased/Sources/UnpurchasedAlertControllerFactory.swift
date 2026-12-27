@@ -1,6 +1,7 @@
 //  Created by Geoff Pado on 2/18/22.
 //  Copyright © 2022 Cocoatype, LLC. All rights reserved.
 
+#if canImport(UIKit)
 import UIKit
 
 import FactoryKit
@@ -66,3 +67,4 @@ public class UnpurchasedAlertControllerFactory {
 
     private typealias Strings = Unpurchased.Strings.UnpurchasedAlert
 }
+#endif

@@ -3,7 +3,7 @@
 
 import AppIntents
 
-@available(iOS 17.0, *)
+@available(iOS 17.0, macOS 14.0, *)
 enum RedactionStrategy: String, AppEnum {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "RedactionStrategy.typeDisplayRepresentation"
 
