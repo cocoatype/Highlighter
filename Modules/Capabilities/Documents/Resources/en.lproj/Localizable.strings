@@ -1,5 +1,14 @@
+// Label for the toolbar item that shows the color panel
+"ColorPickerItem.label" = "Color Picker";
+
 // Label for the toolbar item that shows or hides the Find bar
 "FindItem.label" = "Search";
+
+// Name of the image file that's shared
+"ImageDocument.sharedImageName" = "Redacted Image";
+
+// Label for the toolbar item that shares the redacted image
+"ShareItem.label" = "Share";
 
 // Label for the toolbar item that picks the highlighter tool
 "ToolPickerItem.label" = "Tools";
@@ -15,3 +24,12 @@
 
 // Menu item for the eraser tool
 "ToolPickerItem.eraserToolItem" = "Eraser";
+
+// Label for the toolbar item that zooms in
+"ZoomInItem.label" = "Zoom In";
+
+// Label for the group of toolbar items that zoom in and out
+"ZoomItemGroup.label" = "Zoom";
+
+// Label for the toolbar item that zooms out
+"ZoomOutItem.label" = "Zoom Out";

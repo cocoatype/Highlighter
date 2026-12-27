@@ -33,7 +33,7 @@ struct FindTests {
         redactionList = RedactionList()
         windowController = EditorWindowController(image: nil, redactionList: redactionList)
         window = try #require(windowController.window)
-        canvas = try #require(window.contentView as? EditorCanvasView)
+        canvas = try #require((window.contentView as? NSScrollView)?.documentView as? EditorCanvasView)
 
         let image = try DetectableImage.blank(width: 400, height: 200)
         canvas.textObservations = []

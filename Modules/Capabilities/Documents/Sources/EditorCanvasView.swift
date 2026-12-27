@@ -19,22 +19,30 @@ final class EditorCanvasView: NSView, EditingCanvas, SeekCanvas {
     let imageSpaceView: ImageSpaceView
     let textOverlayView = TextOverlayView()
     let seekOverlayView = TextOverlayView()
+    let wordAccessibilityView: WordAccessibilityView
     let strokeView = StrokeView()
 
     /// - Parameter pixelSize: The image's size in pixels, which is the space that observations are in.
     init(image: NSImage?, pixelSize: CGSize, redactionList: RedactionList) {
         imageSpaceView = ImageSpaceView(pixelSize: pixelSize)
         self.redactionList = redactionList
+        wordAccessibilityView = WordAccessibilityView(redactionList: redactionList)
         super.init(frame: .zero)
 
         imageView.image = image
         imageView.imageScaling = .scaleProportionallyUpOrDown
+        // the words in the image are described instead
+        imageView.cell?.setAccessibilityElement(false)
 
         addSubview(imageView)
         addSubview(imageSpaceView)
         imageSpaceView.addOverlay(textOverlayView)
         imageSpaceView.addOverlay(seekOverlayView)
         imageSpaceView.addOverlay(RedactionsView(redactionList: redactionList))
+        imageSpaceView.addOverlay(wordAccessibilityView)
+        wordAccessibilityView.onActivate = { [weak self] in self?.activate($0, $1) }
+        // this needs to be in front to get the mouse events, so it passes VoiceOver on to the words underneath
+        strokeView.wordAccessibilityView = wordAccessibilityView
         imageSpaceView.addOverlay(strokeView)
         strokeView.onStroke = { [weak self] in self?.strokeDidEnd($0) }
     }
@@ -46,12 +54,23 @@ final class EditorCanvasView: NSView, EditingCanvas, SeekCanvas {
         didSet {
             strokeView.highlighterTool = highlighterTool
 
+            if highlighterTool != oldValue {
+                previousHighlighterTool = oldValue
+            }
+
             if highlighterTool == .magic {
                 flashTextOverlay()
             }
 
             onHighlighterToolChange?()
         }
+    }
+
+    private var previousHighlighterTool = HighlighterTool.magic
+
+    /// Switches to the eraser, or from the eraser back to the tool before it.
+    func toggleEraser() {
+        highlighterTool = highlighterTool == .eraser ? previousHighlighterTool : .eraser
     }
 
     var onHighlighterToolChange: (() -> Void)?
@@ -92,7 +111,10 @@ final class EditorCanvasView: NSView, EditingCanvas, SeekCanvas {
     }
 
     var recognizedTextObservations: [RecognizedTextObservation]? {
-        didSet { observationsDidChange() }
+        didSet {
+            observationsDidChange()
+            wordAccessibilityView.words = recognizedTextObservations?.flatMap(\.allWordObservations).map(AccessibleWord.init) ?? []
+        }
     }
 
     var redactableCharacterObservations: [CharacterObservation] {

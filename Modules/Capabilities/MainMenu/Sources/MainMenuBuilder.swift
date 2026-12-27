@@ -74,6 +74,8 @@ public enum MainMenuBuilder {
                 #selector(NSApplication.orderFrontStandardAboutPanel(_:))
             ),
             .separator(),
+            item(Strings.MainMenuBuilder.settingsItemTitle, #selector((any SettingsMenuActions).showSettings(_:)), ","),
+            .separator(),
             servicesItem,
             .separator(),
             item(Strings.MainMenuBuilder.hideItemTitleFormat(appName), #selector(NSApplication.hide(_:)), "h"),
@@ -84,11 +86,22 @@ public enum MainMenuBuilder {
         ])
     }
 
+    /// AppKit adds the Open Recent menu after the item that sends
+    /// `openDocument(_:)`, because the app's `Info.plist` declares a document
+    /// type. Don't add one here, or there will be two.
     private static func fileMenu() -> NSMenu {
         menu(Strings.MainMenuBuilder.fileMenuTitle, items: [
+            item(
+                Strings.MainMenuBuilder.newFromClipboardItemTitle,
+                #selector((any ClipboardMenuActions).newDocumentFromClipboard(_:)),
+                "n",
+                [.command, .option]
+            ),
             item(Strings.MainMenuBuilder.openItemTitle, #selector(NSDocumentController.openDocument(_:)), "o"),
             .separator(),
             item(Strings.MainMenuBuilder.closeItemTitle, #selector(NSWindow.performClose(_:)), "w"),
+            item(Strings.MainMenuBuilder.saveItemTitle, #selector(NSDocument.save(_:)), "s"),
+            item(Strings.MainMenuBuilder.saveAsItemTitle, #selector(NSDocument.saveAs(_:)), "s", [.command, .shift]),
         ])
     }
 
@@ -108,7 +121,16 @@ public enum MainMenuBuilder {
     }
 
     private static func viewMenu() -> NSMenu {
-        menu(Strings.MainMenuBuilder.viewMenuTitle, items: [
+        // Command-+ needs the Shift key on many keyboards, so make Command-= do the same thing.
+        let zoomInWithoutShiftItem = item(
+            Strings.MainMenuBuilder.zoomInItemTitle,
+            #selector((any ZoomMenuActions).zoomIn(_:)),
+            "="
+        )
+        zoomInWithoutShiftItem.isHidden = true
+        zoomInWithoutShiftItem.allowsKeyEquivalentWhenHidden = true
+
+        return menu(Strings.MainMenuBuilder.viewMenuTitle, items: [
             item(
                 Strings.MainMenuBuilder.showToolbarItemTitle,
                 #selector(NSWindow.toggleToolbarShown(_:)),
@@ -119,6 +141,11 @@ public enum MainMenuBuilder {
                 Strings.MainMenuBuilder.customizeToolbarItemTitle,
                 #selector(NSWindow.runToolbarCustomizationPalette(_:))
             ),
+            .separator(),
+            item(Strings.MainMenuBuilder.zoomInItemTitle, #selector((any ZoomMenuActions).zoomIn(_:)), "+"),
+            zoomInWithoutShiftItem,
+            item(Strings.MainMenuBuilder.zoomOutItemTitle, #selector((any ZoomMenuActions).zoomOut(_:)), "-"),
+            item(Strings.MainMenuBuilder.zoomToFitItemTitle, #selector((any ZoomMenuActions).zoomToFit(_:)), "9"),
             .separator(),
             item(
                 Strings.MainMenuBuilder.enterFullScreenItemTitle,
