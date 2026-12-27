@@ -35,6 +35,7 @@ struct MainMenuBuilderTests {
 
     @Test(arguments: [
         Shortcut(#selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+        Shortcut(#selector((any SettingsMenuActions).showSettings(_:)), ","),
         Shortcut(#selector(NSApplication.hide(_:)), "h"),
         Shortcut(#selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
         Shortcut(#selector(NSApplication.unhideAllApplications(_:)), ""),

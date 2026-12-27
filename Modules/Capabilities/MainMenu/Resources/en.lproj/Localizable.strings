@@ -1,6 +1,9 @@
 // Title for the application menu item that shows the About panel. %@ is the app name.
 "MainMenuBuilder.aboutItemTitleFormat" = "About %@";
 
+// Title for the application menu item that shows the Settings window
+"MainMenuBuilder.settingsItemTitle" = "Settings…";
+
 // Title for the Services submenu in the application menu
 "MainMenuBuilder.servicesMenuTitle" = "Services";
 

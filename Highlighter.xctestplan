@@ -489,6 +489,13 @@
     {
       "target" : {
         "containerPath" : "container:Highlighter.xcodeproj",
+        "identifier" : "358E4BDF1A25C210126872F0",
+        "name" : "SettingsWindowTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Highlighter.xcodeproj",
         "identifier" : "3078D775A29817D32A6DEAB2",
         "name" : "MainMenuTests"
       }
