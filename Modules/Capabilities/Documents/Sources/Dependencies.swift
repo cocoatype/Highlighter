@@ -2,6 +2,8 @@
 //  Copyright © 2026 Cocoatype, LLC. All rights reserved.
 
 #if os(macOS)
+import AppKit
+
 import FactoryKit
 
 extension Container {
@@ -10,6 +12,10 @@ extension Container {
         Factory(self) { @MainActor in
             DocumentControllerOpener()
         }
+    }
+
+    var pasteboard: Factory<NSPasteboard> {
+        Factory(self) { .general }
     }
 }
 #endif

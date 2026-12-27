@@ -44,6 +44,16 @@ public final class ImageDocument: NSDocument {
         redactionList.undoManagerProvider = { [weak self] in self?.undoManager }
     }
 
+    /// Makes an unsaved document from an image that isn't in a file. It starts out edited, so closing it asks to save.
+    ///
+    /// The data can be in any image format. PNG is the format that the document will be saved in.
+    convenience init(unsavedImageData data: Data) throws {
+        self.init()
+        try read(from: data, ofType: UTType.png.identifier)
+        fileType = UTType.png.identifier
+        updateChangeCount(.changeDone)
+    }
+
     // MARK: Autosaving
 
     override public static var autosavesInPlace: Bool { false }

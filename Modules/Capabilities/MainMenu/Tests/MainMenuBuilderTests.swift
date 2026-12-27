@@ -40,6 +40,7 @@ struct MainMenuBuilderTests {
         Shortcut(#selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
         Shortcut(#selector(NSApplication.unhideAllApplications(_:)), ""),
         Shortcut(#selector(NSApplication.terminate(_:)), "q"),
+        Shortcut(#selector((any ClipboardMenuActions).newDocumentFromClipboard(_:)), "n", [.command, .option]),
         Shortcut(#selector(NSDocumentController.openDocument(_:)), "o"),
         Shortcut(#selector(NSWindow.performClose(_:)), "w"),
         Shortcut(#selector(NSDocument.save(_:)), "s"),
@@ -67,11 +68,12 @@ struct MainMenuBuilderTests {
         }
     }
 
-    @Test func fileMenuOpensThenClosesAndSaves() throws {
+    @Test func fileMenuMakesAndOpensDocumentsThenClosesAndSaves() throws {
         let menu = try #require(menus.main.items[1].submenu)
         let actions = menu.items.compactMap(\.action)
 
         #expect(actions == [
+            #selector((any ClipboardMenuActions).newDocumentFromClipboard(_:)),
             #selector(NSDocumentController.openDocument(_:)),
             #selector(NSWindow.performClose(_:)),
             #selector(NSDocument.save(_:)),
