@@ -52,12 +52,23 @@ final class EditorCanvasView: NSView, EditingCanvas {
         didSet {
             strokeView.highlighterTool = highlighterTool
 
+            if highlighterTool != oldValue {
+                previousHighlighterTool = oldValue
+            }
+
             if highlighterTool == .magic {
                 flashTextOverlay()
             }
 
             onHighlighterToolChange?()
         }
+    }
+
+    private var previousHighlighterTool = HighlighterTool.magic
+
+    /// Switches to the eraser, or from the eraser back to the tool before it.
+    func toggleEraser() {
+        highlighterTool = highlighterTool == .eraser ? previousHighlighterTool : .eraser
     }
 
     var onHighlighterToolChange: (() -> Void)?
