@@ -8,23 +8,32 @@ $speedArgs = @(
     "COMPILER_INDEX_STORE_ENABLE=NO"
 )
 
-# Create a simulator just for this run, so runs in parallel (other worktrees, other agents, other CI jobs) never
-# share or reboot each other's device. It's deleted when the script ends, pass or fail.
-$simulatorName = "Highlighter Tests $([guid]::NewGuid().ToString('N').Substring(0, 8))"
-"Creating simulator: $simulatorName ($deviceType, $runtime)" | Write-Output
-$udid = xcrun simctl create $simulatorName $deviceType $runtime
-if ($LASTEXITCODE -ne 0 -or -not $udid) {
-    "Could not create a simulator; is the runtime installed? $runtime" | Write-Error
-    exit 1
+# CI's virtual machines are thrown away after one job and start with a simulator already booted, so use that one.
+$prebooted = $env:HIGHLIGHTER_TEST_SIMULATOR
+if ($prebooted) {
+    "Using the simulator that's already booted" | Write-Output
+    $udid = $prebooted.Trim()
+} else {
+    # Create a simulator just for this run, so runs in parallel (other worktrees, other agents, other CI jobs) never
+    # share or reboot each other's device. It's deleted when the script ends, pass or fail.
+    $simulatorName = "Highlighter Tests $([guid]::NewGuid().ToString('N').Substring(0, 8))"
+    "Creating simulator: $simulatorName ($deviceType, $runtime)" | Write-Output
+    $udid = xcrun simctl create $simulatorName $deviceType $runtime
+    if ($LASTEXITCODE -ne 0 -or -not $udid) {
+        "Could not create a simulator; is the runtime installed? $runtime" | Write-Error
+        exit 1
+    }
+    $udid = $udid.Trim()
 }
-$udid = $udid.Trim()
 
 try {
     "Using device with ID: $udid" | Write-Output
 
-    # Start simulator boot in background while compilation happens
-    "Booting simulator in background…" | Write-Output
-    Start-Process -FilePath "xcrun" -ArgumentList "simctl", "boot", $udid -NoNewWindow
+    if (-not $prebooted) {
+        # Start simulator boot in background while compilation happens
+        "Booting simulator in background…" | Write-Output
+        Start-Process -FilePath "xcrun" -ArgumentList "simctl", "boot", $udid -NoNewWindow
+    }
 
     # Build for testing
     "Building for testing…" | Write-Output
@@ -83,7 +92,9 @@ try {
         exit $script:xcodebuildExitCode
     }
 } finally {
-    "Deleting simulator $udid…" | Write-Output
-    xcrun simctl shutdown $udid 2>&1 | Out-Null
-    xcrun simctl delete $udid
+    if (-not $prebooted) {
+        "Deleting simulator $udid…" | Write-Output
+        xcrun simctl shutdown $udid 2>&1 | Out-Null
+        xcrun simctl delete $udid
+    }
 }
